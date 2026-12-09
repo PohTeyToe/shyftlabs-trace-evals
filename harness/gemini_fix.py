@@ -14,7 +14,7 @@ puts them) but builds ``ToolCall`` from id, type and function only, so
 
 ``apply()`` lets ``ToolCall`` keep provider extras and send them back in
 ``to_dict()``. It only touches the non-streaming path, which is all the eval runs use.
-The same change as a patch against Continuum, with a test, is in upstream-fix/.
+The same change as a patch against Continuum, with four tests, is in upstream-fix/.
 """
 
 from __future__ import annotations

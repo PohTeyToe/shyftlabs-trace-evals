@@ -6,6 +6,7 @@
 <title>Trace checks for Continuum's playground</title>
 <meta name="description" content="Checks that read Continuum's decision trace to score tool use, workflow completion, cost and time. Run on the decision-trace-timetravel playground with Gemini 3.5 Flash-Lite.">
 <meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2316181d'/%3E%3Cpath d='M4 8.5l2.5 2.5L12 5' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,8 +21,8 @@
 
 <main class="wrap">
   <section class="intro">
-    <p>The posting asks for evals that measure tool usage, workflow completion, latency and cost. Continuum's evaluation module scores RAG answers with RAGAS and DeepEval. Its decision trace already records every tool call, with the arguments and the output, so I wrote checks that read the trace.</p>
-    <p>I ran them on your <code>decision-trace-timetravel</code> playground, unchanged, in all 10 modes, three times per case, on Gemini 3.5 Flash-Lite. No model grades anything. Each check is a few lines of Python and gives the same answer every time on the same trace.</p>
+    <p>The posting asks for evals that measure tool usage, workflow completion, latency and cost. Continuum's evaluation module scores RAG answers with RAGAS and DeepEval, and its EvaluatorAgent has a model grade the answer. None of them read the tool calls. The decision trace already records every tool call, with the arguments and the output, so I wrote checks that read the trace.</p>
+    <p>I ran them on your <code>decision-trace-timetravel</code> playground in all 10 modes, three times per case. The playground defaults to gpt-4o; I used Gemini 3.5 Flash-Lite, so some misses below are the cheaper model's. The playground code is unchanged, and Continuum is patched only for the Gemini fix further down. No model grades anything. Each check is a few lines of Python and gives the same answer every time on the same trace.</p>
   </section>
 
   <section class="tiles" id="tiles" aria-live="polite"></section>
@@ -61,12 +62,14 @@
 
   <section class="block">
     <h2>Run it</h2>
-<pre class="cmd">git clone https://github.com/shyftlabs/continuum   # tested at fa2f7de
+<pre class="cmd">git clone https://github.com/shyftlabs/continuum          # tested at fa2f7de (v2.1.0)
 git clone https://github.com/PohTeyToe/shyftlabs-trace-evals
-cd continuum/playground/decision-trace-timetravel && python server.py &amp;   # MCP tools on :8896
-cd ../../../shyftlabs-trace-evals
-GEMINI_API_KEY=... python harness/run.py --model gemini/gemini-3.5-flash-lite --config lite
-python evals/score.py        # scores runs/ and writes site/data.json</pre>
+cd continuum &amp;&amp; python3.13 -m venv .venv &amp;&amp; . .venv/bin/activate &amp;&amp; pip install -e . uvicorn
+(cd playground/decision-trace-timetravel &amp;&amp; python server.py &amp;)    # MCP tools on :8896
+cd ../shyftlabs-trace-evals
+export GEMINI_API_KEY=...
+CONTINUUM_DIR=../continuum python harness/run.py --model gemini/gemini-3.5-flash-lite --config lite
+python evals/score.py                                      # scores runs/, writes site/data.json</pre>
     <p class="note">Python 3.13, Continuum installed from the clone. No Redis, Qdrant or Langfuse needed: the runner keeps traces in memory. The checks are in <code>evals/checks.py</code> and the cases in <code>evals/cases.json</code>. Costs use Google's paid-tier prices from <a href="https://aistudio.google.com/docs/pricing">its pricing page</a>, read 2026-12-09.</p>
   </section>
 </main>

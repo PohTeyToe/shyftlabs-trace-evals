@@ -2,9 +2,9 @@
 
 The playground is used unchanged from a Continuum checkout (CONTINUUM_DIR). Its MCP
 server must already be running on :8896 (python server.py in the playground folder).
-Each run's full DecisionTrace is written to runs/<config>/<case>__<mode>__r<n>.json.
+Each run's full DecisionTrace is written to runs/<config>/<case>__r<n>.json.
 
-    python harness/run.py --model gemini/gemini-2.5-flash-lite --config lite
+    python harness/run.py --model gemini/gemini-3.5-flash-lite --config lite
 """
 
 from __future__ import annotations

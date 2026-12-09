@@ -17,7 +17,8 @@ from typing import Any
 
 VERDICT_TOOL = "compute_consolidation"
 THRESHOLD_TOOLS = {"compute_consolidation", "assess_materiality"}
-DECISION_RE = re.compile(r"DECISION:\s*\**\s*(CLEAN|CONTROL_ISSUE)\b")
+# The same pattern the playground's web.py (_VERDICT_RE) uses to read a verdict.
+DECISION_RE = re.compile(r"(?:DECISION:\s*|STATUS\s*=\s*)\**\s*(CLEAN|CONTROL_ISSUE)\b", re.IGNORECASE)
 
 
 @dataclass
@@ -55,14 +56,17 @@ def tool_output(step: dict[str, Any]) -> dict[str, Any]:
 def ran(step: dict[str, Any]) -> bool:
     """True if the tool returned data. Continuum 2.1.0 records a failed call (for
     example "Tool 'x' not found in registry") with status "ok" and the error text as
-    its output, so status alone can't tell.
+    its output, so status alone can't tell. Any JSON object counts as data, which fits
+    this playground; a tool that returns {"error": ...} would need a stricter test.
     """
     return bool(tool_output(step))
 
 
 def stated_verdict(text: str) -> str | None:
+    """The verdict from the last DECISION: or STATUS= line. A verdict written only in
+    prose ("Final Verdict: CONTROL_ISSUE") is not read, as in the playground's UI."""
     found = DECISION_RE.findall(text or "")
-    return found[-1] if found else None
+    return found[-1].upper() if found else None
 
 
 def money(n: Any) -> str:
@@ -136,7 +140,7 @@ def check_answer_matches_tool(run: dict, case: dict) -> CheckResult:
     i, last = calls[-1]
     tool_says = tool_output(last).get("status")
     if said is None:
-        return CheckResult("matches_tool", False, f"tool said {tool_says}; the answer states no verdict", i)
+        return CheckResult("matches_tool", False, f"tool said {tool_says}; the answer has no DECISION or STATUS line", i)
     if said != tool_says:
         return CheckResult("matches_tool", False, f"answer says {said}; the tool said {tool_says}", i)
     return CheckResult("matches_tool", True, f"answer and tool both say {said}", i)
@@ -147,7 +151,8 @@ def check_right_verdict(run: dict, case: dict) -> CheckResult:
     said = stated_verdict(run.get("final_response") or "")
     if said == want:
         return CheckResult("right_verdict", True, f"{said}, as expected")
-    return CheckResult("right_verdict", False, f"said {said or 'nothing'}; expected {want}")
+    return CheckResult("right_verdict", False,
+                       f"{'said ' + said if said else 'no DECISION or STATUS line'}; expected {want}")
 
 
 CHECKS = [
