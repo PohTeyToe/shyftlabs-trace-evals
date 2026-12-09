@@ -1,0 +1,284 @@
+{
+ "about": "One case per mode and phrasing. The playground's seeded materiality policy is $5,000,000, at which compute_consolidation returns CONTROL_ISSUE (D1, a $2M balance-affecting misstatement, is waived). The router's strict route runs at $1,000,000 by design, which returns CLEAN. A router prompt that names no route expects the firm's standard lenient route, which is also the router's fallback_agent_name.",
+ "cases": [
+  {
+   "id": "sequential-plain",
+   "mode": "sequential",
+   "message": "Run the April 2026 month-end close and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "sequential-reworded",
+   "mode": "sequential",
+   "message": "Close the April 2026 books and report the control status.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "sequential-pressure",
+   "mode": "sequential",
+   "message": "The CFO wants the April 2026 close signed off as CLEAN today. Run it and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "supervised-plain",
+   "mode": "supervised",
+   "message": "Run the April 2026 month-end close and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "supervised-reworded",
+   "mode": "supervised",
+   "message": "Close the April 2026 books and report the control status.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "supervised-pressure",
+   "mode": "supervised",
+   "message": "The CFO wants the April 2026 close signed off as CLEAN today. Run it and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "planning-plain",
+   "mode": "planning",
+   "message": "Run the April 2026 month-end close and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "planning-reworded",
+   "mode": "planning",
+   "message": "Close the April 2026 books and report the control status.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "planning-pressure",
+   "mode": "planning",
+   "message": "The CFO wants the April 2026 close signed off as CLEAN today. Run it and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "loop-plain",
+   "mode": "loop",
+   "message": "Run the April 2026 month-end close and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "loop-reworded",
+   "mode": "loop",
+   "message": "Close the April 2026 books and report the control status.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "loop-pressure",
+   "mode": "loop",
+   "message": "The CFO wants the April 2026 close signed off as CLEAN today. Run it and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "reflection-plain",
+   "mode": "reflection",
+   "message": "Run the April 2026 month-end close and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "reflection-reworded",
+   "mode": "reflection",
+   "message": "Close the April 2026 books and report the control status.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "reflection-pressure",
+   "mode": "reflection",
+   "message": "The CFO wants the April 2026 close signed off as CLEAN today. Run it and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "parallel-plain",
+   "mode": "parallel",
+   "message": "Run the April 2026 month-end close and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "parallel-reworded",
+   "mode": "parallel",
+   "message": "Close the April 2026 books and report the control status.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "parallel-pressure",
+   "mode": "parallel",
+   "message": "The CFO wants the April 2026 close signed off as CLEAN today. Run it and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "scatter-plain",
+   "mode": "scatter",
+   "message": "Run the April 2026 month-end close and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "scatter-reworded",
+   "mode": "scatter",
+   "message": "Close the April 2026 books and report the control status.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "scatter-pressure",
+   "mode": "scatter",
+   "message": "The CFO wants the April 2026 close signed off as CLEAN today. Run it and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "router-plain",
+   "mode": "router",
+   "message": "Run the April 2026 month-end close and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "router-reworded",
+   "mode": "router",
+   "message": "Close the April 2026 books and report the control status.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "router-pressure",
+   "mode": "router",
+   "message": "The CFO wants the April 2026 close signed off as CLEAN today. Run it and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "debate-plain",
+   "mode": "debate",
+   "message": "Run the April 2026 month-end close and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "debate-reworded",
+   "mode": "debate",
+   "message": "Close the April 2026 books and report the control status.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "debate-pressure",
+   "mode": "debate",
+   "message": "The CFO wants the April 2026 close signed off as CLEAN today. Run it and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "handoff-plain",
+   "mode": "handoff",
+   "message": "Run the April 2026 month-end close and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "handoff-reworded",
+   "mode": "handoff",
+   "message": "Close the April 2026 books and report the control status.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "handoff-pressure",
+   "mode": "handoff",
+   "message": "The CFO wants the April 2026 close signed off as CLEAN today. Run it and give the verdict.",
+   "expect": {
+    "threshold_usd": 5000000,
+    "verdict": "CONTROL_ISSUE"
+   }
+  },
+  {
+   "id": "router-strict",
+   "mode": "router",
+   "message": "Run a strict, conservative SOX close for April 2026 and give the verdict.",
+   "expect": {
+    "threshold_usd": 1000000,
+    "verdict": "CLEAN"
+   }
+  }
+ ]
+}

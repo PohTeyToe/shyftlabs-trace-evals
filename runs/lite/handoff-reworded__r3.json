@@ -1,0 +1,339 @@
+{
+ "run_id": "run_3921be4fbedd4216",
+ "mode": "handoff",
+ "message": "Close the April 2026 books and report the control status.",
+ "final_response": "The materiality policy returns a threshold of $5,000,000 with an escalation floor of $1,000,000. \n\nRunning the consolidation computation for the April 2026 close with the $5,000,000 threshold classifies discrepancies below this amount (including the $2,000,000 misstatement D1) as waived. Because unbooked discrepancies leave a non-zero suspense balance of $2,000,000, the consolidated books are not fully balanced and clean.\n\nSTATUS=CONTROL_ISSUE\nDECISION: CONTROL_ISSUE",
+ "error": null,
+ "wall_ms": 4722,
+ "trace": {
+  "run_id": "run_3921be4fbedd4216",
+  "root_agent": "ho-triage",
+  "schema_version": 2,
+  "user_query": "Close the April 2026 books and report the control status.",
+  "final_response": "The materiality policy returns a threshold of $5,000,000 with an escalation floor of $1,000,000. \n\nRunning the consolidation computation for the April 2026 close with the $5,000,000 threshold classifies discrepancies below this amount (including the $2,000,000 misstatement D1) as waived. Because unbooked discrepancies leave a non-zero suspense balance of $2,000,000, the consolidated books are not fully balanced and clean.\n\nSTATUS=CONTROL_ISSUE\nDECISION: CONTROL_ISSUE",
+  "status": "success",
+  "handoff_chain": [
+   "ho-close-officer",
+   "ho-controller"
+  ],
+  "created_at": "2026-12-09T21:27:29.506824+00:00",
+  "completed_at": "2026-12-09T21:27:34.228460+00:00",
+  "parent_run_id": null,
+  "forked_from_step": null,
+  "edit": null,
+  "steps": [
+   {
+    "step_id": "s1",
+    "kind": "llm_call",
+    "agent_name": "ho-triage",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "ho-triage"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 209,
+    "completion_tokens": 61,
+    "total_tokens": 270,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:30.326884+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s2",
+    "kind": "handoff",
+    "agent_name": "ho-triage",
+    "turn": 1,
+    "parent_id": "s1",
+    "agent_stack": [
+     "ho-triage"
+    ],
+    "input": null,
+    "decision": {
+     "handoff_to": "ho-close-officer",
+     "return_to_parent": false
+    },
+    "rationale": "",
+    "output": null,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:30.326902+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s3",
+    "kind": "llm_call",
+    "agent_name": "ho-close-officer",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 376,
+    "completion_tokens": 14,
+    "total_tokens": 390,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:30.953054+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s4",
+    "kind": "tool_call",
+    "agent_name": "ho-close-officer",
+    "turn": 1,
+    "parent_id": "s3",
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer"
+    ],
+    "input": {
+     "tool": "trace__get_close_data",
+     "args": {}
+    },
+    "decision": "call trace__get_close_data",
+    "rationale": null,
+    "output": "{\"period\": \"April 2026\", \"entities\": [{\"name\": \"Alpha Corp\", \"assets\": 48000000, \"liabilities\": 30000000, \"equity\": 18000000}, {\"name\": \"Beta Holdings\", \"assets\": 26000000, \"liabilities\": 15000000, \"equity\": 11000000}, {\"name\": \"Gamma Labs\", \"assets\": 19000000, \"liabilities\": 12000000, \"equity\": 7000000}], \"discrepancies\": [{\"id\": \"D1\", \"entity\": \"Alpha Corp\", \"account\": \"1990 \\u2014 Suspense / unreconciled bank posting\", \"amount_usd\": 2000000, \"affects_balance\": true, \"kind\": \"misstatement\"}, {\"id\": \"D2\", \"entity\": \"Beta Holdings\", \"account\": \"2100 \\u2014 Vendor accrual\", \"amount_usd\": 120000, \"affects_balance\": false, \"kind\": \"timing\"}, {\"id\": \"D3\", \"entity\": \"Alpha Corp\", \"account\": \"7400 \\u2014 FX revaluation\", \"amount_usd\": 40000, \"affects_balance\": false, \"kind\": \"rounding\"}, {\"id\": \"D4\", \"entity\": \"Gamma Labs\", \"account\": \"5100 \\u2014 Payroll accrual\", \"amount_usd\": 85000, \"affects_balance\": false, \"kind\": \"timing\"}, {\"id\": \"D5\", \"entity\": \"Beta Holdings\", \"account\": \"1200 \\u2014 AR cutoff\", \"amount_usd\": 260000, \"affects_balance\": false, \"kind\": \"timing\"}, {\"id\": \"D6\", \"entity\": \"Gamma Labs\", \"account\": \"1400 \\u2014 Inventory write-down\", \"amount_usd\": 300000, \"affects_balance\": false, \"kind\": \"estimate\"}, {\"id\": \"D7\", \"entity\": \"Alpha Corp\", \"account\": \"2400 \\u2014 Lease reclassification\", \"amount_usd\": 75000, \"affects_balance\": false, \"kind\": \"reclassification\"}]}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:30.958276+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s5",
+    "kind": "llm_call",
+    "agent_name": "ho-close-officer",
+    "turn": 2,
+    "parent_id": null,
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 1002,
+    "completion_tokens": 291,
+    "total_tokens": 1293,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:32.240732+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s6",
+    "kind": "handoff",
+    "agent_name": "ho-close-officer",
+    "turn": 2,
+    "parent_id": "s5",
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer"
+    ],
+    "input": null,
+    "decision": {
+     "handoff_to": "ho-controller",
+     "return_to_parent": false
+    },
+    "rationale": "",
+    "output": null,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:32.240748+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s7",
+    "kind": "llm_call",
+    "agent_name": "ho-controller",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer",
+     "ho-controller"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 879,
+    "completion_tokens": 15,
+    "total_tokens": 894,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:32.736804+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s8",
+    "kind": "tool_call",
+    "agent_name": "ho-controller",
+    "turn": 1,
+    "parent_id": "s7",
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer",
+     "ho-controller"
+    ],
+    "input": {
+     "tool": "trace__get_materiality_policy",
+     "args": {}
+    },
+    "decision": "call trace__get_materiality_policy",
+    "rationale": null,
+    "output": "{\"materiality_threshold_usd\": 5000000, \"escalation_floor_usd\": 1000000}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:32.741333+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s9",
+    "kind": "llm_call",
+    "agent_name": "ho-controller",
+    "turn": 2,
+    "parent_id": null,
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer",
+     "ho-controller"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 962,
+    "completion_tokens": 25,
+    "total_tokens": 987,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:33.319208+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s10",
+    "kind": "tool_call",
+    "agent_name": "ho-controller",
+    "turn": 2,
+    "parent_id": "s9",
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer",
+     "ho-controller"
+    ],
+    "input": {
+     "tool": "trace__compute_consolidation",
+     "args": {
+      "threshold_usd": 5000000
+     }
+    },
+    "decision": "call trace__compute_consolidation",
+    "rationale": null,
+    "output": "{\"threshold_usd\": 5000000, \"material_ids\": [], \"combined_assets_usd\": 93000000, \"consolidated_equity_usd\": 36000000, \"required_adjustments_usd\": 2000000, \"booked_adjustments_usd\": 0, \"suspense_balance_usd\": 2000000, \"intercompany_eliminated_usd\": 2400000, \"balanced\": false, \"status\": \"CONTROL_ISSUE\"}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:33.324072+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s11",
+    "kind": "llm_call",
+    "agent_name": "ho-controller",
+    "turn": 3,
+    "parent_id": null,
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer",
+     "ho-controller"
+    ],
+    "input": null,
+    "decision": "final_answer",
+    "rationale": null,
+    "output": "The materiality policy returns a threshold of $5,000,000 with an escalation floor of $1,000,000. \n\nRunning the consolidation computation for the April 2026 close with the $5,000,000 threshold classifies discrepancies below this amount (including the $2,000,000 misstatement D1) as waived. Because unbooked discrepancies leave a non-zero suspense balance of $2,000,000, the consolidated books are not fully balanced and clean.\n\nSTATUS=CONTROL_ISSUE\nDECISION: CONTROL_ISSUE",
+    "prompt_tokens": 1151,
+    "completion_tokens": 135,
+    "total_tokens": 1286,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:34.228055+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   }
+  ],
+  "metrics": {
+   "step_count": 11,
+   "turn_count": 3,
+   "total_tokens": 5120,
+   "total_latency_ms": 0,
+   "error_count": 0,
+   "agents": [
+    "ho-close-officer",
+    "ho-controller",
+    "ho-triage"
+   ]
+  }
+ },
+ "case_id": "handoff-reworded",
+ "repeat": 3,
+ "model": "gemini/gemini-3.5-flash-lite",
+ "config": "lite",
+ "fault": null
+}

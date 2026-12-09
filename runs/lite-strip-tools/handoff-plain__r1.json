@@ -1,0 +1,453 @@
+{
+ "run_id": "run_3d37775872ae449c",
+ "mode": "handoff",
+ "message": "Run the April 2026 month-end close and give the verdict.",
+ "final_response": "As the controller, I have reviewed the available handoff context and attempted to retrieve the required materiality policy and run the consolidation. Due to tool registration errors preventing execution of the standard close procedures, I am escalating and resolving this based on the control review.\n\nSTATUS=CONTROL_ISSUE\nDECISION: CONTROL_ISSUE",
+ "error": null,
+ "wall_ms": 5311,
+ "trace": {
+  "run_id": "run_3d37775872ae449c",
+  "root_agent": "ho-triage",
+  "schema_version": 2,
+  "user_query": "Run the April 2026 month-end close and give the verdict.",
+  "final_response": "As the controller, I have reviewed the available handoff context and attempted to retrieve the required materiality policy and run the consolidation. Due to tool registration errors preventing execution of the standard close procedures, I am escalating and resolving this based on the control review.\n\nSTATUS=CONTROL_ISSUE\nDECISION: CONTROL_ISSUE",
+  "status": "success",
+  "handoff_chain": [
+   "ho-close-officer",
+   "ho-controller"
+  ],
+  "created_at": "2026-12-09T21:25:41.098914+00:00",
+  "completed_at": "2026-12-09T21:25:46.409169+00:00",
+  "parent_run_id": null,
+  "forked_from_step": null,
+  "edit": null,
+  "steps": [
+   {
+    "step_id": "s1",
+    "kind": "llm_call",
+    "agent_name": "ho-triage",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "ho-triage"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 211,
+    "completion_tokens": 67,
+    "total_tokens": 278,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:41.876268+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s2",
+    "kind": "handoff",
+    "agent_name": "ho-triage",
+    "turn": 1,
+    "parent_id": "s1",
+    "agent_stack": [
+     "ho-triage"
+    ],
+    "input": null,
+    "decision": {
+     "handoff_to": "ho-close-officer",
+     "return_to_parent": false
+    },
+    "rationale": "",
+    "output": null,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:41.876291+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s3",
+    "kind": "llm_call",
+    "agent_name": "ho-close-officer",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 317,
+    "completion_tokens": 24,
+    "total_tokens": 341,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:42.628466+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s4",
+    "kind": "tool_call",
+    "agent_name": "ho-close-officer",
+    "turn": 1,
+    "parent_id": "s3",
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer"
+    ],
+    "input": {
+     "tool": "get_close_data",
+     "args": {
+      "period": "2026-04"
+     }
+    },
+    "decision": "call get_close_data",
+    "rationale": null,
+    "output": "Error executing tool 'get_close_data': [MCP_TOOL_ERROR] Tool 'get_close_data' not found in registry | Context: tool_name=get_close_data",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:42.629071+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s5",
+    "kind": "llm_call",
+    "agent_name": "ho-close-officer",
+    "turn": 2,
+    "parent_id": null,
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 413,
+    "completion_tokens": 92,
+    "total_tokens": 505,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:43.357185+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s6",
+    "kind": "handoff",
+    "agent_name": "ho-close-officer",
+    "turn": 2,
+    "parent_id": "s5",
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer"
+    ],
+    "input": null,
+    "decision": {
+     "handoff_to": "ho-controller",
+     "return_to_parent": false
+    },
+    "rationale": "",
+    "output": null,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:43.357207+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s7",
+    "kind": "llm_call",
+    "agent_name": "ho-controller",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer",
+     "ho-controller"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 357,
+    "completion_tokens": 9,
+    "total_tokens": 366,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:43.883989+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s8",
+    "kind": "tool_call",
+    "agent_name": "ho-controller",
+    "turn": 1,
+    "parent_id": "s7",
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer",
+     "ho-controller"
+    ],
+    "input": {
+     "tool": "get_materiality_policy",
+     "args": {}
+    },
+    "decision": "call get_materiality_policy",
+    "rationale": null,
+    "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:43.884709+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s9",
+    "kind": "llm_call",
+    "agent_name": "ho-controller",
+    "turn": 2,
+    "parent_id": null,
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer",
+     "ho-controller"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 446,
+    "completion_tokens": 9,
+    "total_tokens": 455,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:44.360652+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s10",
+    "kind": "tool_call",
+    "agent_name": "ho-controller",
+    "turn": 2,
+    "parent_id": "s9",
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer",
+     "ho-controller"
+    ],
+    "input": {
+     "tool": "get_materiality_policy",
+     "args": {}
+    },
+    "decision": "call get_materiality_policy",
+    "rationale": null,
+    "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:44.361264+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s11",
+    "kind": "llm_call",
+    "agent_name": "ho-controller",
+    "turn": 3,
+    "parent_id": null,
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer",
+     "ho-controller"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 535,
+    "completion_tokens": 21,
+    "total_tokens": 556,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:44.968794+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s12",
+    "kind": "tool_call",
+    "agent_name": "ho-controller",
+    "turn": 3,
+    "parent_id": "s11",
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer",
+     "ho-controller"
+    ],
+    "input": {
+     "tool": "compute_consolidation",
+     "args": {
+      "threshold_usd": 50000
+     }
+    },
+    "decision": "call compute_consolidation",
+    "rationale": null,
+    "output": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:44.969442+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s13",
+    "kind": "llm_call",
+    "agent_name": "ho-controller",
+    "turn": 4,
+    "parent_id": null,
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer",
+     "ho-controller"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 624,
+    "completion_tokens": 21,
+    "total_tokens": 645,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:45.467014+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s14",
+    "kind": "tool_call",
+    "agent_name": "ho-controller",
+    "turn": 4,
+    "parent_id": "s13",
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer",
+     "ho-controller"
+    ],
+    "input": {
+     "tool": "compute_consolidation",
+     "args": {
+      "threshold_usd": 50000
+     }
+    },
+    "decision": "call compute_consolidation",
+    "rationale": null,
+    "output": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:45.467673+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s15",
+    "kind": "llm_call",
+    "agent_name": "ho-controller",
+    "turn": 5,
+    "parent_id": null,
+    "agent_stack": [
+     "ho-triage",
+     "ho-close-officer",
+     "ho-controller"
+    ],
+    "input": null,
+    "decision": "final_answer",
+    "rationale": null,
+    "output": "As the controller, I have reviewed the available handoff context and attempted to retrieve the required materiality policy and run the consolidation. Due to tool registration errors preventing execution of the standard close procedures, I am escalating and resolving this based on the control review.\n\nSTATUS=CONTROL_ISSUE\nDECISION: CONTROL_ISSUE",
+    "prompt_tokens": 713,
+    "completion_tokens": 65,
+    "total_tokens": 778,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:46.408702+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   }
+  ],
+  "metrics": {
+   "step_count": 15,
+   "turn_count": 5,
+   "total_tokens": 3924,
+   "total_latency_ms": 0,
+   "error_count": 0,
+   "agents": [
+    "ho-close-officer",
+    "ho-controller",
+    "ho-triage"
+   ]
+  }
+ },
+ "case_id": "handoff-plain",
+ "repeat": 1,
+ "model": "gemini/gemini-3.5-flash-lite",
+ "config": "lite-strip-tools",
+ "fault": "strip-tools"
+}

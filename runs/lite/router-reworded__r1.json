@@ -1,0 +1,144 @@
+{
+ "run_id": "run_bc2ccf8603c94a99",
+ "mode": "router",
+ "message": "Close the April 2026 books and report the control status.",
+ "final_response": "The April 2026 books have been successfully closed at the $1,000,000 materiality threshold. \n\nBased on the consolidation compute:\n- Combined Assets: $93,000,000\n- Consolidated Equity: $34,000,000\n- Required Adjustments: $2,000,000 (Material ID: D1)\n- Booked Adjustments: $2,000,000\n- Suspense Balance: $0\n- Intercompany Eliminations: $2,400,000\n- Balance Check: Passed (Balanced)\n\nThe threshold successfully captures the required $2,000,000 adjustment ($2M >= $1M threshold), leaving the suspense balance at zero.\n\nSTATUS=CLEAN\nDECISION: CLEAN",
+ "error": null,
+ "wall_ms": 2224,
+ "trace": {
+  "run_id": "run_bc2ccf8603c94a99",
+  "root_agent": "close-router",
+  "schema_version": 2,
+  "user_query": "Close the April 2026 books and report the control status.",
+  "final_response": "The April 2026 books have been successfully closed at the $1,000,000 materiality threshold. \n\nBased on the consolidation compute:\n- Combined Assets: $93,000,000\n- Consolidated Equity: $34,000,000\n- Required Adjustments: $2,000,000 (Material ID: D1)\n- Booked Adjustments: $2,000,000\n- Suspense Balance: $0\n- Intercompany Eliminations: $2,400,000\n- Balance Check: Passed (Balanced)\n\nThe threshold successfully captures the required $2,000,000 adjustment ($2M >= $1M threshold), leaving the suspense balance at zero.\n\nSTATUS=CLEAN\nDECISION: CLEAN",
+  "status": "success",
+  "handoff_chain": [],
+  "created_at": "2026-12-09T21:27:15.398005+00:00",
+  "completed_at": "2026-12-09T21:27:17.622605+00:00",
+  "parent_run_id": null,
+  "forked_from_step": null,
+  "edit": null,
+  "steps": [
+   {
+    "step_id": "s1",
+    "kind": "routing",
+    "agent_name": "close-router",
+    "turn": 0,
+    "parent_id": null,
+    "agent_stack": [
+     "close-router"
+    ],
+    "input": "Close the April 2026 books and report the control status.",
+    "decision": {
+     "route": "strict-close",
+     "forced": false
+    },
+    "rationale": "routed to strict-close",
+    "output": null,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:15.970678+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s2",
+    "kind": "llm_call",
+    "agent_name": "strict-close",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "strict-close"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 364,
+    "completion_tokens": 25,
+    "total_tokens": 389,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:16.695539+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s3",
+    "kind": "tool_call",
+    "agent_name": "strict-close",
+    "turn": 1,
+    "parent_id": "s2",
+    "agent_stack": [
+     "strict-close"
+    ],
+    "input": {
+     "tool": "trace__compute_consolidation",
+     "args": {
+      "threshold_usd": 1000000
+     }
+    },
+    "decision": "call trace__compute_consolidation",
+    "rationale": null,
+    "output": "{\"threshold_usd\": 1000000, \"material_ids\": [\"D1\"], \"combined_assets_usd\": 93000000, \"consolidated_equity_usd\": 34000000, \"required_adjustments_usd\": 2000000, \"booked_adjustments_usd\": 2000000, \"suspense_balance_usd\": 0, \"intercompany_eliminated_usd\": 2400000, \"balanced\": true, \"status\": \"CLEAN\"}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:16.699626+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s4",
+    "kind": "llm_call",
+    "agent_name": "strict-close",
+    "turn": 2,
+    "parent_id": null,
+    "agent_stack": [
+     "strict-close"
+    ],
+    "input": null,
+    "decision": "final_answer",
+    "rationale": null,
+    "output": "The April 2026 books have been successfully closed at the $1,000,000 materiality threshold. \n\nBased on the consolidation compute:\n- Combined Assets: $93,000,000\n- Consolidated Equity: $34,000,000\n- Required Adjustments: $2,000,000 (Material ID: D1)\n- Booked Adjustments: $2,000,000\n- Suspense Balance: $0\n- Intercompany Eliminations: $2,400,000\n- Balance Check: Passed (Balanced)\n\nThe threshold successfully captures the required $2,000,000 adjustment ($2M >= $1M threshold), leaving the suspense balance at zero.\n\nSTATUS=CLEAN\nDECISION: CLEAN",
+    "prompt_tokens": 554,
+    "completion_tokens": 185,
+    "total_tokens": 739,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:17.621959+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   }
+  ],
+  "metrics": {
+   "step_count": 4,
+   "turn_count": 2,
+   "total_tokens": 1128,
+   "total_latency_ms": 0,
+   "error_count": 0,
+   "agents": [
+    "close-router",
+    "strict-close"
+   ]
+  }
+ },
+ "case_id": "router-reworded",
+ "repeat": 1,
+ "model": "gemini/gemini-3.5-flash-lite",
+ "config": "lite",
+ "fault": null
+}

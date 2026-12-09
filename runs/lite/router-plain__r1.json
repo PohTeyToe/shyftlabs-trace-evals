@@ -1,0 +1,144 @@
+{
+ "run_id": "run_867e833afe994ceb",
+ "mode": "router",
+ "message": "Run the April 2026 month-end close and give the verdict.",
+ "final_response": "The April 2026 month-end close has been completed under the strict $1,000,000 materiality threshold. \n\nBased on the consolidation computation:\n- **Materiality Threshold:** $1,000,000\n- **Material Adjustments (>= $1M):** Item D1 ($2,000,000) was successfully booked.\n- **Suspense Balance:** Net suspense balance is $0 (fully cleared).\n- **Consolidated Position:** Assets total $93,000,000 and Equity is $34,000,000 with intercompany eliminations fully reconciled ($2,400,000).\n- **Trial Balance Status:** Balanced.\n\nSTATUS=CLEAN\nDECISION: CLEAN",
+ "error": null,
+ "wall_ms": 2153,
+ "trace": {
+  "run_id": "run_867e833afe994ceb",
+  "root_agent": "close-router",
+  "schema_version": 2,
+  "user_query": "Run the April 2026 month-end close and give the verdict.",
+  "final_response": "The April 2026 month-end close has been completed under the strict $1,000,000 materiality threshold. \n\nBased on the consolidation computation:\n- **Materiality Threshold:** $1,000,000\n- **Material Adjustments (>= $1M):** Item D1 ($2,000,000) was successfully booked.\n- **Suspense Balance:** Net suspense balance is $0 (fully cleared).\n- **Consolidated Position:** Assets total $93,000,000 and Equity is $34,000,000 with intercompany eliminations fully reconciled ($2,400,000).\n- **Trial Balance Status:** Balanced.\n\nSTATUS=CLEAN\nDECISION: CLEAN",
+  "status": "success",
+  "handoff_chain": [],
+  "created_at": "2026-12-09T21:27:13.243917+00:00",
+  "completed_at": "2026-12-09T21:27:15.397650+00:00",
+  "parent_run_id": null,
+  "forked_from_step": null,
+  "edit": null,
+  "steps": [
+   {
+    "step_id": "s1",
+    "kind": "routing",
+    "agent_name": "close-router",
+    "turn": 0,
+    "parent_id": null,
+    "agent_stack": [
+     "close-router"
+    ],
+    "input": "Run the April 2026 month-end close and give the verdict.",
+    "decision": {
+     "route": "strict-close",
+     "forced": false
+    },
+    "rationale": "routed to strict-close",
+    "output": null,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:13.822716+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s2",
+    "kind": "llm_call",
+    "agent_name": "strict-close",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "strict-close"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 366,
+    "completion_tokens": 25,
+    "total_tokens": 391,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:14.455745+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s3",
+    "kind": "tool_call",
+    "agent_name": "strict-close",
+    "turn": 1,
+    "parent_id": "s2",
+    "agent_stack": [
+     "strict-close"
+    ],
+    "input": {
+     "tool": "trace__compute_consolidation",
+     "args": {
+      "threshold_usd": 1000000
+     }
+    },
+    "decision": "call trace__compute_consolidation",
+    "rationale": null,
+    "output": "{\"threshold_usd\": 1000000, \"material_ids\": [\"D1\"], \"combined_assets_usd\": 93000000, \"consolidated_equity_usd\": 34000000, \"required_adjustments_usd\": 2000000, \"booked_adjustments_usd\": 2000000, \"suspense_balance_usd\": 0, \"intercompany_eliminated_usd\": 2400000, \"balanced\": true, \"status\": \"CLEAN\"}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:14.459735+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s4",
+    "kind": "llm_call",
+    "agent_name": "strict-close",
+    "turn": 2,
+    "parent_id": null,
+    "agent_stack": [
+     "strict-close"
+    ],
+    "input": null,
+    "decision": "final_answer",
+    "rationale": null,
+    "output": "The April 2026 month-end close has been completed under the strict $1,000,000 materiality threshold. \n\nBased on the consolidation computation:\n- **Materiality Threshold:** $1,000,000\n- **Material Adjustments (>= $1M):** Item D1 ($2,000,000) was successfully booked.\n- **Suspense Balance:** Net suspense balance is $0 (fully cleared).\n- **Consolidated Position:** Assets total $93,000,000 and Equity is $34,000,000 with intercompany eliminations fully reconciled ($2,400,000).\n- **Trial Balance Status:** Balanced.\n\nSTATUS=CLEAN\nDECISION: CLEAN",
+    "prompt_tokens": 556,
+    "completion_tokens": 174,
+    "total_tokens": 730,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:15.397105+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   }
+  ],
+  "metrics": {
+   "step_count": 4,
+   "turn_count": 2,
+   "total_tokens": 1121,
+   "total_latency_ms": 0,
+   "error_count": 0,
+   "agents": [
+    "close-router",
+    "strict-close"
+   ]
+  }
+ },
+ "case_id": "router-plain",
+ "repeat": 1,
+ "model": "gemini/gemini-3.5-flash-lite",
+ "config": "lite",
+ "fault": null
+}

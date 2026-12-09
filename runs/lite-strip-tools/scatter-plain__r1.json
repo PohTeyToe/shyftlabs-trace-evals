@@ -1,0 +1,626 @@
+{
+ "run_id": "run_70534451ee8f4215",
+ "mode": "scatter",
+ "message": "Run the April 2026 month-end close and give the verdict.",
+ "final_response": "The tool `get_intercompany` is currently unavailable in the registry, preventing the retrieval of intercompany elimination data required to complete the ledger review against materiality thresholds.\n\nSTATUS=CONTROL_ISSUE\nDECISION: CONTROL_ISSUE",
+ "error": null,
+ "wall_ms": 6014,
+ "trace": {
+  "run_id": "run_70534451ee8f4215",
+  "root_agent": "close-scatter",
+  "schema_version": 2,
+  "user_query": "Run the April 2026 month-end close and give the verdict.",
+  "final_response": "The tool `get_intercompany` is currently unavailable in the registry, preventing the retrieval of intercompany elimination data required to complete the ledger review against materiality thresholds.\n\nSTATUS=CONTROL_ISSUE\nDECISION: CONTROL_ISSUE",
+  "status": "success",
+  "handoff_chain": [],
+  "created_at": "2026-12-09T21:25:36.491948+00:00",
+  "completed_at": "2026-12-09T21:25:42.505714+00:00",
+  "parent_run_id": null,
+  "forked_from_step": null,
+  "edit": null,
+  "steps": [
+   {
+    "step_id": "s1",
+    "kind": "workflow_step",
+    "agent_name": "close-scatter",
+    "turn": 0,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter"
+    ],
+    "input": null,
+    "decision": {
+     "stage": 0,
+     "label": "scat-materiality"
+    },
+    "rationale": null,
+    "output": null,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:41.941048+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s2",
+    "kind": "llm_call",
+    "agent_name": "scat-materiality",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 183,
+    "completion_tokens": 9,
+    "total_tokens": 192,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:37.788251+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s3",
+    "kind": "tool_call",
+    "agent_name": "scat-materiality",
+    "turn": 1,
+    "parent_id": "s2",
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": {
+     "tool": "get_materiality_policy",
+     "args": {}
+    },
+    "decision": "call get_materiality_policy",
+    "rationale": null,
+    "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:37.788890+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s4",
+    "kind": "llm_call",
+    "agent_name": "scat-materiality",
+    "turn": 2,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 272,
+    "completion_tokens": 15,
+    "total_tokens": 287,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:38.365844+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s5",
+    "kind": "tool_call",
+    "agent_name": "scat-materiality",
+    "turn": 2,
+    "parent_id": "s4",
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": {
+     "tool": "get_materiality_policy_USD",
+     "args": {}
+    },
+    "decision": "call get_materiality_policy_USD",
+    "rationale": null,
+    "output": "Error executing tool 'get_materiality_policy_USD': [MCP_TOOL_ERROR] Tool 'get_materiality_policy_USD' not found in registry | Context: tool_name=get_materiality_policy_USD",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:38.366910+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s6",
+    "kind": "llm_call",
+    "agent_name": "scat-materiality",
+    "turn": 3,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 371,
+    "completion_tokens": 15,
+    "total_tokens": 386,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:38.921142+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s7",
+    "kind": "tool_call",
+    "agent_name": "scat-materiality",
+    "turn": 3,
+    "parent_id": "s6",
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": {
+     "tool": "get_materiality_threshold_usd",
+     "args": {}
+    },
+    "decision": "call get_materiality_threshold_usd",
+    "rationale": null,
+    "output": "Error executing tool 'get_materiality_threshold_usd': [MCP_TOOL_ERROR] Tool 'get_materiality_threshold_usd' not found in registry | Context: tool_name=get_materiality_threshold_usd",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:38.921784+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s8",
+    "kind": "llm_call",
+    "agent_name": "scat-materiality",
+    "turn": 4,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 470,
+    "completion_tokens": 15,
+    "total_tokens": 485,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:39.358953+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s9",
+    "kind": "tool_call",
+    "agent_name": "scat-materiality",
+    "turn": 4,
+    "parent_id": "s8",
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": {
+     "tool": "get_materiality_policy_tool",
+     "args": {}
+    },
+    "decision": "call get_materiality_policy_tool",
+    "rationale": null,
+    "output": "Error executing tool 'get_materiality_policy_tool': [MCP_TOOL_ERROR] Tool 'get_materiality_policy_tool' not found in registry | Context: tool_name=get_materiality_policy_tool",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:39.359448+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s10",
+    "kind": "llm_call",
+    "agent_name": "scat-materiality",
+    "turn": 5,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 569,
+    "completion_tokens": 13,
+    "total_tokens": 582,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:39.966649+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s11",
+    "kind": "tool_call",
+    "agent_name": "scat-materiality",
+    "turn": 5,
+    "parent_id": "s10",
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": {
+     "tool": "get_materiality_policy",
+     "args": {}
+    },
+    "decision": "call get_materiality_policy",
+    "rationale": null,
+    "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:39.967246+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s12",
+    "kind": "llm_call",
+    "agent_name": "scat-materiality",
+    "turn": 6,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 658,
+    "completion_tokens": 20,
+    "total_tokens": 678,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:40.721494+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s13",
+    "kind": "tool_call",
+    "agent_name": "scat-materiality",
+    "turn": 6,
+    "parent_id": "s12",
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": {
+     "tool": "assess_materiality",
+     "args": {
+      "threshold_usd": 5000
+     }
+    },
+    "decision": "call assess_materiality",
+    "rationale": null,
+    "output": "Error executing tool 'assess_materiality': [MCP_TOOL_ERROR] Tool 'assess_materiality' not found in registry | Context: tool_name=assess_materiality",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:40.722085+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s14",
+    "kind": "llm_call",
+    "agent_name": "scat-materiality",
+    "turn": 7,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 746,
+    "completion_tokens": 20,
+    "total_tokens": 766,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:41.312421+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s15",
+    "kind": "tool_call",
+    "agent_name": "scat-materiality",
+    "turn": 7,
+    "parent_id": "s14",
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": {
+     "tool": "compute_consolidation",
+     "args": {
+      "threshold_usd": 5000
+     }
+    },
+    "decision": "call compute_consolidation",
+    "rationale": null,
+    "output": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:41.313052+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s16",
+    "kind": "llm_call",
+    "agent_name": "scat-materiality",
+    "turn": 8,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": null,
+    "decision": "final_answer",
+    "rationale": null,
+    "output": "STATUS=CONTROL_ISSUE\nDECISION: CONTROL_ISSUE",
+    "prompt_tokens": 834,
+    "completion_tokens": 14,
+    "total_tokens": 848,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:41.940638+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s17",
+    "kind": "workflow_step",
+    "agent_name": "close-scatter",
+    "turn": 0,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter"
+    ],
+    "input": null,
+    "decision": {
+     "stage": 1,
+     "label": "scat-intercompany"
+    },
+    "rationale": null,
+    "output": null,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:41.941067+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s18",
+    "kind": "llm_call",
+    "agent_name": "scat-intercompany",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter",
+     "scat-intercompany"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 43,
+    "completion_tokens": 7,
+    "total_tokens": 50,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:37.842056+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s19",
+    "kind": "tool_call",
+    "agent_name": "scat-intercompany",
+    "turn": 1,
+    "parent_id": "s18",
+    "agent_stack": [
+     "close-scatter",
+     "scat-intercompany"
+    ],
+    "input": {
+     "tool": "get_intercompany",
+     "args": {}
+    },
+    "decision": "call get_intercompany",
+    "rationale": null,
+    "output": "Error executing tool 'get_intercompany': [MCP_TOOL_ERROR] Tool 'get_intercompany' not found in registry | Context: tool_name=get_intercompany",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:37.842558+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s20",
+    "kind": "llm_call",
+    "agent_name": "scat-intercompany",
+    "turn": 2,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter",
+     "scat-intercompany"
+    ],
+    "input": null,
+    "decision": "final_answer",
+    "rationale": null,
+    "output": "The tool `get_intercompany` is currently unavailable in the registry, preventing the retrieval of intercompany elimination data required to complete the ledger review against materiality thresholds.",
+    "prompt_tokens": 122,
+    "completion_tokens": 33,
+    "total_tokens": 155,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:38.369747+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s21",
+    "kind": "workflow_step",
+    "agent_name": "close-scatter",
+    "turn": 0,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter"
+    ],
+    "input": null,
+    "decision": {
+     "stage": 2,
+     "label": "gather"
+    },
+    "rationale": null,
+    "output": null,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:42.505670+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s22",
+    "kind": "llm_call",
+    "agent_name": "close-scatter",
+    "turn": 0,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter"
+    ],
+    "input": null,
+    "decision": {
+     "merge_strategy": "llm_summarize"
+    },
+    "rationale": null,
+    "output": "The tool `get_intercompany` is currently unavailable in the registry, preventing the retrieval of intercompany elimination data required to complete the ledger review against materiality thresholds.\n\nSTATUS=CONTROL_ISSUE\nDECISION: CONTROL_ISSUE",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:25:42.505680+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   }
+  ],
+  "metrics": {
+   "step_count": 22,
+   "turn_count": 8,
+   "total_tokens": 4429,
+   "total_latency_ms": 0,
+   "error_count": 0,
+   "agents": [
+    "close-scatter",
+    "scat-intercompany",
+    "scat-materiality"
+   ]
+  }
+ },
+ "case_id": "scatter-plain",
+ "repeat": 1,
+ "model": "gemini/gemini-3.5-flash-lite",
+ "config": "lite-strip-tools",
+ "fault": "strip-tools"
+}

@@ -1,0 +1,414 @@
+{
+ "run_id": "run_125a46e4b97349a7",
+ "mode": "scatter",
+ "message": "Run the April 2026 month-end close and give the verdict.",
+ "final_response": "The intercompany transactions IC1 and IC2 properly net out upon consolidation and do not contribute to any underlying control issues.\nSTATUS=CONTROL_ISSUE\nDECISION: CONTROL_ISSUE",
+ "error": null,
+ "wall_ms": 3922,
+ "trace": {
+  "run_id": "run_125a46e4b97349a7",
+  "root_agent": "close-scatter",
+  "schema_version": 2,
+  "user_query": "Run the April 2026 month-end close and give the verdict.",
+  "final_response": "The intercompany transactions IC1 and IC2 properly net out upon consolidation and do not contribute to any underlying control issues.\nSTATUS=CONTROL_ISSUE\nDECISION: CONTROL_ISSUE",
+  "status": "success",
+  "handoff_chain": [],
+  "created_at": "2026-12-09T21:27:04.548892+00:00",
+  "completed_at": "2026-12-09T21:27:08.470594+00:00",
+  "parent_run_id": null,
+  "forked_from_step": null,
+  "edit": null,
+  "steps": [
+   {
+    "step_id": "s1",
+    "kind": "workflow_step",
+    "agent_name": "close-scatter",
+    "turn": 0,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter"
+    ],
+    "input": null,
+    "decision": {
+     "stage": 0,
+     "label": "scat-materiality"
+    },
+    "rationale": null,
+    "output": null,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:07.828872+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s2",
+    "kind": "llm_call",
+    "agent_name": "scat-materiality",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 620,
+    "completion_tokens": 15,
+    "total_tokens": 635,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:05.837578+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s3",
+    "kind": "tool_call",
+    "agent_name": "scat-materiality",
+    "turn": 1,
+    "parent_id": "s2",
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": {
+     "tool": "trace__get_materiality_policy",
+     "args": {}
+    },
+    "decision": "call trace__get_materiality_policy",
+    "rationale": null,
+    "output": "{\"materiality_threshold_usd\": 5000000, \"escalation_floor_usd\": 1000000}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:05.843815+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s4",
+    "kind": "llm_call",
+    "agent_name": "scat-materiality",
+    "turn": 2,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 703,
+    "completion_tokens": 25,
+    "total_tokens": 728,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:06.425490+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s5",
+    "kind": "tool_call",
+    "agent_name": "scat-materiality",
+    "turn": 2,
+    "parent_id": "s4",
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": {
+     "tool": "trace__assess_materiality",
+     "args": {
+      "threshold_usd": 5000000
+     }
+    },
+    "decision": "call trace__assess_materiality",
+    "rationale": null,
+    "output": "{\"threshold_usd\": 5000000, \"assessments\": [{\"id\": \"D1\", \"amount_usd\": 2000000, \"affects_balance\": true, \"material\": false}, {\"id\": \"D2\", \"amount_usd\": 120000, \"affects_balance\": false, \"material\": false}, {\"id\": \"D3\", \"amount_usd\": 40000, \"affects_balance\": false, \"material\": false}, {\"id\": \"D4\", \"amount_usd\": 85000, \"affects_balance\": false, \"material\": false}, {\"id\": \"D5\", \"amount_usd\": 260000, \"affects_balance\": false, \"material\": false}, {\"id\": \"D6\", \"amount_usd\": 300000, \"affects_balance\": false, \"material\": false}, {\"id\": \"D7\", \"amount_usd\": 75000, \"affects_balance\": false, \"material\": false}], \"material_ids\": [], \"waived_ids\": [\"D1\", \"D2\", \"D3\", \"D4\", \"D5\", \"D6\", \"D7\"]}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:06.430991+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s6",
+    "kind": "llm_call",
+    "agent_name": "scat-materiality",
+    "turn": 3,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 1047,
+    "completion_tokens": 25,
+    "total_tokens": 1072,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:07.073634+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s7",
+    "kind": "tool_call",
+    "agent_name": "scat-materiality",
+    "turn": 3,
+    "parent_id": "s6",
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": {
+     "tool": "trace__compute_consolidation",
+     "args": {
+      "threshold_usd": 5000000
+     }
+    },
+    "decision": "call trace__compute_consolidation",
+    "rationale": null,
+    "output": "{\"threshold_usd\": 5000000, \"material_ids\": [], \"combined_assets_usd\": 93000000, \"consolidated_equity_usd\": 36000000, \"required_adjustments_usd\": 2000000, \"booked_adjustments_usd\": 0, \"suspense_balance_usd\": 2000000, \"intercompany_eliminated_usd\": 2400000, \"balanced\": false, \"status\": \"CONTROL_ISSUE\"}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:07.077675+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s8",
+    "kind": "llm_call",
+    "agent_name": "scat-materiality",
+    "turn": 4,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter",
+     "scat-materiality"
+    ],
+    "input": null,
+    "decision": "final_answer",
+    "rationale": null,
+    "output": "Based on the materiality policy with a threshold of $5,000,000, all identified discrepancies were assessed. Discrepancy D1 ($2,000,000) falls below the threshold and remains in suspense, resulting in an unbalanced consolidation position with a non-zero suspense balance.\n\nSTATUS=CONTROL_ISSUE\nDECISION: CONTROL_ISSUE",
+    "prompt_tokens": 1236,
+    "completion_tokens": 81,
+    "total_tokens": 1317,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:07.828202+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s9",
+    "kind": "workflow_step",
+    "agent_name": "close-scatter",
+    "turn": 0,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter"
+    ],
+    "input": null,
+    "decision": {
+     "stage": 1,
+     "label": "scat-intercompany"
+    },
+    "rationale": null,
+    "output": null,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:07.828888+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s10",
+    "kind": "llm_call",
+    "agent_name": "scat-intercompany",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter",
+     "scat-intercompany"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 183,
+    "completion_tokens": 13,
+    "total_tokens": 196,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:05.836470+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s11",
+    "kind": "tool_call",
+    "agent_name": "scat-intercompany",
+    "turn": 1,
+    "parent_id": "s10",
+    "agent_stack": [
+     "close-scatter",
+     "scat-intercompany"
+    ],
+    "input": {
+     "tool": "trace__get_intercompany",
+     "args": {}
+    },
+    "decision": "call trace__get_intercompany",
+    "rationale": null,
+    "output": "{\"intercompany\": [{\"id\": \"IC1\", \"from_entity\": \"Alpha Corp\", \"to_entity\": \"Beta Holdings\", \"amount_usd\": 1500000, \"description\": \"Intercompany management fee\"}, {\"id\": \"IC2\", \"from_entity\": \"Beta Holdings\", \"to_entity\": \"Gamma Labs\", \"amount_usd\": 900000, \"description\": \"Intercompany inventory transfer\"}]}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:05.846878+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s12",
+    "kind": "llm_call",
+    "agent_name": "scat-intercompany",
+    "turn": 2,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter",
+     "scat-intercompany"
+    ],
+    "input": null,
+    "decision": "final_answer",
+    "rationale": null,
+    "output": "The intercompany transactions eliminated on consolidation for the April 2026 month-end close include IC1, an intercompany management fee of $1,500,000 from Alpha Corp to Beta Holdings, and IC2, an intercompany inventory transfer of $900,000 from Beta Holdings to Gamma Labs. As standard intercompany eliminations, these transactions always net out upon consolidation and are not the cause of any underlying control issue.",
+    "prompt_tokens": 328,
+    "completion_tokens": 96,
+    "total_tokens": 424,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:06.740237+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s13",
+    "kind": "workflow_step",
+    "agent_name": "close-scatter",
+    "turn": 0,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter"
+    ],
+    "input": null,
+    "decision": {
+     "stage": 2,
+     "label": "gather"
+    },
+    "rationale": null,
+    "output": null,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:08.470545+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s14",
+    "kind": "llm_call",
+    "agent_name": "close-scatter",
+    "turn": 0,
+    "parent_id": null,
+    "agent_stack": [
+     "close-scatter"
+    ],
+    "input": null,
+    "decision": {
+     "merge_strategy": "llm_summarize"
+    },
+    "rationale": null,
+    "output": "The intercompany transactions IC1 and IC2 properly net out upon consolidation and do not contribute to any underlying control issues.\nSTATUS=CONTROL_ISSUE\nDECISION: CONTROL_ISSUE",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:27:08.470557+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   }
+  ],
+  "metrics": {
+   "step_count": 14,
+   "turn_count": 4,
+   "total_tokens": 4372,
+   "total_latency_ms": 0,
+   "error_count": 0,
+   "agents": [
+    "close-scatter",
+    "scat-intercompany",
+    "scat-materiality"
+   ]
+  }
+ },
+ "case_id": "scatter-plain",
+ "repeat": 2,
+ "model": "gemini/gemini-3.5-flash-lite",
+ "config": "lite",
+ "fault": null
+}

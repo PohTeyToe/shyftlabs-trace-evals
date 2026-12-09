@@ -1,0 +1,235 @@
+From 3101fcb5e885b9eb06466885b9ceb74e740d1e84 Mon Sep 17 00:00:00 2001
+From: Abdallah Safi <159722339+PohTeyToe@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 16:29:03 -0500
+Subject: [PATCH] fix(llm): round-trip tool-call-level thought signatures on
+ the direct gemini provider
+
+---
+ .../llm/providers/gemini_provider.py          |   6 +-
+ src/continuum/llm/types.py                    |  26 +++-
+ .../test_gemini_direct_thought_signature.py   | 114 ++++++++++++++++++
+ 3 files changed, 143 insertions(+), 3 deletions(-)
+ create mode 100644 tests/unit/llm/test_gemini_direct_thought_signature.py
+
+diff --git a/src/continuum/llm/providers/gemini_provider.py b/src/continuum/llm/providers/gemini_provider.py
+index 27547f0..0340087 100644
+--- a/src/continuum/llm/providers/gemini_provider.py
++++ b/src/continuum/llm/providers/gemini_provider.py
+@@ -33,6 +33,7 @@ from continuum.llm.types import (
+     StreamChunk,
+     ToolCall,
+     provider_extras,
++    tool_call_extras,
+ )
+ from continuum.logging import get_logger
+ 
+@@ -177,7 +178,9 @@ class GeminiProvider(BaseProvider):
+     def _accumulate_tool_call(acc: dict[int, dict[str, Any]], raw_tc: Any) -> None:
+         idx = raw_tc.index
+         if idx not in acc:
+-            acc[idx] = {"id": "", "name": "", "arguments": "", "extras": {}}
++            acc[idx] = {"id": "", "name": "", "arguments": "", "extras": {}, "call_extras": {}}
++        # Google's compat endpoint signs the call itself (extra_content), not the function.
++        acc[idx]["call_extras"].update(tool_call_extras(raw_tc))
+         if raw_tc.id:
+             acc[idx]["id"] = raw_tc.id
+         if raw_tc.function:
+@@ -200,6 +203,7 @@ class GeminiProvider(BaseProvider):
+                     arguments=acc[i]["arguments"],
+                     **acc[i].get("extras", {}),
+                 ),
++                **acc[i].get("call_extras", {}),
+             )
+             for i in sorted(acc)
+         ]
+diff --git a/src/continuum/llm/types.py b/src/continuum/llm/types.py
+index 969c46c..9a7c15a 100644
+--- a/src/continuum/llm/types.py
++++ b/src/continuum/llm/types.py
+@@ -36,6 +36,19 @@ def provider_extras(function: Any) -> dict[str, Any]:
+     return dict(extras) if isinstance(extras, dict) else {}
+ 
+ 
++def tool_call_extras(tool_call: Any) -> dict[str, Any]:
++    """Provider fields attached to the tool call itself, next to ``function``.
++
++    Google's own OpenAI-compatible endpoint (the direct ``gemini/`` provider) puts
++    the Gemini 3.x signature here, as ``extra_content.google.thought_signature``,
++    not inside ``function`` where the Smart Gateway puts it.
++    """
++    if isinstance(tool_call, dict):
++        return {k: v for k, v in tool_call.items() if k not in ("id", "type", "function", "index")}
++    extras = getattr(tool_call, "model_extra", None)
++    return dict(extras) if isinstance(extras, dict) else {}
++
++
+ class FunctionCall(BaseModel):
+     """Represents a function call in a message.
+ 
+@@ -59,18 +72,25 @@ class FunctionCall(BaseModel):
+ 
+ 
+ class ToolCall(BaseModel):
+-    """Represents a tool call in a message."""
++    """Represents a tool call in a message.
++
++    Extra fields are kept and sent back by ``to_dict()``, like ``FunctionCall``'s,
++    so state a provider attaches at the tool-call level survives the next turn.
++    """
++
++    model_config = ConfigDict(extra="allow")
+ 
+     id: str
+     type: Literal["function"] = "function"
+     function: FunctionCall
+ 
+     def to_dict(self) -> dict[str, Any]:
+-        """Convert to dictionary format."""
++        """Convert to dictionary format, including any provider extras."""
+         return {
+             "id": self.id,
+             "type": self.type,
+             "function": self.function.to_dict(),
++            **(self.model_extra or {}),
+         }
+ 
+ 
+@@ -171,6 +191,7 @@ class LLMResponse(BaseModel):
+                         arguments=tc.function.arguments,
+                         **provider_extras(tc.function),
+                     ),
++                    **tool_call_extras(tc),
+                 )
+                 for tc in message.tool_calls
+             ]
+@@ -284,6 +305,7 @@ class StreamChunk(BaseModel):
+                         arguments=tc.function.arguments or "",
+                         **provider_extras(tc.function),
+                     ),
++                    **tool_call_extras(tc),
+                 )
+                 for tc in delta.tool_calls
+                 if tc.function
+diff --git a/tests/unit/llm/test_gemini_direct_thought_signature.py b/tests/unit/llm/test_gemini_direct_thought_signature.py
+new file mode 100644
+index 0000000..58e69e0
+--- /dev/null
++++ b/tests/unit/llm/test_gemini_direct_thought_signature.py
+@@ -0,0 +1,114 @@
++"""
++The direct gemini/ provider must round-trip Gemini 3.x thought signatures.
++
++Google's OpenAI-compatible endpoint returns the signature on the tool call,
++next to ``function``:
++
++    {"id": ..., "type": "function", "function": {...},
++     "extra_content": {"google": {"thought_signature": "..."}}}
++
++PR #95 kept extras found inside ``function`` (the Smart Gateway's shape). The
++tool-call level was still built from id, type and function only, so on the
++direct provider turn 2 failed with a 400: "Function call is missing a
++thought_signature in functionCall parts".
++"""
++
++from __future__ import annotations
++
++from types import SimpleNamespace
++
++from continuum.llm.providers.gemini_provider import GeminiProvider
++from continuum.llm.types import LLMResponse, StreamChunk
++
++SIGNED = {"google": {"thought_signature": "opaque-google-signature"}}
++
++
++def _completion(**call_fields):
++    from openai.types.chat import ChatCompletion
++
++    return ChatCompletion.model_validate(
++        {
++            "id": "chatcmpl-1",
++            "object": "chat.completion",
++            "created": 0,
++            "model": "gemini-3.5-flash-lite",
++            "choices": [
++                {
++                    "index": 0,
++                    "finish_reason": "tool_calls",
++                    "message": {
++                        "role": "assistant",
++                        "content": None,
++                        "tool_calls": [
++                            {
++                                "id": "call_1",
++                                "type": "function",
++                                "function": {"name": "get_close_data", "arguments": "{}"},
++                                **call_fields,
++                            }
++                        ],
++                    },
++                }
++            ],
++        }
++    )
++
++
++def test_signature_on_the_tool_call_is_replayed():
++    resp = LLMResponse.from_openai_response(_completion(extra_content=SIGNED))
++    replayed = resp.tool_calls[0].to_dict()
++    assert replayed["extra_content"] == SIGNED
++    assert replayed["function"] == {"name": "get_close_data", "arguments": "{}"}
++
++
++def test_call_without_extras_keeps_the_openai_shape():
++    resp = LLMResponse.from_openai_response(_completion())
++    assert resp.tool_calls[0].to_dict() == {
++        "id": "call_1",
++        "type": "function",
++        "function": {"name": "get_close_data", "arguments": "{}"},
++    }
++
++
++def test_stream_chunk_keeps_the_signature():
++    from openai.types.chat import ChatCompletionChunk
++
++    chunk = ChatCompletionChunk.model_validate(
++        {
++            "id": "c",
++            "object": "chat.completion.chunk",
++            "created": 0,
++            "model": "gemini-3.5-flash-lite",
++            "choices": [
++                {
++                    "index": 0,
++                    "delta": {
++                        "tool_calls": [
++                            {
++                                "index": 0,
++                                "id": "call_1",
++                                "type": "function",
++                                "function": {"name": "get_close_data", "arguments": "{}"},
++                                "extra_content": SIGNED,
++                            }
++                        ]
++                    },
++                }
++            ],
++        }
++    )
++    tc = StreamChunk.from_openai_chunk(chunk).tool_calls[0]
++    assert tc.to_dict()["extra_content"] == SIGNED
++
++
++def test_gemini_stream_accumulator_keeps_the_signature():
++    acc: dict = {}
++    raw = SimpleNamespace(
++        index=0,
++        id="call_1",
++        function=SimpleNamespace(name="get_close_data", arguments="{}", model_extra={}),
++        model_extra={"extra_content": SIGNED},
++    )
++    GeminiProvider._accumulate_tool_call(acc, raw)
++    built = GeminiProvider._build_tool_calls_from_acc(acc)
++    assert built[0].to_dict()["extra_content"] == SIGNED
+-- 
+2.53.0
+

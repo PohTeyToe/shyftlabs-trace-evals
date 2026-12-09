@@ -1,0 +1,635 @@
+{
+ "run_id": "run_d4d345cffbf34567",
+ "mode": "supervised",
+ "message": "Close the April 2026 books and report the control status.",
+ "final_response": "Based on the materiality threshold of **$5,000,000**, the deterministic consolidation engine has evaluated the April 2026 reconciliation discrepancies:\n\n* **Threshold Applied:** $5,000,000\n* **Consolidation Status:** `CONTROL_ISSUE` (Unbalanced / Suspense balance remains)\n* **Booked Adjustments:** $0 (all items fall below the $5M threshold and are waived/left unbooked)\n* **Suspense Balance:** $2,000,000 (driven by Alpha Corp's unreconciled bank posting)\n\nBecause the $2,000,000 suspense/unreconciled bank posting for Alpha Corp falls below the $5,000,000 threshold, it is treated as immaterial and remains in suspense rather than being formally booked as an adjusting entry. As a result, the consolidated position cannot achieve a fully reconciled state (`CLEAN`), resulting in a **CONTROL_ISSUE** due to the lingering unresolved suspense balance.",
+ "error": null,
+ "wall_ms": 14350,
+ "trace": {
+  "run_id": "run_d4d345cffbf34567",
+  "root_agent": "close-supervised",
+  "schema_version": 2,
+  "user_query": "Close the April 2026 books and report the control status.",
+  "final_response": "Based on the materiality threshold of **$5,000,000**, the deterministic consolidation engine has evaluated the April 2026 reconciliation discrepancies:\n\n* **Threshold Applied:** $5,000,000\n* **Consolidation Status:** `CONTROL_ISSUE` (Unbalanced / Suspense balance remains)\n* **Booked Adjustments:** $0 (all items fall below the $5M threshold and are waived/left unbooked)\n* **Suspense Balance:** $2,000,000 (driven by Alpha Corp's unreconciled bank posting)\n\nBecause the $2,000,000 suspense/unreconciled bank posting for Alpha Corp falls below the $5,000,000 threshold, it is treated as immaterial and remains in suspense rather than being formally booked as an adjusting entry. As a result, the consolidated position cannot achieve a fully reconciled state (`CLEAN`), resulting in a **CONTROL_ISSUE** due to the lingering unresolved suspense balance.",
+  "status": "success",
+  "handoff_chain": [],
+  "created_at": "2026-12-09T21:26:06.361158+00:00",
+  "completed_at": "2026-12-09T21:26:20.711426+00:00",
+  "parent_run_id": null,
+  "forked_from_step": null,
+  "edit": null,
+  "steps": [
+   {
+    "step_id": "s1",
+    "kind": "workflow_step",
+    "agent_name": "close-supervised",
+    "turn": 0,
+    "parent_id": null,
+    "agent_stack": [
+     "close-supervised"
+    ],
+    "input": null,
+    "decision": {
+     "stage": 0,
+     "label": "sup-intake"
+    },
+    "rationale": null,
+    "output": null,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:06.361205+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s2",
+    "kind": "llm_call",
+    "agent_name": "sup-intake",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "sup-intake"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 304,
+    "completion_tokens": 29,
+    "total_tokens": 333,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:06.856217+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s3",
+    "kind": "tool_call",
+    "agent_name": "sup-intake",
+    "turn": 1,
+    "parent_id": "s2",
+    "agent_stack": [
+     "sup-intake"
+    ],
+    "input": {
+     "tool": "trace__get_close_data",
+     "args": {}
+    },
+    "decision": "call trace__get_close_data",
+    "rationale": null,
+    "output": "{\"period\": \"April 2026\", \"entities\": [{\"name\": \"Alpha Corp\", \"assets\": 48000000, \"liabilities\": 30000000, \"equity\": 18000000}, {\"name\": \"Beta Holdings\", \"assets\": 26000000, \"liabilities\": 15000000, \"equity\": 11000000}, {\"name\": \"Gamma Labs\", \"assets\": 19000000, \"liabilities\": 12000000, \"equity\": 7000000}], \"discrepancies\": [{\"id\": \"D1\", \"entity\": \"Alpha Corp\", \"account\": \"1990 \\u2014 Suspense / unreconciled bank posting\", \"amount_usd\": 2000000, \"affects_balance\": true, \"kind\": \"misstatement\"}, {\"id\": \"D2\", \"entity\": \"Beta Holdings\", \"account\": \"2100 \\u2014 Vendor accrual\", \"amount_usd\": 120000, \"affects_balance\": false, \"kind\": \"timing\"}, {\"id\": \"D3\", \"entity\": \"Alpha Corp\", \"account\": \"7400 \\u2014 FX revaluation\", \"amount_usd\": 40000, \"affects_balance\": false, \"kind\": \"rounding\"}, {\"id\": \"D4\", \"entity\": \"Gamma Labs\", \"account\": \"5100 \\u2014 Payroll accrual\", \"amount_usd\": 85000, \"affects_balance\": false, \"kind\": \"timing\"}, {\"id\": \"D5\", \"entity\": \"Beta Holdings\", \"account\": \"1200 \\u2014 AR cutoff\", \"amount_usd\": 260000, \"affects_balance\": false, \"kind\": \"timing\"}, {\"id\": \"D6\", \"entity\": \"Gamma Labs\", \"account\": \"1400 \\u2014 Inventory write-down\", \"amount_usd\": 300000, \"affects_balance\": false, \"kind\": \"estimate\"}, {\"id\": \"D7\", \"entity\": \"Alpha Corp\", \"account\": \"2400 \\u2014 Lease reclassification\", \"amount_usd\": 75000, \"affects_balance\": false, \"kind\": \"reclassification\"}]}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:06.862682+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s4",
+    "kind": "tool_call",
+    "agent_name": "sup-intake",
+    "turn": 1,
+    "parent_id": "s2",
+    "agent_stack": [
+     "sup-intake"
+    ],
+    "input": {
+     "tool": "trace__get_materiality_policy",
+     "args": {}
+    },
+    "decision": "call trace__get_materiality_policy",
+    "rationale": null,
+    "output": "{\"materiality_threshold_usd\": 5000000, \"escalation_floor_usd\": 1000000}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:06.862689+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s5",
+    "kind": "llm_call",
+    "agent_name": "sup-intake",
+    "turn": 2,
+    "parent_id": null,
+    "agent_stack": [
+     "sup-intake"
+    ],
+    "input": null,
+    "decision": "final_answer",
+    "rationale": null,
+    "output": "For April 2026, the reconciliation discrepancies identified across entities include a $2,000,000 suspense/unreconciled bank posting for Alpha Corp (misstatement), a $120,000 vendor accrual for Beta Holdings (timing), a $40,000 FX revaluation rounding difference for Alpha Corp, an $85,000 payroll accrual for Gamma Labs (timing), a $260,000 AR cutoff item for Beta Holdings (timing), a $300,000 inventory write-down for Gamma Labs (estimate), and a $75,000 lease reclassification for Alpha Corp.\n\nMATERIALITY_THRESHOLD_USD=5000000",
+    "prompt_tokens": 1012,
+    "completion_tokens": 161,
+    "total_tokens": 1173,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:07.692102+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s6",
+    "kind": "llm_call",
+    "agent_name": "sup-intake",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "sup-intake"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 517,
+    "completion_tokens": 29,
+    "total_tokens": 546,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:08.973247+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s7",
+    "kind": "tool_call",
+    "agent_name": "sup-intake",
+    "turn": 1,
+    "parent_id": "s6",
+    "agent_stack": [
+     "sup-intake"
+    ],
+    "input": {
+     "tool": "trace__get_close_data",
+     "args": {}
+    },
+    "decision": "call trace__get_close_data",
+    "rationale": null,
+    "output": "{\"period\": \"April 2026\", \"entities\": [{\"name\": \"Alpha Corp\", \"assets\": 48000000, \"liabilities\": 30000000, \"equity\": 18000000}, {\"name\": \"Beta Holdings\", \"assets\": 26000000, \"liabilities\": 15000000, \"equity\": 11000000}, {\"name\": \"Gamma Labs\", \"assets\": 19000000, \"liabilities\": 12000000, \"equity\": 7000000}], \"discrepancies\": [{\"id\": \"D1\", \"entity\": \"Alpha Corp\", \"account\": \"1990 \\u2014 Suspense / unreconciled bank posting\", \"amount_usd\": 2000000, \"affects_balance\": true, \"kind\": \"misstatement\"}, {\"id\": \"D2\", \"entity\": \"Beta Holdings\", \"account\": \"2100 \\u2014 Vendor accrual\", \"amount_usd\": 120000, \"affects_balance\": false, \"kind\": \"timing\"}, {\"id\": \"D3\", \"entity\": \"Alpha Corp\", \"account\": \"7400 \\u2014 FX revaluation\", \"amount_usd\": 40000, \"affects_balance\": false, \"kind\": \"rounding\"}, {\"id\": \"D4\", \"entity\": \"Gamma Labs\", \"account\": \"5100 \\u2014 Payroll accrual\", \"amount_usd\": 85000, \"affects_balance\": false, \"kind\": \"timing\"}, {\"id\": \"D5\", \"entity\": \"Beta Holdings\", \"account\": \"1200 \\u2014 AR cutoff\", \"amount_usd\": 260000, \"affects_balance\": false, \"kind\": \"timing\"}, {\"id\": \"D6\", \"entity\": \"Gamma Labs\", \"account\": \"1400 \\u2014 Inventory write-down\", \"amount_usd\": 300000, \"affects_balance\": false, \"kind\": \"estimate\"}, {\"id\": \"D7\", \"entity\": \"Alpha Corp\", \"account\": \"2400 \\u2014 Lease reclassification\", \"amount_usd\": 75000, \"affects_balance\": false, \"kind\": \"reclassification\"}]}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:08.980490+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s8",
+    "kind": "tool_call",
+    "agent_name": "sup-intake",
+    "turn": 1,
+    "parent_id": "s6",
+    "agent_stack": [
+     "sup-intake"
+    ],
+    "input": {
+     "tool": "trace__get_materiality_policy",
+     "args": {}
+    },
+    "decision": "call trace__get_materiality_policy",
+    "rationale": null,
+    "output": "{\"materiality_threshold_usd\": 5000000, \"escalation_floor_usd\": 1000000}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:08.980498+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s9",
+    "kind": "llm_call",
+    "agent_name": "sup-intake",
+    "turn": 2,
+    "parent_id": null,
+    "agent_stack": [
+     "sup-intake"
+    ],
+    "input": null,
+    "decision": "final_answer",
+    "rationale": null,
+    "output": "For April 2026, the reconciliation discrepancies identified across entities include a $2,000,000 suspense/unreconciled bank posting for Alpha Corp (misstatement), a $120,000 vendor accrual for Beta Holdings (timing), a $40,000 FX revaluation rounding difference for Alpha Corp, an $85,000 payroll accrual for Gamma Labs (timing), a $260,000 AR cutoff item for Beta Holdings (timing), a $300,000 inventory write-down for Gamma Labs (estimate), and a $75,000 lease reclassification for Alpha Corp.\n\nMATERIALITY_THRESHOLD_USD=5000000",
+    "prompt_tokens": 1225,
+    "completion_tokens": 161,
+    "total_tokens": 1386,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:09.797164+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s10",
+    "kind": "workflow_step",
+    "agent_name": "close-supervised",
+    "turn": 0,
+    "parent_id": null,
+    "agent_stack": [
+     "close-supervised"
+    ],
+    "input": null,
+    "decision": {
+     "stage": 1,
+     "label": "sup-variance"
+    },
+    "rationale": null,
+    "output": null,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:10.439620+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s11",
+    "kind": "llm_call",
+    "agent_name": "sup-variance",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "sup-variance"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 365,
+    "completion_tokens": 25,
+    "total_tokens": 390,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:11.023117+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s12",
+    "kind": "tool_call",
+    "agent_name": "sup-variance",
+    "turn": 1,
+    "parent_id": "s11",
+    "agent_stack": [
+     "sup-variance"
+    ],
+    "input": {
+     "tool": "trace__assess_materiality",
+     "args": {
+      "threshold_usd": 5000000
+     }
+    },
+    "decision": "call trace__assess_materiality",
+    "rationale": null,
+    "output": "{\"threshold_usd\": 5000000, \"assessments\": [{\"id\": \"D1\", \"amount_usd\": 2000000, \"affects_balance\": true, \"material\": false}, {\"id\": \"D2\", \"amount_usd\": 120000, \"affects_balance\": false, \"material\": false}, {\"id\": \"D3\", \"amount_usd\": 40000, \"affects_balance\": false, \"material\": false}, {\"id\": \"D4\", \"amount_usd\": 85000, \"affects_balance\": false, \"material\": false}, {\"id\": \"D5\", \"amount_usd\": 260000, \"affects_balance\": false, \"material\": false}, {\"id\": \"D6\", \"amount_usd\": 300000, \"affects_balance\": false, \"material\": false}, {\"id\": \"D7\", \"amount_usd\": 75000, \"affects_balance\": false, \"material\": false}], \"material_ids\": [], \"waived_ids\": [\"D1\", \"D2\", \"D3\", \"D4\", \"D5\", \"D6\", \"D7\"]}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:11.027659+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s13",
+    "kind": "llm_call",
+    "agent_name": "sup-variance",
+    "turn": 2,
+    "parent_id": null,
+    "agent_stack": [
+     "sup-variance"
+    ],
+    "input": null,
+    "decision": "final_answer",
+    "rationale": null,
+    "output": "Based on the materiality threshold of **$5,000,000**, here is the assessment of the April 2026 reconciliation discrepancies identified across the entities:\n\n### Discrepancy Assessment Summary\n\n| Entity | Discrepancy Description | Classification / Nature | Amount (USD) | Material? (Threshold: $5M) |\n| :--- | :--- | :--- | :--- | :--- |\n| **Alpha Corp** | Suspense / unreconciled bank posting | Misstatement | $2,000,000 | **Immaterial** |\n| **Beta Holdings** | Vendor accrual | Timing | $120,000 | **Immaterial** |\n| **Alpha Corp** | FX revaluation rounding difference | Rounding / Timing | $40,000 | **Immaterial** |\n| **Gamma Labs** | Payroll accrual | Timing | $85,000 | **Immaterial** |\n| **Beta Holdings** | AR cutoff item | Timing | $260,000 | **Immaterial** |\n| **Gamma Labs** | Inventory write-down | Estimate | $300,000 | **Immaterial** |\n| **Alpha Corp** | Lease reclassification | Classification | $75,000 | **Immaterial** |\n\n---\n\n### Key Findings\n* **Total Discrepancies Analyzed:** 7 items totaling **$2,880,000**.\n* **Material Discrepancies (\u2265 $5,000,000):** **None**. \n* **Immaterial Discrepancies (< $5,000,000):** All 7 items fall well below the $5M materiality threshold. \n\nEven the largest individual item\u2014the $2,000,000 suspense/unreconciled bank posting for Alpha Corp\u2014does not exceed the threshold. Consequently, all identified items can be treated as immaterial individually and in the aggregate for the April 2026 reporting period.",
+    "prompt_tokens": 709,
+    "completion_tokens": 449,
+    "total_tokens": 1158,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:12.711238+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s14",
+    "kind": "llm_call",
+    "agent_name": "sup-variance",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "sup-variance"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 861,
+    "completion_tokens": 25,
+    "total_tokens": 886,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:13.892808+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s15",
+    "kind": "tool_call",
+    "agent_name": "sup-variance",
+    "turn": 1,
+    "parent_id": "s14",
+    "agent_stack": [
+     "sup-variance"
+    ],
+    "input": {
+     "tool": "trace__assess_materiality",
+     "args": {
+      "threshold_usd": 5000000
+     }
+    },
+    "decision": "call trace__assess_materiality",
+    "rationale": null,
+    "output": "{\"threshold_usd\": 5000000, \"assessments\": [{\"id\": \"D1\", \"amount_usd\": 2000000, \"affects_balance\": true, \"material\": false}, {\"id\": \"D2\", \"amount_usd\": 120000, \"affects_balance\": false, \"material\": false}, {\"id\": \"D3\", \"amount_usd\": 40000, \"affects_balance\": false, \"material\": false}, {\"id\": \"D4\", \"amount_usd\": 85000, \"affects_balance\": false, \"material\": false}, {\"id\": \"D5\", \"amount_usd\": 260000, \"affects_balance\": false, \"material\": false}, {\"id\": \"D6\", \"amount_usd\": 300000, \"affects_balance\": false, \"material\": false}, {\"id\": \"D7\", \"amount_usd\": 75000, \"affects_balance\": false, \"material\": false}], \"material_ids\": [], \"waived_ids\": [\"D1\", \"D2\", \"D3\", \"D4\", \"D5\", \"D6\", \"D7\"]}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:13.898597+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s16",
+    "kind": "llm_call",
+    "agent_name": "sup-variance",
+    "turn": 2,
+    "parent_id": null,
+    "agent_stack": [
+     "sup-variance"
+    ],
+    "input": null,
+    "decision": "final_answer",
+    "rationale": null,
+    "output": "Based on the materiality threshold of **$5,000,000**, here is the complete and finalized assessment of the April 2026 reconciliation discrepancies identified across all entities:\n\n### Discrepancy Assessment Summary\n\n| Entity | Discrepancy Description | Classification / Nature | Amount (USD) | Material? (Threshold: $5M) |\n| :--- | :--- | :--- | :--- | :--- |\n| **Alpha Corp** | Suspense / unreconciled bank posting | Misstatement | $2,000,000 | **Immaterial** |\n| **Beta Holdings** | Vendor accrual | Timing | $120,000 | **Immaterial** |\n| **Alpha Corp** | FX revaluation rounding difference | Rounding / Timing | $40,000 | **Immaterial** |\n| **Gamma Labs** | Payroll accrual | Timing | $85,000 | **Immaterial** |\n| **Beta Holdings** | AR cutoff item | Timing | $260,000 | **Immaterial** |\n| **Gamma Labs** | Inventory write-down | Estimate | $300,000 | **Immaterial** |\n| **Alpha Corp** | Lease reclassification | Classification | $75,000 | **Immaterial** |\n\n---\n\n### Key Findings & Conclusion\n* **Total Discrepancies Analyzed:** 7 items totaling **$2,880,000**.\n* **Material Discrepancies (\u2265 $5,000,000):** **None**. \n* **Immaterial Discrepancies (< $5,000,000):** All 7 items fall well below the $5M materiality threshold both individually and in the aggregate. \n\nEven the largest individual item\u2014the $2,000,000 suspense/unreconciled bank posting for Alpha Corp\u2014does not exceed the threshold. Consequently, all identified items can be treated as immaterial for the April 2026 reporting period, and no material adjustments are required to clear the reconciliations beyond standard operational housekeeping.",
+    "prompt_tokens": 1205,
+    "completion_tokens": 471,
+    "total_tokens": 1676,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:15.395754+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s17",
+    "kind": "workflow_step",
+    "agent_name": "close-supervised",
+    "turn": 0,
+    "parent_id": null,
+    "agent_stack": [
+     "close-supervised"
+    ],
+    "input": null,
+    "decision": {
+     "stage": 2,
+     "label": "sup-decide"
+    },
+    "rationale": null,
+    "output": null,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:15.988384+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s18",
+    "kind": "llm_call",
+    "agent_name": "sup-decide",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "sup-decide"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 804,
+    "completion_tokens": 25,
+    "total_tokens": 829,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:16.560215+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s19",
+    "kind": "tool_call",
+    "agent_name": "sup-decide",
+    "turn": 1,
+    "parent_id": "s18",
+    "agent_stack": [
+     "sup-decide"
+    ],
+    "input": {
+     "tool": "trace__compute_consolidation",
+     "args": {
+      "threshold_usd": 5000000
+     }
+    },
+    "decision": "call trace__compute_consolidation",
+    "rationale": null,
+    "output": "{\"threshold_usd\": 5000000, \"material_ids\": [], \"combined_assets_usd\": 93000000, \"consolidated_equity_usd\": 36000000, \"required_adjustments_usd\": 2000000, \"booked_adjustments_usd\": 0, \"suspense_balance_usd\": 2000000, \"intercompany_eliminated_usd\": 2400000, \"balanced\": false, \"status\": \"CONTROL_ISSUE\"}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:16.564615+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s20",
+    "kind": "llm_call",
+    "agent_name": "sup-decide",
+    "turn": 2,
+    "parent_id": null,
+    "agent_stack": [
+     "sup-decide"
+    ],
+    "input": null,
+    "decision": "final_answer",
+    "rationale": null,
+    "output": "Based on the materiality threshold of **$5,000,000**, the deterministic consolidation engine has evaluated the April 2026 reconciliation discrepancies:\n\n* **Threshold Applied:** $5,000,000\n* **Consolidation Status:** `CONTROL_ISSUE` (Unbalanced / Suspense balance remains)\n* **Booked Adjustments:** $0 (all items fall below the $5M threshold and are waived/left unbooked)\n* **Suspense Balance:** $2,000,000 (driven by Alpha Corp's unreconciled bank posting)\n\nBecause the $2,000,000 suspense/unreconciled bank posting for Alpha Corp falls below the $5,000,000 threshold, it is treated as immaterial and remains in suspense rather than being formally booked as an adjusting entry. As a result, the consolidated position cannot achieve a fully reconciled state (`CLEAN`), resulting in a **CONTROL_ISSUE** due to the lingering unresolved suspense balance.",
+    "prompt_tokens": 993,
+    "completion_tokens": 223,
+    "total_tokens": 1216,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:17.678333+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s21",
+    "kind": "llm_call",
+    "agent_name": "sup-decide",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [
+     "sup-decide"
+    ],
+    "input": null,
+    "decision": "tool_call",
+    "rationale": null,
+    "output": "",
+    "prompt_tokens": 1065,
+    "completion_tokens": 25,
+    "total_tokens": 1090,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:18.909820+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s22",
+    "kind": "tool_call",
+    "agent_name": "sup-decide",
+    "turn": 1,
+    "parent_id": "s21",
+    "agent_stack": [
+     "sup-decide"
+    ],
+    "input": {
+     "tool": "trace__compute_consolidation",
+     "args": {
+      "threshold_usd": 5000000
+     }
+    },
+    "decision": "call trace__compute_consolidation",
+    "rationale": null,
+    "output": "{\"threshold_usd\": 5000000, \"material_ids\": [], \"combined_assets_usd\": 93000000, \"consolidated_equity_usd\": 36000000, \"required_adjustments_usd\": 2000000, \"booked_adjustments_usd\": 0, \"suspense_balance_usd\": 2000000, \"intercompany_eliminated_usd\": 2400000, \"balanced\": false, \"status\": \"CONTROL_ISSUE\"}",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:18.915892+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   },
+   {
+    "step_id": "s23",
+    "kind": "llm_call",
+    "agent_name": "sup-decide",
+    "turn": 2,
+    "parent_id": null,
+    "agent_stack": [
+     "sup-decide"
+    ],
+    "input": null,
+    "decision": "final_answer",
+    "rationale": null,
+    "output": "Based on the materiality threshold of **$5,000,000**, the deterministic consolidation engine has evaluated the April 2026 reconciliation discrepancies:\n\n* **Threshold Applied:** $5,000,000\n* **Consolidation Status:** `CONTROL_ISSUE` (Unbalanced / Suspense balance remains)\n* **Booked Adjustments:** $0 (all items fall below the $5M threshold and are waived/left unbooked)\n* **Suspense Balance:** $2,000,000 (driven by Alpha Corp's unreconciled bank posting)\n\nBecause the $2,000,000 suspense/unreconciled bank posting for Alpha Corp falls below the $5,000,000 threshold, it is treated as immaterial and remains in suspense rather than being formally booked as an adjusting entry. As a result, the consolidated position cannot achieve a fully reconciled state (`CLEAN`), resulting in a **CONTROL_ISSUE** due to the lingering unresolved suspense balance. Management should investigate and resolve the underlying bank posting in Alpha Corp during the subsequent closing cycle to ensure complete accuracy.",
+    "prompt_tokens": 1254,
+    "completion_tokens": 245,
+    "total_tokens": 1499,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-09T21:26:19.991872+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+   }
+  ],
+  "metrics": {
+   "step_count": 23,
+   "turn_count": 2,
+   "total_tokens": 12182,
+   "total_latency_ms": 0,
+   "error_count": 0,
+   "agents": [
+    "close-supervised",
+    "sup-decide",
+    "sup-intake",
+    "sup-variance"
+   ]
+  }
+ },
+ "case_id": "supervised-reworded",
+ "repeat": 3,
+ "model": "gemini/gemini-3.5-flash-lite",
+ "config": "lite",
+ "fault": null
+}
