@@ -22,7 +22,7 @@
 <main class="wrap">
   <section class="intro">
     <p>The posting asks for evals that measure tool usage, workflow completion, latency and cost. Continuum's evaluation module scores RAG answers with RAGAS and DeepEval, and its EvaluatorAgent has a model grade the answer. None of them read the tool calls. The decision trace already records every tool call, with the arguments and the output, so I wrote checks that read the trace.</p>
-    <p>I ran them on your <code>decision-trace-timetravel</code> playground in all 10 modes, three times per case. The playground defaults to gpt-4o; I used Gemini 3.5 Flash-Lite, so some misses below are the cheaper model's. The playground code is unchanged, and Continuum is patched only for the Gemini fix further down. No model grades anything. Each check is a few lines of Python and gives the same answer every time on the same trace.</p>
+    <p>I ran them on your <code>decision-trace-timetravel</code> playground in all 10 modes, three times per case. The financial data is the playground's own made-up close. The playground defaults to gpt-4o; I used Gemini 3.5 Flash-Lite, so some misses below are the cheaper model's. The playground code is unchanged, and Continuum is patched only for the Gemini fix further down. No model grades anything. Each check is a few lines of Python and gives the same answer every time on the same trace.</p>
   </section>
 
   <section class="tiles" id="tiles" aria-live="polite"></section>
