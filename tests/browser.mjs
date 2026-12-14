@@ -167,6 +167,10 @@ async function check(width, height) {
   await page.click('[data-mode=trace]');
   await editor.fill('invalid');
   await visible(page, '#result', 'Paste a full');
+  const trace = JSON.parse(readFileSync('runs/lite-strip-tools/parallel-plain__r1.json')).trace;
+  await editor.fill(JSON.stringify(trace));
+  await page.click('#run');
+  await visible(page, '#result', '9 suspect / 9 calls');
   await page.click('#example');
   await visible(page, '#result', '1 suspect / 4 calls');
   await page.setInputFiles('#file','runs/lite-strip-tools/parallel-plain__r1.json');
@@ -272,9 +276,29 @@ async function check(width, height) {
   await page.locator('#method').evaluate(el => el.scrollIntoView());
   await page.waitForTimeout(650);
   await capture('method');
+  const gemini = page.locator('#notes details').filter({hasText: 'Gemini 3 tool calls'});
+  const title = await gemini.locator('summary').innerText();
+  for (const term of ['Gemini 3', 'gemini/', 'turn 2']) assert(title.includes(term), term);
   for (const summary of await page.locator('#notes summary').all()) await summary.click();
+  const proof = await gemini.innerText();
+  assert(proof.includes('Source code and Google’s docs · No live recording'));
+  assert(!/HTTP 400|prepayment|RESOURCE_EXHAUSTED/.test(proof));
+  assert.equal(await gemini.locator('a[href*="llm/types.py#L163-L176"]').count(), 1);
+  assert.equal(await gemini.locator('a[href*="thought-signatures?generate-content=true#function-calling"]').count(), 1);
+  await gemini.evaluate(d => d.scrollIntoView({block: 'center', behavior: 'instant'}));
+  await capture('gemini');
   for (const fact of ['103 traces recorded zero errors','1,324 steps','4 of 10 answers said CLEAN','Another 4 gave','$0.28 total','5,427 tokens','898 selected tests','344 LLM tests']) {
     await visible(page,'#notes',fact);
+  }
+  for (const path of ['evidence/gemini-before.txt', 'evidence/gemini-after.txt', 'runner-commands.txt']) {
+    const link = page.locator(`#notes a[href="${path}"]`);
+    assert(await link.isVisible(), path);
+    const response = await page.request.get(await link.evaluate(a => a.href));
+    assert.equal(response.status(), 200, path);
+    const expected = path === 'runner-commands.txt'
+      ? Buffer.concat([Buffer.from('\uFEFF'), readFileSync('README.md')])
+      : readFileSync(path);
+    assert.deepEqual(await response.body(), expected, path);
   }
   await capture('notes');
   await page.goto(base + '#run=lite/handoff-plain/3');
@@ -282,9 +306,10 @@ async function check(width, height) {
   await close();
   const links = await page.locator('a[href]').evaluateAll(anchors => anchors.map(a=>a.href));
   for (const link of new Set(links)) {
+    assert(!link.startsWith('https://github.com/PohTeyToe/shyftlabs-trace-evals/'), link);
     if (link.startsWith(base) && !link.startsWith(base+'#')) {
       const response = await page.request.get(link);
-      assert(response.ok(),link);
+      assert.equal(response.status(), 200, link);
     }
   }
   assert.deepEqual(errors, []);

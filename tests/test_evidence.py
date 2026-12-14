@@ -90,6 +90,25 @@ class Evidence(unittest.TestCase):
         self.assertEqual((r["noErrors"], r["zeroLatency"], r["clean"], r["total"]), (103, 1324, 4, "$0.28"))
         self.assertEqual((r["failed"], r["patchTests"], r["suite"]), (3, 4, 344))
 
+    def test_gemini_capture_stopped_before_the_tool_result(self):
+        raw = (ROOT / "evidence/gemini-direct-refusal.json").read_text()
+        self.assertNotRegex(raw, r"(?i)authorization|x-goog-api-key|AIza[\w-]{30}|headers")
+        attempt = json.loads(raw)
+        self.assertEqual(attempt["continuum"], "fa2f7de01ddeb1938985475490bd0abc9174eb03")
+        self.assertIsNone(attempt["patch_sha256"])
+        first, = attempt["turns"]
+        self.assertEqual(first["turn"], 1)
+        self.assertEqual(first["endpoint"], "/v1beta/openai/chat/completions")
+        self.assertEqual(attempt["model"], "gemini/" + first["request"]["model"])
+        self.assertEqual(first["request"]["tool_choice"], "required")
+        self.assertEqual(first["request"]["tools"][0]["function"]["name"], "get_close_status")
+        self.assertEqual(first["status"], 402)
+        error = first["response"][0]["error"]
+        self.assertEqual((error["code"], error["status"]), (402, "RESOURCE_EXHAUSTED"))
+        self.assertIn("prepayment credits are depleted", error["message"])
+        self.assertEqual(self.report["gemini"], {"family": "3", "provider": "gemini/", "resultTurn": 2})
+        self.assertNotIn(error["message"], json.dumps(self.report))
+
     def test_distinct_verdict_groups_and_recoveries(self):
         removed = [r for r in self.data["runs"] if r["fault"]]
         clean = {r["case"] for r in removed if r["answer"].endswith("DECISION: CLEAN")}

@@ -214,11 +214,12 @@ index c3f41d2..e1e8d64 100644
                          tool_call_id=tc.id,
 diff --git a/tests/unit/agent/test_registry_miss.py b/tests/unit/agent/test_registry_miss.py
 new file mode 100644
-index 0000000..34b45da
+index 0000000..f74b0e2
 --- /dev/null
 +++ b/tests/unit/agent/test_registry_miss.py
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,56 @@
 +"""A tool result can be delivered to the model even when execution failed."""
++
 +import json
 +
 +import pytest
@@ -270,5 +271,6 @@ index 0000000..34b45da
 +    recorder = TraceRecorder("test", "test")
 +    record_tool_steps(recorder, "test", 1, [call("a"), call("b")], [quote, failure], None)
 +    assert [(s.status, s.error) for s in recorder.trace.steps] == [
-+        ("error", "tool_execution_failed"), ("ok", None)
++        ("error", "tool_execution_failed"),
++        ("ok", None),
 +    ]

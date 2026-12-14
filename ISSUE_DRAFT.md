@@ -1,27 +1,18 @@
-# A missing MCP tool increments success_count and leaves DecisionStep.status at ok
+I found one case where the error count misses a failed call. In v2.1.0, calling `compute_consolidation` with an empty registry returns “not found in registry”, but the trace says `ok`.
 
-Reproduced on Linux with CPython 3.13.18 and [Continuum v2.1.0](https://github.com/shyftlabs/continuum/tree/fa2f7de01ddeb1938985475490bd0abc9174eb03). No provider, network service or model is needed after installation.
+Run this [reproduction](https://github.com/PohTeyToe/shyftlabs-trace-evals/blob/main/harness/reproduce.py) in a fresh Python 3.13 or later environment. It needs no model or MCP server.
 
-From this repository, with the tag installed, run `python harness/reproduce.py`. It initializes an empty `ToolExecutor`, calls `compute_consolidation` through `ToolService.execute_tools_batch`, then passes that result to `record_tool_steps`.
-
-Expected a failed call, a nonempty step error and one tool error in the summary. The model should still get the result so it can retry.
-
-[Actual probe](evidence/probe.json), selected fields
-
-```json
-{
-  "success_count": 1,
-  "error_count": 0,
-  "step": {
-    "output": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
-    "status": "ok",
-    "error": null
-  }
-}
+```sh
+git clone https://github.com/PohTeyToe/shyftlabs-trace-evals
+cd shyftlabs-trace-evals
+python -m pip install "git+https://github.com/shyftlabs/continuum.git@fa2f7de01ddeb1938985475490bd0abc9174eb03"
+python harness/reproduce.py
 ```
 
-[ToolExecutor](https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/tools/executor.py#L740-L746) raises, then [returns the exception as a message](https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/tools/executor.py#L1083-L1094). [ToolService](https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/agent/services/tool_service.py#L388-L421) treats a returned message as success. [Trace capture](https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/agent/execution/trace_capture.py#L115-L142) forwards only content and takes [the recorder defaults](https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/agent/trace/recorder.py#L140-L165). [Trace metrics](https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/agent/trace/types.py#L196) therefore miss the error.
+[Actual output](https://github.com/PohTeyToe/shyftlabs-trace-evals/blob/main/evidence/probe.json) has `success_count=1`, `error_count=0`, `step.status="ok"` and `step.error=null`. I expected zero successes, one error and a failed step that keeps the message so the agent can retry.
 
-[An actual handoff](runs/lite/handoff-plain__r3.json) misses at s10 and succeeds at s12 with the prefix `trace__`. Both steps read ok. The run can legitimately finish successfully.
+[ToolService](https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/agent/services/tool_service.py#L388-L421) counts the returned message as a success. [Trace capture](https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/agent/execution/trace_capture.py#L115-L142) forwards only the content, so the recorder defaults to `ok`.
 
-The [proposed patch](upstream-fix/tool-outcome.patch) carries an in-process failure marker through capture without adding provider fields. Replaying the 2 ordinary and 47 deliberately induced misses, [stock](evidence/stock.json) reports 0 errors and [patched](evidence/patched.json) reports 49. The tool messages match. The regression tests include a successful result quoting the identical error text.
+I replayed 49 registry misses with `python harness/reproduce.py --replay`. Two came from [ordinary handoffs](https://github.com/PohTeyToe/shyftlabs-trace-evals/blob/main/runs/lite/handoff-plain__r3.json) and 47 from runs where I removed the tools on purpose. [Stock](https://github.com/PohTeyToe/shyftlabs-trace-evals/blob/main/evidence/stock.json) counted 0 errors. [With the patch](https://github.com/PohTeyToe/shyftlabs-trace-evals/blob/main/evidence/patched.json) it counted 49. The messages were identical.
+
+The [patch](https://github.com/PohTeyToe/shyftlabs-trace-evals/blob/main/upstream-fix/tool-outcome.patch) carries the failure flag separately. In the patched Continuum checkout, `python -B -m pytest -q tests/unit/agent/test_registry_miss.py` passed all 3 tests.

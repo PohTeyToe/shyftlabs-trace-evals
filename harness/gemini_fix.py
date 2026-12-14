@@ -9,8 +9,7 @@ not inside it:
 
 Continuum 2.1.0 (PR #95) keeps extras found on ``function`` (where the Smart Gateway
 puts them) but builds ``ToolCall`` from id, type and function only, so
-``extra_content`` is dropped. On turn 2 Google rejects the replayed call with a 400:
-"Function call is missing a thought_signature in functionCall parts".
+``extra_content`` is dropped when the call is replayed.
 
 ``apply()`` lets ``ToolCall`` keep provider extras and send them back in
 ``to_dict()``. It only touches the non-streaming path, which is all the eval runs use.

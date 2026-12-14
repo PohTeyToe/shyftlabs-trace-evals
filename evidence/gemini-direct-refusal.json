@@ -1,0 +1,46 @@
+{
+  "continuum": "fa2f7de01ddeb1938985475490bd0abc9174eb03",
+  "model": "gemini/gemini-3.5-flash-lite",
+  "turns": [
+    {
+      "turn": 1,
+      "time": "2026-12-14T09:39:55.958587+00:00",
+      "endpoint": "/v1beta/openai/chat/completions",
+      "request": {
+        "model": "gemini-3.5-flash-lite",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Call get_close_status once. Reply with only its status."
+          }
+        ],
+        "max_tokens": 512,
+        "tool_choice": "required",
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_close_status",
+              "description": "Return the status of the April close.",
+              "parameters": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        ]
+      },
+      "status": 402,
+      "response": [
+        {
+          "error": {
+            "code": 402,
+            "message": "Your prepayment credits are depleted. Please go to AI Studio at https://aistudio.google.com/projects to manage your project and billing. Learn more at https://aistudio.google.com/docs/billing#prepay. ",
+            "status": "RESOURCE_EXHAUSTED"
+          }
+        }
+      ]
+    }
+  ],
+  "patch_sha256": null
+}

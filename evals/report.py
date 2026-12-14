@@ -44,6 +44,12 @@ def report(data):
     after = (evidence / "gemini-after.txt").read_text()
     failed, passed = map(int, re.search(r"(\d+) failed, (\d+) passed", before).groups())
     suite = int(re.search(r"(\d+) passed", after)[1])
+    attempt = json.loads((evidence / "gemini-direct-refusal.json").read_text())
+    first, = attempt["turns"]
+    provider, model = attempt["model"].split("/")
+    # The tool result belongs on the next request. Only the initial refusal was recorded.
+    gemini = {"provider": provider + "/", "family": re.match(r"gemini-(\d+)", model)[1],
+              "resultTurn": first["turn"] + 1}
     base = data["summary"]["lite"]
     injected = data["summary"]["lite-strip-tools"]
     return {
@@ -74,6 +80,7 @@ def report(data):
         "failed": failed,
         "patchTests": failed + passed,
         "suite": suite,
+        "gemini": gemini,
         "date": data["generated"],
         "inputPrice": f'{base["rates"][0]:.2f}',
         "outputPrice": f'{base["rates"][1]:.2f}',

@@ -112,7 +112,7 @@ index 969c46c..9a7c15a 100644
                  if tc.function
 diff --git a/tests/unit/llm/test_gemini_direct_thought_signature.py b/tests/unit/llm/test_gemini_direct_thought_signature.py
 new file mode 100644
-index 0000000..58e69e0
+index 0000000..cc1c6b8
 --- /dev/null
 +++ b/tests/unit/llm/test_gemini_direct_thought_signature.py
 @@ -0,0 +1,114 @@
@@ -126,9 +126,9 @@ index 0000000..58e69e0
 +     "extra_content": {"google": {"thought_signature": "..."}}}
 +
 +PR #95 kept extras found inside ``function`` (the Smart Gateway's shape). The
-+tool-call level was still built from id, type and function only, so on the
-+direct provider turn 2 failed with a 400: "Function call is missing a
-+thought_signature in functionCall parts".
++direct provider puts its signature on the call itself. Rebuilding the call
++from just id, type and function drops that signature before the next turn.
++These tests check that the signature survives replay and streaming.
 +"""
 +
 +from __future__ import annotations

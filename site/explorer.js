@@ -230,50 +230,50 @@ export function notes(r) {
   const money = n => '$'+n.toLocaleString('en-US');
   const list = (...lines) => '<ul>'+lines.map(text=>'<li>'+text+'</li>').join('')+'</ul>';
   const probe = r.probe;
-  const repo = 'https://github.com/PohTeyToe/shyftlabs-trace-evals/tree/HEAD/';
+  const {family, provider, resultTurn} = r.gemini;
   $('#notes').innerHTML = [
     toggles('Open the '+r.close.period+' books', list(
       `<a href="#run=${off.trace}">Tools removed</a> · The agent said CLEAN without a balance. We deliberately removed every tool.`,
       `<a href="#run=${standard.trace}">Separate control</a> · Same prompt, agents and ${money(standard.limit)} cutoff. With tools, ${money(standard.books.suspense_balance_usd)} remained unresolved.`,
       `<a href="#run=${retry.trace}">Retry</a> · The handoff agent fixed the name. <a href="#run=${retry.calculation}">The second attempt</a> flagged the gap.`,
       `<a href="#run=${strict.trace}">Strict route</a> · At ${money(strict.limit)}, the tool booked ${money(strict.books.booked_adjustments_usd)}. The books balanced.`,
-      'These recorded runs use fictional data. Correction, 2026-12-14. The earlier opening combined a failed attempt with the separate control. The practice sign-off was a simulation.')),
+      'These accounts are fictional.',
+      '<strong>Correction</strong> · We previously showed the control’s balance on the failed run. That run returned no balance.')),
     toggles('See the error counts and the local fix', list(
       `${r.noErrors} traces recorded zero errors. Of ${r.calls} tool calls, ${r.failures.length} returned “not found in registry”.`,
       `We forced ${r.stripped} failures. The other ${r.normal} were handoffs. Both retried <code>compute_consolidation</code> with <code>trace__</code> and ended in CONTROL_ISSUE.`,
       `<a href="evidence/probe.json">Empty registry probe</a> · No model. The service counted ${probe.success_count} success and ${probe.error_count} errors. The step kept <code>status: ${probe.step.status}</code> and <code>error: ${probe.step.error}</code>.`,
       `<a href="evidence/stock.json">Original replay</a> · <a href="evidence/patched.json">Patched replay</a> · Identical messages. The patch carries a separate failure flag in memory.`,
-      `<a href="evidence/outcome-after.txt">${r.outcomePassed} selected tests passed</a> · <a href="ISSUE_DRAFT.md">Unsent issue draft</a> · <a href="upstream-fix/tool-outcome.patch">Local patch</a>`)),
+      `<a href="evidence/outcome-after.txt">${r.outcomePassed} selected tests passed</a> · <a href="https://github.com/shyftlabs/continuum/issues/27">Upstream issue #27</a> · <a href="upstream-fix/tool-outcome.patch">Local patch</a>`)),
     toggles('What happened without tools?', list(
       `${r.injected.by_check.finished} of ${r.injected.runs} finished with tools removed. Every tool call failed. No run passed all ${r.checks} checks.`,
       `${r.clean} of ${r.injected.runs} answers said CLEAN. Another ${r.injected.by_check.right_verdict} gave the expected answer, CONTROL_ISSUE.`,
-      `The harness reproduced the old <code>_tools()</code> bug with <code>tools=[]</code> at each stage. Agents tried real names and invented others, including <code>${esc(r.invented)}</code>.`,
-      'Correction, 2026-12-14. The traces show no data came back. They can’t tell us whether the right answers came “by luck”.')),
+      `The harness reproduced the old <code>_tools()</code> bug with <code>tools=[]</code> at each stage. Agents tried real names and invented others, including <code>${esc(r.invented)}</code>.`)),
     toggles('Which checks failed with tools?', list(
       `${r.d1} runs in ${r.d1Modes} used D1’s ${money(standard.books.required_adjustments_usd)} as the cutoff. The <code>ho-controller</code> comment warns about this.`,
       `${r.strict} router runs picked the strict ${money(strict.limit)} route without being asked.`,
-      `${r.prose} answers in ${r.proseModes} lacked the required final line and failed both verdict checks.`,
-      'Correction, 2026-12-14. “Prose only” meant no readable DECISION or STATUS line. Formatting alone can break the parser.')),
+      `${r.prose} answers in ${r.proseModes} lacked the required final line and failed both verdict checks.`)),
     toggles('Tokens, timing and prices', list(
       `With tools, ${r.base.runs_all_pass} of ${r.base.runs} runs passed. ${r.base.cases_all_repeats_pass} of ${r.base.cases} cases passed all ${r.repeats} tries.`,
-      `${r.total} total · ${r.cost} and ${r.tokens} tokens per run · ${r.median} s median. Correction, 2026-12-14. The old token mean was truncated. It now rounds to the nearest token.`,
+      `${r.total} total · ${r.cost} and ${r.tokens} tokens per run · ${r.median} s median.`,
       `All ${r.zeroLatency.toLocaleString('en-US')} steps have zero latency in the trace. Capture omits <code>latency_ms</code>. The player uses gaps between starts. Run times use the harness clock.`,
       `<a href="https://aistudio.google.com/docs/pricing">Google paid rates</a> on ${r.date} · $${r.inputPrice} in, $${r.outputPrice} out per million tokens. Thinking counts as output.`)),
-    toggles('Why the second turn failed', list(
-      'Turn 2 returned HTTP 400. “Function call is missing a thought_signature in functionCall parts”.',
-      'Google’s compatible endpoint puts <code>extra_content.google.thought_signature</code> on the call. Continuum rebuilt it with just id, type and function.',
-      '<a href="https://github.com/shyftlabs/continuum/pull/95">PR #95</a> preserves extras inside function for Smart Gateway. The direct provider needs the outer field too.',
-      `The recordings used a <a href="${repo}harness">runtime workaround</a>. The <a href="${repo}upstream-fix">unsent patch</a> updates <code>llm/types.py</code> and streaming.`,
-      `<a href="${repo}evidence">Test logs</a> · ${r.failed} of ${r.patchTests} new tests failed on the tag. All ${r.suite} LLM tests passed with the patch.`)),
+    toggles(`Why Gemini ${family} tool calls fail on turn ${resultTurn} with ${esc(provider)}`, list(
+      `Turn ${resultTurn} fails because Continuum’s direct <code>${esc(provider)}</code> provider drops the signature Google requires with the tool result.`,
+      `<a href="${source}llm/types.py#L163-L176">Source code</a> and <a href="https://aistudio.google.com/docs/thought-signatures?generate-content=true#function-calling">Google’s docs</a> · No live recording`,
+      `The <a href="${source}llm/providers/gemini_provider.py#L146-L156">provider</a> rebuilds the call with <a href="${source}llm/types.py#L62-L77">only its ID, type and function</a>. That leaves out <code>extra_content.google.thought_signature</code>.`,
+      '<a href="https://github.com/shyftlabs/continuum/pull/95">PR #95</a> keeps fields inside <code>function</code> for Smart Gateway. Gemini puts its signature on the call itself.',
+      'The recordings used a <a href="harness/gemini_fix.py">workaround</a> to keep the signature. The <a href="upstream-fix/gemini-thought-signature.patch">unsent patch</a> also handles streaming.',
+      `<a href="evidence/gemini-before.txt">Before the patch</a> · ${r.failed} of ${r.patchTests} new tests failed.`,
+      `<a href="evidence/gemini-after.txt">After the patch</a> · All ${r.suite} LLM tests passed.`)),
     toggles('Reproduce the experiment', list(
       `<a href="${tag.replace('/blob/', '/tree/')}playground/decision-trace-timetravel">Continuum playground</a> · v2.1.0 · fa2f7de · ${r.date}. The ${r.modes} modes use plain, reworded and pressure-for-CLEAN prompts, plus a strict router case.`,
-      'We reused the live API recordings. The normal batch ran unchanged playground code with a different model from the default. Results may vary. A second batch hit a spend cap and stays excluded.',
-      'The posting asks for tool use, completion, latency and cost. RAGAS and DeepEval grade answers here. EvaluatorAgent uses a model judge.',
+      'We reused the live API recordings. The normal batch ran unchanged playground code with a different model from the default. Results may vary.',
+      'The posting asks for tool use, completion, latency and cost. Continuum’s EvaluatorAgent uses a model judge.',
       '<a href="evals/checks.py">These checks</a> read calls, arguments, outputs and answers directly. No model grades them. <a href="evals/cases.json">Cases</a> · <a href="data.json">Scores</a>',
       'The browser uses unchanged Python trace modules with a null span adapter. The original runner imports a Python 3.13 checkout and uses a local MCP server on port 8896.',
       'Memory, sessions and Langfuse are off. Traces stay in memory without Docker, Redis or Qdrant. Existing recordings are skipped.',
-      '<code>npm ci</code> → <code>npm run build</code> → <code>npm start</code> · <a href="README.md">Runner commands</a>',
-      'Correction, 2026-12-14. The build now writes <code>dist/data.json</code> instead of <code>site/data.json</code>. Replays and tests are new. Model identifiers stay in the original run files.')),
+      '<code>npm ci</code> → <code>npm run build</code> → <code>npm start</code> · <a href="runner-commands.txt">Runner commands</a>')),
     toggles('Credits and license',list(
       'Independent project by Abdallah Safi, built with AI assistance. ShyftLabs did not request, make or endorse it.',
       'ShyftLabs owns Continuum. <a href="py/LICENSE.txt">Apache-2.0</a> · <a href="py/NOTICE.txt">Notice</a> · <a href="https://github.com/PohTeyToe/shyftlabs-trace-evals">Project on GitHub</a>'))
