@@ -7,20 +7,24 @@ import zipfile
 from pathlib import Path
 
 from evals.report import report
+from evals.close import close_examples
 from evals.score import datasets
 
 DIST = Path("dist")
 subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], check=True)
 data = datasets()
 summary = report(data)
+summary["close"] = close_examples(data)
 shutil.copytree("site", DIST, dirs_exist_ok=True)
+page = DIST / "index.html"
+page.write_text(page.read_text().replace("<!-- office -->", Path("art/desk.svg").read_text()))
 shutil.copytree("runs", DIST / "runs", dirs_exist_ok=True)
 shutil.copytree("evidence", DIST / "evidence", dirs_exist_ok=True)
 for name, body in [("data", data), ("report", summary)]:
     (DIST / f"{name}.json").write_text(json.dumps(body, separators=(",", ":")))
 
 # Keep the replay usable while the local Python interpreter warms up.
-for font in ["inter", "jetbrains-mono"]:
+for font in ["inter", "inter-tight", "caveat", "jetbrains-mono"]:
     source = Path("node_modules/@fontsource-variable") / font
     shutil.copyfile(source / f"files/{font}-latin-wght-normal.woff2", DIST / f"{font}.woff2")
     shutil.copyfile(source / "LICENSE", DIST / f"{font}-license.txt")

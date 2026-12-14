@@ -1,9 +1,8 @@
-import {signal} from "./signal.js";
+import {finance} from "./finance.js";
 import {explorer, notes} from "./explorer.js";
 
 const $ = s => document.querySelector(s);
 const text = (s, t) => { $(s).textContent = t; };
-const icon = (s, name) => $(s + ' use').setAttribute('href', '#' + name);
 const size = n => String(n).padStart(2, "0");
 
 async function load(url) {
@@ -14,10 +13,9 @@ async function load(url) {
 
 function replay(r) {
   let calls = r.failures;
-  const art = signal($('canvas'), calls.length);
   let patch = false, index = 0;
   text('#count', calls.length);
-  text('#scope', 'Recorded · ' + r.normal + ' with tools enabled, ' + r.stripped + ' with tools removed.');
+  text('#scope-count', 'Continuum v2.1.0 · Recorded · ' + r.normal + ' with tools enabled, ' + r.stripped + ' with tools removed.');
 
   const button = $('#patch');
   function update() {
@@ -27,19 +25,12 @@ function replay(r) {
     text('#missed', calls.length);
     button.setAttribute('aria-checked', patch);
     $('.deck').classList.toggle('on', patch);
-    icon('.right', detected ? 'x' : 'tick');
     text('#detected', detected);
-    text('#metric', patch ? 'Errors caught' : 'Trace errors');
+    text('#metric', patch ? 'reported with patch' : 'reported');
     text('#position', size(index + 1) + ' / ' + size(calls.length));
-    text('#call', call.tool);
-    text('#message', call.signal);
-    text('#status', 'status: ' + call[version].status);
+    text('#call', call.mode + ' · ' + (call.stripped ? 'Tools removed' : 'Tools enabled'));
+    text('#status', call[version].status === 'ok' ? 'Logged as successful' : 'Failure reported');
     $('.show-run').href = '#run=' + call.hash + '/' + call.step;
-    art.update(patch, index, calls.length);
-  }
-  function motion() {
-    icon('.motion', art.paused ? 'play' : 'pause');
-    $('.motion').ariaLabel = art.paused ? 'Play animation' : 'Pause animation';
   }
   $('#subset').onchange = e => {
     const group = e.target.value;
@@ -48,10 +39,8 @@ function replay(r) {
     update();
   };
   button.onclick = () => { patch = !patch; update(); };
-  $('.motion').onclick = () => { art.toggle(); motion(); };
   $('.next').onclick = () => { index = (index + 1) % calls.length; update(); };
   $('.back').onclick = () => { index = (index + calls.length - 1) % calls.length; update(); };
-  motion();
   update();
 }
 
@@ -196,11 +185,13 @@ function lab(report, archive) {
     e.preventDefault();
     readFile(e.dataTransfer.files[0]);
   };
+  $('.file-link').onclick = () => select($('[data-mode=trace]'));
   select($('[data-mode]'));
 }
 
 try {
   const report = await load('report.json');
+  finance(report.close);
   replay(report);
   const archive = load('data.json');
   lab(report, archive);

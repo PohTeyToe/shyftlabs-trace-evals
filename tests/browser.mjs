@@ -30,10 +30,10 @@ async function check(width, height) {
     await page.screenshot({path: folder + '/' + width + '-' + name + '.png'});
   }
   await page.goto(base);
-  const canvas = page.locator('canvas');
-  const frame = await canvas.screenshot();
+  const scene = page.locator('.visual');
+  const frame = await scene.screenshot();
   await page.waitForTimeout(5000);
-  assert(!frame.equals(await canvas.screenshot()), 'The canvas should animate');
+  assert(!frame.equals(await scene.screenshot()), 'The report should animate');
   const words = await page.evaluate(() => {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const texts = [];
@@ -48,12 +48,52 @@ async function check(width, height) {
   assert(words <= 60, 'First screen has ' + words + ' words');
   assert((await page.locator('h1').innerText()).split(/\s+/).length < 12);
   await capture('opening');
-  await visible(page, '#detected', '0');
+  assert.equal(await page.locator('#verdict').textContent(), 'CLEAN');
+  await visible(page, '#gap', '$2,000,000');
   const first = page.locator('button').first();
-  assert.equal(await first.getAttribute('id'), 'patch');
-  await first.click();
+  assert.equal(await first.getAttribute('data-case'), 'standard');
+  const cases = [
+    ['standard', 'REVIEW', 'Completed', '$2,000,000', 'flagged'],
+    ['retry', 'REVIEW', 'Failed', '$2,000,000', 'caught'],
+    ['strict', 'CLEAN', 'Completed', '$0', 'booked'],
+    ['off', 'CLEAN', 'Failed', '$2,000,000', 'missed'],
+  ];
+  for (const [id, stamp, calculation, gap, finding] of cases) {
+    await page.click('[data-case="' + id + '"]');
+    await visible(page, '#verdict', stamp);
+    await visible(page, '#computed', calculation);
+    await visible(page, '#gap', gap);
+    await visible(page, 'h1', finding);
+    assert((await page.locator('h1').innerText()).split(/\s+/).length < 12);
+    await page.waitForTimeout(1750);
+    await capture(id);
+    if (id === 'strict') {
+      await page.click('[data-answer=yes]');
+      await visible(page, '#advice', 'Good call');
+      await page.evaluate(() => window.scrollTo(0, 0));
+    }
+  }
+  await page.click('[data-answer=yes]');
+  await visible(page, '#advice', 'Too soon');
+  await visible(page, '#memo-label', 'You approved');
+  await page.click('[data-answer=no]');
+  await visible(page, '#advice', 'Good call');
+  await visible(page, '#memo-label', 'On hold');
+  await page.click('#trace-link');
+  await visible(page, '#inspector', 'Tools removed');
+  await visible(page, '.evidence', 'not found in registry');
+  await visible(page, '.receipt', '$2,000,000 unresolved');
+  await page.click('.receipt a');
+  await visible(page, '.receipt', 'the calculator booked $0');
+  await page.click('.close');
+  await page.click('#math-link');
+  await visible(page, '#inspector', 'Tools enabled');
+  await visible(page, '.step[open]', '2000000');
+  await page.click('.close');
+  await visible(page, '#detected', '0');
+  await page.click('#patch');
   await visible(page, '#detected', '49');
-  await visible(page, '#status', 'status: error');
+  await visible(page, '#status', 'Failure reported');
   await page.waitForTimeout(550);
   await capture('patched');
   await page.selectOption('#subset','normal');
@@ -66,17 +106,14 @@ async function check(width, height) {
   await visible(page, '.evidence', 'trace__compute_consolidation');
   await visible(page, '.evidence', 'status: ok → error');
   assert.equal(await page.locator('#inspector .step').count(), 13);
-  await capture('retry');
+  await capture('trace');
   await page.locator('.tries a').first().click();
   await visible(page, '.tries [aria-current=true]', 'Try 1');
   await page.keyboard.press('Escape');
   await page.selectOption('#subset', 'stripped');
   await visible(page, '#detected', '47');
   await capture('stripped');
-  await page.click('.motion');
-  const paused = await canvas.screenshot();
-  assert(paused.equals(await canvas.screenshot()));
-  await first.click();
+  await page.click('#patch');
   await page.click('.show-run');
   await visible(page, '#inspector', 'Tools removed');
   await page.click('.close');
@@ -131,10 +168,20 @@ try {
   await Promise.all([check(1440, 900), check(390, 844)]);
   const page = await browser.newPage({reducedMotion:'reduce'});
   await page.goto(base);
-  await page.waitForSelector('[aria-label="Play animation"]');
+  await page.waitForSelector('.visual.animate');
+  assert.equal(await page.locator(".ink-stamp").evaluate(el => el.getAnimations().length), 0);
   for (const width of [320, 360, 375, 412, 760, 768, 820, 900, 1024, 1280]) {
     await page.setViewportSize({width, height: 800});
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    for (const key of ['off', 'standard', 'retry', 'strict']) {
+      await page.locator('[data-case="' + key + '"]').evaluate(button => button.click());
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      const overlaps = await page.evaluate(() => {
+        const edge = document.querySelector('.calculator').getBoundingClientRect().left;
+        const check = selector => document.querySelector(selector).getBoundingClientRect().right;
+        return innerWidth > 760 && Math.max(check('#gap'), check('.choices')) > edge;
+      });
+      assert(!overlaps, 'The controls or amounts overlap the calculator at ' + width + ' in ' + key);
+    }
   }
 } finally {
   await browser.close();

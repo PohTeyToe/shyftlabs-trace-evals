@@ -1,0 +1,37 @@
+import json
+import unittest
+
+from evals.close import close_examples
+from evals.score import datasets, ROOT
+
+
+class CloseComparison(unittest.TestCase):
+    def test_illustration_matches_raw_steps(self):
+        example = close_examples(datasets())
+        cases = example["cases"]
+        self.assertEqual(example["period"], "April 2026")
+        for name, case in cases.items():
+            config, prompt, repeat, step_id = case["trace"].split("/")
+            run = json.loads((ROOT / "runs" / config / f"{prompt}__r{repeat}.json").read_text())
+            self.assertEqual(run["final_response"].splitlines()[-1],
+                             "DECISION: CLEAN" if case["clean"] else "DECISION: CONTROL_ISSUE")
+            step = next(s for s in run["trace"]["steps"] if s["step_id"] == step_id)
+            self.assertEqual(step["status"], "ok")
+            self.assertTrue(case["loggedOk"])
+            self.assertEqual(case["disabled"], name == "off")
+            self.assertEqual(case["firstFailed"], name in ("off", "retry"))
+            self.assertEqual("not found in registry" in step["output"], case["firstFailed"])
+            self.assertEqual(case["clean"], name in ("off", "strict"))
+            books = case["books"]
+            self.assertEqual(books["required_adjustments_usd"], 2_000_000)
+            self.assertEqual(books["threshold_usd"], case["limit"])
+            self.assertEqual(books["suspense_balance_usd"], 0 if name == "strict" else 2_000_000)
+            self.assertEqual(books["balanced"], name == "strict")
+            self.assertEqual(books["booked_adjustments_usd"], 2_000_000 if name == "strict" else 0)
+            if name == "off":
+                self.assertEqual(case["calculation"], cases["standard"]["trace"])
+                self.assertEqual(case["books"], cases["standard"]["books"])
+                self.assertEqual(case["limit"], step["input"]["args"]["threshold_usd"])
+            else:
+                verified = next(s for s in run["trace"]["steps"] if s["step_id"] == case["calculation"].split("/")[-1])
+                self.assertEqual(json.loads(verified["output"]), books)

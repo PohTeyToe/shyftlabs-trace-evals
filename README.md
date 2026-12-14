@@ -1,8 +1,14 @@
 # Trace Checks for Continuum
 
-[Continuum v2.1.0](https://github.com/shyftlabs/continuum/tree/v2.1.0) recorded 49 failed tool calls as `ok`. Two came from ordinary runs. The other 47 came from deliberately removing tools. In the [first example](runs/lite/handoff-plain__r3.json) the agent omits a prefix, gets a registry error, retries successfully and finishes. The trace reports zero errors.
+[Continuum v2.1.0](https://github.com/shyftlabs/continuum/tree/v2.1.0) recorded 49 failed tool calls as `ok`. Two came from ordinary runs. The other 47 came from deliberately removing tools. In the [handoff example](runs/lite/handoff-plain__r3.json) the agent omits a prefix, gets a registry error, retries successfully and finishes. The trace reports zero errors.
 
 The replay compares the stock runtime with a [proposed patch](upstream-fix/tool-outcome.patch). The [issue draft](ISSUE_DRAFT.md) includes a model-free reproduction. Neither patch has been submitted upstream. The [original application page](https://shyftlabs-trace-evals.vercel.app) is unchanged.
+
+## The April report
+
+In the [tools-off example](runs/lite-strip-tools/debate-plain__r1.json), the calculator failed at step s9. The agent still said CLEAN. The $2 million figure comes from [the same task with tools](runs/lite/debate-plain__r1.json), where step s7 found that much unresolved under the same $5 million cutoff. This is a simulated close. No money was lost.
+
+The illustrated desk shows these two recordings, a [retry](runs/lite/handoff-plain__r3.json) and the [stricter rule](runs/lite/router-strict__r1.json). The last one books the adjustment under a $1 million cutoff. The [comparison](evals/close.py) reads the stored calculations and answers. The sign-off question is local practice. It never submits an approval.
 
 ## Build and serve
 
@@ -26,7 +32,7 @@ Screenshots go to the ignored `.work/screens/`. The browser test waits five seco
 ## What runs where
 
 - **Recorded, reused.** All 93 normal and 10 tools-removed Gemini 3.5 Flash-Lite runs in [runs](runs/) are unchanged from 2026-12-09. No new model calls. All financial data is fictional and comes from the playground. The incomplete Gemini 3.8 Flash batch hit a monthly spend cap and stays excluded.
-- **Recorded, new on 2026-12-14.** [The probe](evidence/probe.json) and [stock](evidence/stock.json) and [patched](evidence/patched.json) replays run the native Python executor, service and recorder. Each miss is replayed independently with its original tool name and arguments against an empty registry. Each result is keyed by configuration, case, repeat and step. The switch counts the two sets of recorded statuses. One animated line represents one miss. Animation speed is illustrative. The replay tests error reporting, with no model, successful tool or MCP server involved.
+- **Recorded, new on 2026-12-14.** [The probe](evidence/probe.json) and [stock](evidence/stock.json) and [patched](evidence/patched.json) replays run the native Python executor, service and recorder. Each miss is replayed independently with its original tool name and arguments against an empty registry. Each result is keyed by configuration, case, repeat and step. The switch counts the two sets of recorded statuses. The replay tests error reporting, with no model, successful tool or MCP server involved.
 - **Live in the browser.** [The worker](site/worker.js) runs CPython via Pyodide on the visitor’s input. It loads [three unmodified Python files](runtime/SHA256SUMS) from commit `fa2f7de01ddeb1938985475490bd0abc9174eb03`. The only adapter returns no active telemetry span. The tool output tab uses a mock call envelope to pass the supplied result through the actual `record_tool_steps` and `TraceRecorder`. Full trace mode reads a v2.1.0 `DecisionTrace` or harness JSON with `DecisionTrace.from_dict`. Inputs stay local. The downloadable audit flags known output patterns for review. Error-like text can be legitimate data and unfamiliar formats can go undetected.
 - **Recomputed on build.** [Seven deterministic checks](evals/checks.py) read completion, final line, tool output, deterministic verdict computation, thresholds, answer agreement and expected verdict. No model grades them. [Scoring](evals/score.py) and [reporting](evals/report.py) rebuild the explorer, prices, timing and patch comparison. The former `site/data.json` is now generated as `dist/data.json`. All per-run steps and answers are available without trimming. The original `#run=lite/handoff-plain/3` links still work.
 

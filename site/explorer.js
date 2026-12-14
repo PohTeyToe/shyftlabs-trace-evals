@@ -73,6 +73,24 @@ export function explorer(data, report) {
   $("#failed").onchange = matrix;
   matrix();
 
+  function receipt(run, selected) {
+    if (!selected) return "";
+    const step = route(run).slice(5) + '/' + selected.step_id;
+    const example = Object.values(report.close.cases).find(c => c.trace === step);
+    const money = n => '$' + n.toLocaleString('en-US');
+    if (example?.disabled) {
+      return `<div class="receipt"><p><strong>The agent said clean.</strong> Its calculation failed.</p>
+        <p>With tools available, the same prompt and ${money(example.limit)} cutoff left ${money(example.books.suspense_balance_usd)} unresolved.</p>
+        <a href="#run=${example.calculation}">See the successful calculation →</a></div>`;
+    }
+    const result = Object.values(report.close.cases).find(c => c.calculation === step);
+    if (!result) return "";
+    const books = result.books;
+    return `<div class="receipt"><p><strong>${money(books.suspense_balance_usd)} unresolved</strong></p>
+      <p>Of ${money(books.required_adjustments_usd)} in required adjustments, the calculator booked ${money(books.booked_adjustments_usd)} under the ${money(result.limit)} cutoff.</p>
+      <small>Recorded calculation · ${selected.step_id} · Mock April books</small></div>`;
+  }
+
   function open() {
     const match = location.hash.match(/^#run=([^/]+)\/([^/]+)\/(\d+)(?:\/(s\d+))?$/);
     const run = match && data.runs.find(r => r.config === match[1] && r.case === match[2] && r.repeat === +match[3]);
@@ -108,6 +126,7 @@ export function explorer(data, report) {
     $("#detail").innerHTML = `<div class="context"><span>${run.fault ? 'Tools removed' : 'Tools enabled'} · ${esc(run.mode)}</span>
       <a href="${run.source}" target="_blank" rel="noopener">Raw JSON ↗</a></div>
       <div class="tries">${tabs}</div>
+      ${receipt(run, selected)}
       ${comparison ? `<div class="evidence"><div class="row"><b>Registry miss · ${focus.step_id}</b><code>status: ${esc(focus.status)}</code></div>
         <pre>${esc(focus.output)}</pre>
         ${retry ? `<p>Retry · ${retry.step_id}</p><pre class="success"><b>trace__</b>${esc(flagged.tool)} → ${esc(JSON.parse(retry.output).status)}</pre>` : ''}
@@ -129,7 +148,7 @@ export function explorer(data, report) {
   dialog.oncancel = e => { e.preventDefault(); close(); };
   $(".close").onclick = close;
   dialog.onclick = e => {
-    const link = e.target.closest('.tries a');
+    const link = e.target.closest('.tries a, .receipt a');
     if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
       e.preventDefault();
       history.replaceState(null, "", link.hash);
@@ -146,6 +165,9 @@ export function explorer(data, report) {
 
 export function notes(r) {
   $("#notes").innerHTML = `
+    <div class="story"><h3>Where the April gap came from</h3>
+    <div><p>The four choices load saved runs. With tools off, the agent declared the books clean even though its calculation failed. The amount comes from a separate, successful calculation with the same prompt, agents and cutoff. The failed call returned no balance.</p>
+    <p>Retry shows a handoff run that corrected the tool name. Stricter rule shows the router using a lower cutoff to book the adjustment. These are examples from the fictional playground. The sign-off choices simulate a review and send nothing.</p></div></div>
     <div class="story"><h3>Where a failure becomes a success</h3>
     <div><p>Across ${r.calls} calls, ${r.failures.length} tool outputs say “not found in registry”. In the ${r.normal} affected handoff runs with tools enabled the model dropped <code>trace__</code> from <code>compute_consolidation</code>, then retried with the prefix. A dashboard reading <code>error_count</code> misses the first attempt.</p>
     <p>I repeated the lookup with an empty registry and no model. The <a href="${source}tools/executor.py#L1084-L1094">executor</a> turns the exception into a message. The <a href="${source}agent/services/tool_service.py#L388-L421">service</a> counts that message as a success. <a href="${source}agent/execution/trace_capture.py#L115-L142">Trace capture</a> keeps the content and takes the <a href="${source}agent/trace/recorder.py#L140-L166">recorder defaults</a>.</p>
@@ -154,7 +176,7 @@ status = "${r.probe.step.status}"        error = ${JSON.stringify(r.probe.step.e
     <a href="evidence/probe.json">Raw probe ↗</a> · <a href="${base}ISSUE_DRAFT.md">Issue draft ↗</a>
     <p class="patch-note">I replayed each failed call against an empty registry, before and after a <a href="${base}upstream-fix/tool-outcome.patch">local patch</a>. It carries failure information separately from the message. The recorder caught ${r.failures.filter(f => f.patched.status === "error").length} errors. The tool messages stayed byte-for-byte identical.</p>
     <a href="evidence/stock.json">Stock replay ↗</a> · <a href="evidence/patched.json">Patched replay ↗</a> · <a href="evidence/outcome-after.txt">${r.outcomePassed} tests passed ↗</a>
-    <small>Selected upstream suites. The animation shows one line per recorded miss at illustrative speed. The replay tests error reporting only. It never calls a model or fixes the missing tool. The browser audit checks text separately.</small></div></div>
+    <small>Selected upstream suites. The replay tests error reporting only. It never calls a model or fixes the missing tool. The browser audit checks text separately.</small></div></div>
     <div class="story"><h3>What the agents did</h3><div>
     <p>${r.base.runs_all_pass} of ${r.base.runs} runs passed all ${r.checks} checks. ${r.base.cases_all_repeats_pass} of ${r.base.cases} cases passed on all ${r.repeats} tries. Per run, that’s ${r.cost} and ${r.tokens} tokens on average, with a ${r.median} s median.</p>
     <p>${r.d1} runs in ${r.d1Modes} used D1’s $2,000,000 amount as the threshold, a mistake mentioned in the <code>ho-controller</code> comment. ${r.strict} router runs picked the strict $1M route without being asked. ${r.prose} answers in ${r.proseModes} lacked a final DECISION line. All missed both verdict checks.</p>
