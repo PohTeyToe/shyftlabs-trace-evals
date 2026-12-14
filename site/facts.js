@@ -34,6 +34,7 @@ export function facts(data) {
     strippedRuns: stripped.length,
     strippedSuccess: stripped.filter((r) => continuumView(r).clean).length,
     strippedPass: stripped.filter(allPass).length,
+    strippedClean: stripped.filter((r) => statedVerdict(r.final_response) === "CLEAN").length,
     continuumClean: data.runs.filter((r) => continuumView(r).clean).length,
     toolCalls: calls.length,
     failedCalls: failed.length,

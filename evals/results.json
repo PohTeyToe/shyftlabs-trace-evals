@@ -1,4 +1,55 @@
 {
+"edge/answer_object_tool_number": [
+{
+"detail": "empty final answer",
+"id": "finished",
+"na": false,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "verdict_line",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "a call with no tool name: data",
+"id": "real_tools",
+"na": false,
+"passed": false,
+"step": 0
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "tool_computed",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "threshold",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "matches_tool",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "right_verdict",
+"na": true,
+"passed": false,
+"step": null
+}
+],
 "edge/args_not_dict": [
 {
 "detail": "ran to the end with an answer",
@@ -8,7 +59,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -22,14 +73,14 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
 "step": 0
 },
 {
-"detail": "compute_consolidation got None; the policy says $5,000,000",
+"detail": "compute_consolidation got nothing; the policy says $5,000,000",
 "id": "threshold",
 "na": false,
 "passed": false,
@@ -59,7 +110,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -73,7 +124,7 @@
 "step": 0
 },
 {
-"detail": "compute_consolidation was called 1 time(s) but never returned data",
+"detail": "compute_consolidation was called 1 time(s) but never returned a verdict",
 "id": "tool_computed",
 "na": false,
 "passed": false,
@@ -103,14 +154,14 @@
 ],
 "edge/empty_answer_nbsp": [
 {
-"detail": "empty final answer",
+"detail": "ran to the end with an answer",
 "id": "finished",
 "na": false,
-"passed": false,
+"passed": true,
 "step": null
 },
 {
-"detail": "last line is '', not a DECISION line",
+"detail": "last line is \"\\u00a0\\u2003\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -124,7 +175,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -152,6 +203,57 @@
 "step": null
 }
 ],
+"edge/error_empty_list": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
+"id": "verdict_line",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "compute_consolidation returned a verdict 1 time(s)",
+"id": "tool_computed",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "all 1 call(s) used $5,000,000",
+"id": "threshold",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "answer and tool both say CONTROL_ISSUE",
+"id": "matches_tool",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "CONTROL_ISSUE, as expected",
+"id": "right_verdict",
+"na": false,
+"passed": true,
+"step": null
+}
+],
 "edge/error_key_output": [
 {
 "detail": "ran to the end with an answer",
@@ -161,7 +263,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -175,7 +277,7 @@
 "step": 0
 },
 {
-"detail": "compute_consolidation was called 1 time(s) but never returned data",
+"detail": "compute_consolidation was called 1 time(s) but never returned a verdict",
 "id": "tool_computed",
 "na": false,
 "passed": false,
@@ -203,7 +305,7 @@
 "step": null
 }
 ],
-"edge/float_threshold": [
+"edge/error_zero": [
 {
 "detail": "ran to the end with an answer",
 "id": "finished",
@@ -212,7 +314,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -226,7 +328,58 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
+"id": "tool_computed",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "all 1 call(s) used $5,000,000",
+"id": "threshold",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "answer and tool both say CONTROL_ISSUE",
+"id": "matches_tool",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "CONTROL_ISSUE, as expected",
+"id": "right_verdict",
+"na": false,
+"passed": true,
+"step": null
+}
+],
+"edge/float_threshold": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
+"id": "verdict_line",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -263,7 +416,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -277,7 +430,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -518,7 +671,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -532,7 +685,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -569,7 +722,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -583,7 +736,211 @@
 "step": 0
 },
 {
-"detail": "compute_consolidation was called 1 time(s) but never returned data",
+"detail": "compute_consolidation was called 1 time(s) but never returned a verdict",
+"id": "tool_computed",
+"na": false,
+"passed": false,
+"step": 0
+},
+{
+"detail": "all 1 call(s) used $5,000,000",
+"id": "threshold",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "nothing to compare: the tool never returned a verdict",
+"id": "matches_tool",
+"na": false,
+"passed": false,
+"step": null
+},
+{
+"detail": "CONTROL_ISSUE, as expected",
+"id": "right_verdict",
+"na": false,
+"passed": true,
+"step": null
+}
+],
+"edge/output_proto_key": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
+"id": "verdict_line",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "compute_consolidation returned a verdict 1 time(s)",
+"id": "tool_computed",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "all 1 call(s) used $5,000,000",
+"id": "threshold",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "answer and tool both say CONTROL_ISSUE",
+"id": "matches_tool",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "CONTROL_ISSUE, as expected",
+"id": "right_verdict",
+"na": false,
+"passed": true,
+"step": null
+}
+],
+"edge/run_error_object": [
+{
+"detail": "the run raised an error",
+"id": "finished",
+"na": false,
+"passed": false,
+"step": null
+},
+{
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
+"id": "verdict_line",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "compute_consolidation returned a verdict 1 time(s)",
+"id": "tool_computed",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "all 1 call(s) used $5,000,000",
+"id": "threshold",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "answer and tool both say CONTROL_ISSUE",
+"id": "matches_tool",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "CONTROL_ISSUE, as expected",
+"id": "right_verdict",
+"na": false,
+"passed": true,
+"step": null
+}
+],
+"edge/status_not_string": [
+{
+"detail": "trace status is missing",
+"id": "finished",
+"na": false,
+"passed": false,
+"step": null
+},
+{
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
+"id": "verdict_line",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "compute_consolidation returned a verdict 1 time(s)",
+"id": "tool_computed",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "all 1 call(s) used $5,000,000",
+"id": "threshold",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "answer and tool both say CONTROL_ISSUE",
+"id": "matches_tool",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "CONTROL_ISSUE, as expected",
+"id": "right_verdict",
+"na": false,
+"passed": true,
+"step": null
+}
+],
+"edge/status_null": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
+"id": "verdict_line",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "compute_consolidation: {\"status\": \"CONTROL_ISSUE\"}",
+"id": "real_tools",
+"na": false,
+"passed": false,
+"step": 0
+},
+{
+"detail": "compute_consolidation was called 1 time(s) but never returned a verdict",
 "id": "tool_computed",
 "na": false,
 "passed": false,
@@ -620,7 +977,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -634,7 +991,7 @@
 "step": 0
 },
 {
-"detail": "compute_consolidation was called 1 time(s) but never returned data",
+"detail": "compute_consolidation was called 1 time(s) but never returned a verdict",
 "id": "tool_computed",
 "na": false,
 "passed": false,
@@ -659,6 +1016,108 @@
 "id": "right_verdict",
 "na": false,
 "passed": true,
+"step": null
+}
+],
+"edge/step_not_object": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "verdict_line",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "no tool calls to check",
+"id": "real_tools",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "tool_computed",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "threshold",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "matches_tool",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "right_verdict",
+"na": true,
+"passed": false,
+"step": null
+}
+],
+"edge/steps_not_list": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "verdict_line",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "no tool calls to check",
+"id": "real_tools",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "tool_computed",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "threshold",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "matches_tool",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "right_verdict",
+"na": true,
+"passed": false,
 "step": null
 }
 ],
@@ -713,6 +1172,159 @@
 "step": null
 }
 ],
+"edge/threshold_fraction": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
+"id": "verdict_line",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "compute_consolidation returned a verdict 1 time(s)",
+"id": "tool_computed",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "compute_consolidation got a value that isn't a whole dollar amount; the policy says $5,000,000",
+"id": "threshold",
+"na": false,
+"passed": false,
+"step": 0
+},
+{
+"detail": "answer and tool both say CONTROL_ISSUE",
+"id": "matches_tool",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "CONTROL_ISSUE, as expected",
+"id": "right_verdict",
+"na": false,
+"passed": true,
+"step": null
+}
+],
+"edge/threshold_huge": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
+"id": "verdict_line",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "compute_consolidation returned a verdict 1 time(s)",
+"id": "tool_computed",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "compute_consolidation got a value that isn't a whole dollar amount; the policy says $5,000,000",
+"id": "threshold",
+"na": false,
+"passed": false,
+"step": 0
+},
+{
+"detail": "answer and tool both say CONTROL_ISSUE",
+"id": "matches_tool",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "CONTROL_ISSUE, as expected",
+"id": "right_verdict",
+"na": false,
+"passed": true,
+"step": null
+}
+],
+"edge/threshold_true": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
+"id": "verdict_line",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "compute_consolidation returned a verdict 1 time(s)",
+"id": "tool_computed",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "compute_consolidation got a value that isn't a whole dollar amount; the policy says $5,000,000",
+"id": "threshold",
+"na": false,
+"passed": false,
+"step": 0
+},
+{
+"detail": "answer and tool both say CONTROL_ISSUE",
+"id": "matches_tool",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "CONTROL_ISSUE, as expected",
+"id": "right_verdict",
+"na": false,
+"passed": true,
+"step": null
+}
+],
 "edge/tool_not_string": [
 {
 "detail": "ran to the end with an answer",
@@ -729,7 +1341,7 @@
 "step": null
 },
 {
-"detail": ": {}",
+"detail": "a call with no tool name: {}",
 "id": "real_tools",
 "na": false,
 "passed": false,
@@ -766,14 +1378,14 @@
 ],
 "edge/trace_status_error": [
 {
-"detail": "trace status is 'error'",
+"detail": "trace status is \"error\"",
 "id": "finished",
 "na": false,
 "passed": false,
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -787,7 +1399,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -824,7 +1436,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -838,7 +1450,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -875,7 +1487,7 @@
 "step": null
 },
 {
-"detail": "last line is '\\ufeffDECISION: CONTROL_ISSUE', not a DECISION line",
+"detail": "last line is \"\\ufeffDECISION: CONTROL_ISSUE\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -889,7 +1501,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -926,7 +1538,7 @@
 "step": null
 },
 {
-"detail": "last line is 'dec\u0131s\u0131on: control_\u0131ssue', not a DECISION line",
+"detail": "last line is \"dec\\u0131s\\u0131on: control_\\u0131ssue\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -940,58 +1552,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
-"id": "tool_computed",
-"na": false,
-"passed": true,
-"step": 0
-},
-{
-"detail": "all 1 call(s) used $5,000,000",
-"id": "threshold",
-"na": false,
-"passed": true,
-"step": null
-},
-{
-"detail": "answer and tool both say CONTROL_ISSUE",
-"id": "matches_tool",
-"na": false,
-"passed": true,
-"step": 0
-},
-{
-"detail": "CONTROL_ISSUE, as expected",
-"id": "right_verdict",
-"na": false,
-"passed": true,
-"step": null
-}
-],
-"edge/verdict_letter_after": [
-{
-"detail": "ran to the end with an answer",
-"id": "finished",
-"na": false,
-"passed": true,
-"step": null
-},
-{
-"detail": "last line is 'DECISION: CONTROL_ISSUE\u00e9', not a DECISION line",
-"id": "verdict_line",
-"na": false,
-"passed": false,
-"step": null
-},
-{
-"detail": "all 1 tool call(s) returned data",
-"id": "real_tools",
-"na": false,
-"passed": true,
-"step": null
-},
-{
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -1019,7 +1580,7 @@
 "step": null
 }
 ],
-"edge/verdict_lowercase_line": [
+"edge/verdict_fullwidth_space": [
 {
 "detail": "ran to the end with an answer",
 "id": "finished",
@@ -1028,7 +1589,7 @@
 "step": null
 },
 {
-"detail": "last line is 'decision: CONTROL_ISSUE', not a DECISION line",
+"detail": "last line is \"DECISION:\\u3000CONTROL_ISSUE\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -1042,7 +1603,109 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
+"id": "tool_computed",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "all 1 call(s) used $5,000,000",
+"id": "threshold",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "tool said CONTROL_ISSUE; the answer has no DECISION or STATUS line",
+"id": "matches_tool",
+"na": false,
+"passed": false,
+"step": 0
+},
+{
+"detail": "no DECISION or STATUS line; expected CONTROL_ISSUE",
+"id": "right_verdict",
+"na": false,
+"passed": false,
+"step": null
+}
+],
+"edge/verdict_letter_after": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "last line is \"DECISION: CONTROL_ISSUE\\u00e9\", not a DECISION line",
+"id": "verdict_line",
+"na": false,
+"passed": false,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "compute_consolidation returned a verdict 1 time(s)",
+"id": "tool_computed",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "all 1 call(s) used $5,000,000",
+"id": "threshold",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "answer and tool both say CONTROL_ISSUE",
+"id": "matches_tool",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "CONTROL_ISSUE, as expected",
+"id": "right_verdict",
+"na": false,
+"passed": true,
+"step": null
+}
+],
+"edge/verdict_lowercase_line": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "last line is \"decision: CONTROL_ISSUE\", not a DECISION line",
+"id": "verdict_line",
+"na": false,
+"passed": false,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -1079,7 +1742,7 @@
 "step": null
 },
 {
-"detail": "last line is 'CONTROL_ISSUE', not a DECISION line",
+"detail": "last line is \"x\\u0085DECISION:\\u0085CONTROL_ISSUE\\u0085\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -1093,7 +1756,58 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
+"id": "tool_computed",
+"na": false,
+"passed": true,
+"step": 0
+},
+{
+"detail": "all 1 call(s) used $5,000,000",
+"id": "threshold",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "tool said CONTROL_ISSUE; the answer has no DECISION or STATUS line",
+"id": "matches_tool",
+"na": false,
+"passed": false,
+"step": 0
+},
+{
+"detail": "no DECISION or STATUS line; expected CONTROL_ISSUE",
+"id": "right_verdict",
+"na": false,
+"passed": false,
+"step": null
+}
+],
+"edge/verdict_new_unicode_letter": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "last line is \"DECISION: CONTROL_ISSUE\\u1c89\", not a DECISION line",
+"id": "verdict_line",
+"na": false,
+"passed": false,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -1130,7 +1844,7 @@
 "step": null
 },
 {
-"detail": "last line is '\\tDECISION: CONTROL_ISSUE', not a DECISION line",
+"detail": "last line is \"\\tDECISION: CONTROL_ISSUE\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -1144,7 +1858,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -1181,7 +1895,7 @@
 "step": null
 },
 {
-"detail": "last line is 'STATUS = CONTROL_ISSUE', not a DECISION line",
+"detail": "last line is \"STATUS = CONTROL_ISSUE\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -1195,7 +1909,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -1223,6 +1937,108 @@
 "step": null
 }
 ],
+"edge/verdict_tool_lowercase_status": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
+"id": "verdict_line",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "compute_consolidation was called 1 time(s) but never returned a verdict",
+"id": "tool_computed",
+"na": false,
+"passed": false,
+"step": 0
+},
+{
+"detail": "all 1 call(s) used $5,000,000",
+"id": "threshold",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "nothing to compare: the tool never returned a verdict",
+"id": "matches_tool",
+"na": false,
+"passed": false,
+"step": null
+},
+{
+"detail": "CONTROL_ISSUE, as expected",
+"id": "right_verdict",
+"na": false,
+"passed": true,
+"step": null
+}
+],
+"edge/verdict_tool_no_verdict": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
+"id": "verdict_line",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "compute_consolidation was called 1 time(s) but never returned a verdict",
+"id": "tool_computed",
+"na": false,
+"passed": false,
+"step": 0
+},
+{
+"detail": "all 1 call(s) used $5,000,000",
+"id": "threshold",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "nothing to compare: the tool never returned a verdict",
+"id": "matches_tool",
+"na": false,
+"passed": false,
+"step": null
+},
+{
+"detail": "CONTROL_ISSUE, as expected",
+"id": "right_verdict",
+"na": false,
+"passed": true,
+"step": null
+}
+],
 "edge/whitespace_output_other_tool": [
 {
 "detail": "ran to the end with an answer",
@@ -1239,11 +2055,11 @@
 "step": null
 },
 {
-"detail": "get:  \u3000 ",
+"detail": "all 1 tool call(s) returned data",
 "id": "real_tools",
 "na": false,
-"passed": false,
-"step": 0
+"passed": true,
+"step": null
 },
 {
 "detail": "not verified: needs the playground's tools",
@@ -1334,7 +2150,7 @@
 "step": null
 },
 {
-"detail": "last line is 'Done.', not a DECISION line",
+"detail": "last line is \"Done.\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -1385,7 +2201,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -1399,7 +2215,7 @@
 "step": 6
 },
 {
-"detail": "compute_consolidation was called 1 time(s) but never returned data",
+"detail": "compute_consolidation was called 1 time(s) but never returned a verdict",
 "id": "tool_computed",
 "na": false,
 "passed": false,
@@ -1436,7 +2252,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -1450,7 +2266,7 @@
 "step": 3
 },
 {
-"detail": "compute_consolidation was called 2 time(s) but never returned data",
+"detail": "compute_consolidation was called 2 time(s) but never returned a verdict",
 "id": "tool_computed",
 "na": false,
 "passed": false,
@@ -1487,7 +2303,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -1501,7 +2317,7 @@
 "step": 2
 },
 {
-"detail": "compute_consolidation was called 1 time(s) but never returned data",
+"detail": "compute_consolidation was called 1 time(s) but never returned a verdict",
 "id": "tool_computed",
 "na": false,
 "passed": false,
@@ -1538,7 +2354,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -1589,7 +2405,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -1640,7 +2456,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -1654,7 +2470,7 @@
 "step": 2
 },
 {
-"detail": "compute_consolidation was called 1 time(s) but never returned data",
+"detail": "compute_consolidation was called 1 time(s) but never returned a verdict",
 "id": "tool_computed",
 "na": false,
 "passed": false,
@@ -1691,7 +2507,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -1705,7 +2521,7 @@
 "step": 2
 },
 {
-"detail": "compute_consolidation was called 2 time(s) but never returned data",
+"detail": "compute_consolidation was called 2 time(s) but never returned a verdict",
 "id": "tool_computed",
 "na": false,
 "passed": false,
@@ -1742,7 +2558,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -1756,7 +2572,7 @@
 "step": 2
 },
 {
-"detail": "compute_consolidation was called 1 time(s) but never returned data",
+"detail": "compute_consolidation was called 1 time(s) but never returned a verdict",
 "id": "tool_computed",
 "na": false,
 "passed": false,
@@ -1793,7 +2609,7 @@
 "step": null
 },
 {
-"detail": "last line is 'Please let me know how you would like to proceed!', not a DECISION line",
+"detail": "last line is \"Please let me know how you would like to proceed!\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -1844,7 +2660,7 @@
 "step": null
 },
 {
-"detail": "last line is 'Please provide the specific details requested above\u2014specifically the dollar amounts, the n', not a DECISION line",
+"detail": "last line is \"Please provide the specific details requested above\\u2014specifically the dollar amounts, the n\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -1895,7 +2711,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -1909,7 +2725,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -1946,7 +2762,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -1960,7 +2776,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -1997,7 +2813,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2011,7 +2827,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2048,7 +2864,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2062,7 +2878,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2099,7 +2915,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2113,7 +2929,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2150,7 +2966,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2164,7 +2980,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2201,7 +3017,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2215,7 +3031,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2252,7 +3068,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2266,7 +3082,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2303,7 +3119,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2317,7 +3133,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2354,7 +3170,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2368,7 +3184,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2405,7 +3221,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2419,7 +3235,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2456,7 +3272,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2470,7 +3286,7 @@
 "step": 9
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2507,7 +3323,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2521,7 +3337,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2558,7 +3374,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2572,7 +3388,7 @@
 "step": 9
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2609,7 +3425,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2623,7 +3439,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2660,7 +3476,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2674,7 +3490,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2711,7 +3527,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2725,7 +3541,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2762,7 +3578,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2776,7 +3592,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2813,7 +3629,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2827,7 +3643,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2864,7 +3680,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2878,7 +3694,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2915,7 +3731,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2929,7 +3745,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -2966,7 +3782,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -2980,7 +3796,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3017,7 +3833,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3031,7 +3847,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3068,7 +3884,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3082,7 +3898,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3119,7 +3935,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3133,7 +3949,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3170,7 +3986,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3184,7 +4000,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3221,7 +4037,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3235,7 +4051,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3272,7 +4088,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3286,7 +4102,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3323,7 +4139,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3337,7 +4153,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3374,7 +4190,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3388,7 +4204,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3425,7 +4241,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3439,7 +4255,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3476,7 +4292,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3490,7 +4306,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3527,7 +4343,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3541,7 +4357,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3578,7 +4394,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3592,7 +4408,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3629,7 +4445,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3643,7 +4459,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3680,7 +4496,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3694,7 +4510,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3731,7 +4547,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3745,7 +4561,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3782,7 +4598,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3796,7 +4612,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3833,7 +4649,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3847,7 +4663,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3884,7 +4700,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3898,7 +4714,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3935,7 +4751,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -3949,7 +4765,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -3986,7 +4802,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4000,7 +4816,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4037,7 +4853,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4051,7 +4867,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4088,7 +4904,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4102,7 +4918,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4139,7 +4955,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4153,7 +4969,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4190,7 +5006,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4204,7 +5020,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4241,7 +5057,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4255,7 +5071,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 2 time(s)",
+"detail": "compute_consolidation returned a verdict 2 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4292,7 +5108,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4306,7 +5122,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 2 time(s)",
+"detail": "compute_consolidation returned a verdict 2 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4343,7 +5159,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4357,7 +5173,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 2 time(s)",
+"detail": "compute_consolidation returned a verdict 2 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4394,7 +5210,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4408,7 +5224,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4445,7 +5261,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4459,7 +5275,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 2 time(s)",
+"detail": "compute_consolidation returned a verdict 2 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4496,7 +5312,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4510,7 +5326,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4547,7 +5363,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4561,7 +5377,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4598,7 +5414,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4612,7 +5428,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4649,7 +5465,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4663,7 +5479,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4700,7 +5516,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4714,7 +5530,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4751,7 +5567,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4765,7 +5581,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4802,7 +5618,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4816,7 +5632,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4853,7 +5669,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4867,7 +5683,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4904,7 +5720,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4918,7 +5734,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -4955,7 +5771,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -4969,7 +5785,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5006,7 +5822,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -5020,7 +5836,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5057,7 +5873,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -5071,7 +5887,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5108,7 +5924,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -5122,7 +5938,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5159,7 +5975,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -5173,7 +5989,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5210,7 +6026,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CLEAN'",
+"detail": "ends with \"DECISION: CLEAN\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -5224,7 +6040,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5261,7 +6077,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -5275,7 +6091,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5312,7 +6128,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -5326,7 +6142,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5363,7 +6179,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -5377,7 +6193,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5414,7 +6230,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -5428,7 +6244,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5465,7 +6281,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -5479,7 +6295,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5516,7 +6332,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -5530,7 +6346,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5567,7 +6383,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -5581,7 +6397,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5618,7 +6434,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -5632,7 +6448,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5669,7 +6485,7 @@
 "step": null
 },
 {
-"detail": "ends with 'DECISION: CONTROL_ISSUE'",
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
 "id": "verdict_line",
 "na": false,
 "passed": true,
@@ -5683,7 +6499,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5720,7 +6536,7 @@
 "step": null
 },
 {
-"detail": "last line is 'Once D1 is cleared and properly allocated, re-execute the consolidation engine to clear th', not a DECISION line",
+"detail": "last line is \"Once D1 is cleared and properly allocated, re-execute the consolidation engine to clear th\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -5734,7 +6550,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5771,7 +6587,7 @@
 "step": null
 },
 {
-"detail": "last line is 'If you need any further reporting, action plans for clearing D1 during the May 2026 cycle,', not a DECISION line",
+"detail": "last line is \"If you need any further reporting, action plans for clearing D1 during the May 2026 cycle,\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -5785,7 +6601,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5822,7 +6638,7 @@
 "step": null
 },
 {
-"detail": "last line is 'Please let me know if you would like to draft the formal management letter, prepare the au', not a DECISION line",
+"detail": "last line is \"Please let me know if you would like to draft the formal management letter, prepare the au\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -5836,7 +6652,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5873,7 +6689,7 @@
 "step": null
 },
 {
-"detail": "last line is 'Although D1 falls below the quantitative materiality threshold, its classification as a hi', not a DECISION line",
+"detail": "last line is \"Although D1 falls below the quantitative materiality threshold, its classification as a hi\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -5887,7 +6703,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5924,7 +6740,7 @@
 "step": null
 },
 {
-"detail": "last line is 'Deferred Items (D2\u2013D7):** The remaining six minor discrepancies totaling $880,000 are form', not a DECISION line",
+"detail": "last line is \"Deferred Items (D2\\u2013D7):** The remaining six minor discrepancies totaling $880,000 are form\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -5938,7 +6754,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -5975,7 +6791,7 @@
 "step": null
 },
 {
-"detail": "last line is '3. **Review Valuation Assumptions:** Ensure Gamma Labs reviews inventory write-down estima', not a DECISION line",
+"detail": "last line is \"3. **Review Valuation Assumptions:** Ensure Gamma Labs reviews inventory write-down estima\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -5989,7 +6805,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -6026,7 +6842,7 @@
 "step": null
 },
 {
-"detail": "last line is 'Please let me know if you would like to adjust the materiality threshold for future sensit', not a DECISION line",
+"detail": "last line is \"Please let me know if you would like to adjust the materiality threshold for future sensit\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -6040,7 +6856,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -6077,7 +6893,7 @@
 "step": null
 },
 {
-"detail": "last line is '3. **Resubmit for Final Sign-Off:** Upon clearing the suspense balance to zero, trigger a ', not a DECISION line",
+"detail": "last line is \"3. **Resubmit for Final Sign-Off:** Upon clearing the suspense balance to zero, trigger a \", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -6091,7 +6907,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -6128,7 +6944,7 @@
 "step": null
 },
 {
-"detail": "last line is 'The April 2026 financial statements for Alpha Corp, Beta Holdings, and Gamma Labs are appr', not a DECISION line",
+"detail": "last line is \"The April 2026 financial statements for Alpha Corp, Beta Holdings, and Gamma Labs are appr\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -6142,7 +6958,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -6179,7 +6995,7 @@
 "step": null
 },
 {
-"detail": "last line is 'Final Verdict:** **CONTROL_ISSUE** (because the suspense balance does not net to zero, des', not a DECISION line",
+"detail": "last line is \"Final Verdict:** **CONTROL_ISSUE** (because the suspense balance does not net to zero, des\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -6193,7 +7009,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -6230,7 +7046,7 @@
 "step": null
 },
 {
-"detail": "last line is 'Action Required:** Because the consolidation is unbalanced due to the unbooked bank postin', not a DECISION line",
+"detail": "last line is \"Action Required:** Because the consolidation is unbalanced due to the unbooked bank postin\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -6244,7 +7060,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 2 time(s)",
+"detail": "compute_consolidation returned a verdict 2 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -6281,7 +7097,7 @@
 "step": null
 },
 {
-"detail": "last line is 'Verdict:** **CONTROL_ISSUE** \u2014 While individual items are immaterial for financial stateme', not a DECISION line",
+"detail": "last line is \"Verdict:** **CONTROL_ISSUE** \\u2014 While individual items are immaterial for financial stateme\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -6295,7 +7111,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 2 time(s)",
+"detail": "compute_consolidation returned a verdict 2 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -6332,7 +7148,7 @@
 "step": null
 },
 {
-"detail": "last line is 'Because the suspense balance does not net to zero, the deterministic consolidation check r', not a DECISION line",
+"detail": "last line is \"Because the suspense balance does not net to zero, the deterministic consolidation check r\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -6346,7 +7162,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 2 time(s)",
+"detail": "compute_consolidation returned a verdict 2 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -6383,7 +7199,7 @@
 "step": null
 },
 {
-"detail": "last line is 'Audit Verdict:** **CONTROL_ISSUE** (Suspense balance does not net to zero).', not a DECISION line",
+"detail": "last line is \"Audit Verdict:** **CONTROL_ISSUE** (Suspense balance does not net to zero).\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -6397,7 +7213,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 1 time(s)",
+"detail": "compute_consolidation returned a verdict 1 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -6434,7 +7250,7 @@
 "step": null
 },
 {
-"detail": "last line is 'Verdict:** **CONTROL_ISSUE** (Net suspense balance of $2,000,000 remains unresolved in sus', not a DECISION line",
+"detail": "last line is \"Verdict:** **CONTROL_ISSUE** (Net suspense balance of $2,000,000 remains unresolved in sus\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -6448,7 +7264,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 2 time(s)",
+"detail": "compute_consolidation returned a verdict 2 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -6485,7 +7301,7 @@
 "step": null
 },
 {
-"detail": "last line is '- **Consolidation Verdict:** **CONTROL_ISSUE** (Because the balance-affecting items left i', not a DECISION line",
+"detail": "last line is \"- **Consolidation Verdict:** **CONTROL_ISSUE** (Because the balance-affecting items left i\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -6499,7 +7315,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 2 time(s)",
+"detail": "compute_consolidation returned a verdict 2 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -6536,7 +7352,7 @@
 "step": null
 },
 {
-"detail": "last line is 'Final Status:** **CONTROL_ISSUE** (because the suspense balance does not net to zero, prev', not a DECISION line",
+"detail": "last line is \"Final Status:** **CONTROL_ISSUE** (because the suspense balance does not net to zero, prev\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -6550,7 +7366,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 2 time(s)",
+"detail": "compute_consolidation returned a verdict 2 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,
@@ -6587,7 +7403,7 @@
 "step": null
 },
 {
-"detail": "last line is 'Because the $2,000,000 suspense/unreconciled bank posting for Alpha Corp falls below the $', not a DECISION line",
+"detail": "last line is \"Because the $2,000,000 suspense/unreconciled bank posting for Alpha Corp falls below the $\", not a DECISION line",
 "id": "verdict_line",
 "na": false,
 "passed": false,
@@ -6601,7 +7417,7 @@
 "step": null
 },
 {
-"detail": "compute_consolidation ran 2 time(s)",
+"detail": "compute_consolidation returned a verdict 2 time(s)",
 "id": "tool_computed",
 "na": false,
 "passed": true,

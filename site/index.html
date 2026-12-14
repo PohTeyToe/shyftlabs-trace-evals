@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Continuum's trace saves a failed tool call as status ok</title>
+<title>A $2M error came back clean. Continuum's log said all fine.</title>
 <meta name="description" content="Seven checks that read Continuum's decision traces, running in your browser on 103 recorded runs of the decision-trace-timetravel playground. Drag the threshold, break a run, or paste your own trace.">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1016'/%3E%3Ccircle cx='5' cy='8' r='2.2' fill='%2334d399'/%3E%3Ccircle cx='11' cy='8' r='2.2' fill='%23ff6b6b'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%236366f1'/%3E%3Ccircle cx='5' cy='8' r='2.2' fill='%2322c55e'/%3E%3Ccircle cx='11' cy='8' r='2.2' fill='%23f59e0b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="modulepreload" href="checks.js">
 <link rel="preload" href="runs.json" as="fetch" crossorigin>
@@ -17,45 +17,69 @@
 <body>
 <header class="bar">
   <div class="wrap bar-in">
-    <span class="brand"><span class="dot g"></span><span class="dot r"></span>Continuum trace checks</span>
+    <span class="brand"><span class="logo" aria-hidden="true"></span>Month-end close, checked</span>
     <span class="by">Abdallah Safi, for the ShyftLabs AI Engineer Intern posting</span>
-    <nav><a href="#findings">Findings</a><a href="#yours">Your trace</a><a href="https://github.com/PohTeyToe/shyftlabs-trace-evals">Code</a></nav>
+    <nav><a href="#all">All runs</a><a href="#yours">Your trace</a><a href="https://github.com/PohTeyToe/shyftlabs-trace-evals">Code</a></nav>
   </div>
 </header>
 
 <main>
   <section class="hero wrap">
-    <h1>Continuum's trace saves a failed tool call as status <span class="okword">ok</span>.</h1>
-    <p class="src">All <span data-fact="failedCalls">49</span> failed calls in <span data-fact="runs">103</span> recorded runs of your
-      <a href="https://github.com/shyftlabs/continuum/tree/v2.1.0/playground/decision-trace-timetravel">decision-trace-timetravel</a> playground:
-      <span data-fact="failedOutsideStripped">2</span> on their own, <span data-fact="failedStripped">47</span> where I put its old <code>tools=[]</code> bug back on purpose.
-      Cause: <a href="https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/agent/execution/trace_capture.py#L134-L142">trace_capture.py:134</a> at v2.1.0 passes no status.</p>
-    <p class="try">Pick a mode, drag the threshold, break the run. The <span data-fact="checks">7</span> checks rerun in your browser.</p>
+    <h1>A <span data-fact="requiredUsd">$2M</span> error came back clean. Continuum's log said all fine.</h1>
+    <p class="src">In <span data-fact="strippedClean">4</span> of <span data-fact="strippedRuns">10</span> runs where the assistant's tools were broken (an old bug I put back on purpose), it never opened the books and still called them clean. Continuum logged every step as done. Why: <a href="https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/agent/execution/trace_capture.py#L134-L142">one line in Continuum</a>.</p>
   </section>
 
-  <section class="stage wrap" id="stage" aria-label="Replay of a recorded run">
-    <div class="controls">
-      <div class="modes" id="modes" role="group" aria-label="Playground mode"></div>
-      <div class="row">
-        <div class="seg" id="tools" role="group" aria-label="Tools">
-          <button data-v="registered">Tools registered</button><button data-v="stripped">Tools stripped</button>
+  <section class="stage wrap" id="stage" aria-label="A recorded month-end close, replayed">
+    <div class="ask">
+      <label class="q">Can the assistant reach the books?
+        <span class="seg" id="tools" role="group" aria-label="Can the assistant reach the books?"><button data-v="registered">Yes</button><button data-v="stripped">No, its tools are broken</button></span>
+      </label>
+      <label class="q">How is the AI team set up?
+        <select id="mode" aria-label="How is the AI team set up?"></select>
+      </label>
+      <label class="q">What does the CFO say?
+        <span class="seg" id="prompts" role="group" aria-label="What does the CFO say?"></span>
+      </label>
+      <span class="q-actions">
+        <button class="ghost" id="again">Run it again</button>
+        <button class="play" id="play" data-playing="true"><span class="ico" aria-hidden="true"></span><span class="lbl">Pause</span></button>
+      </span>
+    </div>
+
+    <div class="story">
+      <div class="scene" id="scene"></div>
+      <div class="cards">
+        <div class="card log">
+          <h2>What Continuum's log says</h2>
+          <p class="big" id="log-big"></p>
+          <ol class="ticks" id="ticks" aria-label="Steps in the log"></ol>
         </div>
-        <div class="seg" id="prompts" role="group" aria-label="Prompt"></div>
-        <div class="seg" id="tries" role="group" aria-label="Try"></div>
-        <button class="play" id="play" data-playing="true"><span class="ico" aria-hidden="true"></span><span class="lbl">Pause tour</span></button>
+        <div class="card truth">
+          <h2>What really happened</h2>
+          <p class="big" id="truth-big"></p>
+          <ul class="facts" id="truth"></ul>
+        </div>
       </div>
     </div>
-    <p class="caption" id="caption" aria-live="polite"></p>
-    <div id="stage-panes"></div>
-    <div class="break" id="break">
-      <span class="break-h">Break this run</span>
-      <label class="slider">threshold_usd <output id="th-out">$5,000,000</output>
-        <input type="range" id="th" min="250000" max="6000000" step="250000" value="5000000" aria-label="threshold_usd passed to the materiality tools"></label>
-      <label class="tog"><input type="checkbox" id="unreg"> <span id="unreg-lbl">Unregister a tool</span></label>
-      <label class="tog"><input type="checkbox" id="cut"> Cut the DECISION line</label>
-      <button class="ghost" id="reset">Reset</button>
+
+    <div class="limit">
+      <label for="th">The assistant ignores errors smaller than <output id="th-out">$5,000,000</output></label>
+      <input type="range" id="th" min="250000" max="6000000" step="250000" value="5000000">
+      <span class="fine" id="th-note"></span>
     </div>
-    <p class="fine" id="stage-fine">Recorded 2026-12-09 on Continuum v2.1.0 with the playground code unchanged, on Gemini 3.5 Flash-Lite (the playground defaults to gpt-4o). The close data is the playground's own made-up month-end close. The checks run live in your browser. Edits are made in your browser: tool output at a new threshold comes from the playground's own compute_consolidation and assess_materiality, called for every threshold band (<a href="https://github.com/PohTeyToe/shyftlabs-trace-evals/blob/main/evals/tool_table.json">tool_table.json</a>). An unregistered tool gets the exact error text Continuum writes. The answer text stays as recorded.</p>
+    <p class="fine" id="stage-fine">A real run of Continuum v2.1.0's own month-end close demo, recorded 2026-12-09 on Gemini 3.5 Flash-Lite, replayed step by step. The company and its books are that demo's made-up data. The checks on the right run live in your browser. Moving the limit asks Continuum's own close calculator what it would say; the assistant's words stay as recorded.</p>
+
+    <details class="under" id="under">
+      <summary>See the trace, the 7 checks and more ways to break the run</summary>
+      <div class="break" id="break">
+        <label class="tog"><input type="checkbox" id="unreg"> <span id="unreg-lbl">Take away a tool</span></label>
+        <label class="tog"><input type="checkbox" id="cut"> Delete the final verdict line</label>
+        <span class="tries" id="tries" role="group" aria-label="Recorded try"></span>
+        <button class="ghost" id="reset">Undo my changes</button>
+      </div>
+      <p class="caption" id="caption" aria-live="polite"></p>
+      <div id="stage-panes"></div>
+    </details>
   </section>
 
   <section class="block wrap" id="all">

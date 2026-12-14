@@ -33,7 +33,7 @@ const PINNED = {
   checks: 7, modes: 10, liteRuns: 93, liteCases: 31, tries: 3,
   litePass: 62, casesAllTries: 19, toolCalls: 392, steps: 1324, latencyZero: 1324,
   failedOutsideStripped: 2, verdictUnreadable: 18,
-  strippedRuns: 10, strippedSuccess: 10, strippedPass: 0,
+  strippedRuns: 10, strippedSuccess: 10, strippedPass: 0, strippedClean: 4,
   continuumClean: 103, failedCalls: 49, failedCallsOk: 49, failedStripped: 47, errorCountZero: 103,
   twoMillionRuns: 3, unnamedRouterRuns: 9, unnamedRouterStrict: 9,
 };

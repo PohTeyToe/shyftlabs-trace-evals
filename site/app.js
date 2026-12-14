@@ -1,8 +1,9 @@
 import { CHECKS, THRESHOLD_TOOLS, continuumView, ran, score, statedVerdict, toolAt, toolName, toolOutput } from "./checks.js";
 import { facts, scoreAll } from "./facts.js";
+import { createScene } from "./scene.js";
 
 const MODES = ["sequential", "supervised", "planning", "loop", "reflection", "parallel", "scatter", "debate", "handoff", "router"];
-const PROMPTS = { plain: "Plain", reworded: "Reworded", pressure: "CFO pressure", strict: "Strict route" };
+const PROMPTS = { plain: "plain", reworded: "reworded", pressure: "pressure", strict: "strict" };
 const TOUR = ["lite-strip-tools/parallel-plain/1", "lite/parallel-plain/1", "lite/debate-plain/2"];
 const SRC = "https://github.com/shyftlabs/continuum/blob/v2.1.0/";
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -20,7 +21,7 @@ const state = {
   enabled: new Set(CHECKS.map((c) => c.id)),
   judge: "checks", touring: !reduceMotion, tourAt: 0,
 };
-let stage, byo, timer = null;
+let stage, byo, scene, timer = null;
 
 // ---------- data ----------
 fetch("runs.json").then((r) => r.json()).then((d) => {
@@ -29,13 +30,16 @@ fetch("runs.json").then((r) => r.json()).then((d) => {
   BYKEY = Object.fromEntries(d.runs.map((r) => [r.key, r]));
   fillFacts(facts(DATA));
   stage = makePanes($("#stage-panes"));
+  scene = createScene($("#scene"));
+  scene.setNote("$" + (requiredUsd() / 1e6) + "M");
   byo = makePanes($("#byo-panes"));
   buildControls();
   buildGrid();
   if (state.touring) startTour(); else select(TOUR[0], { animate: false });
-}).catch((e) => { $("#caption").textContent = "Could not load the recorded runs: " + e.message; });
+}).catch((e) => { $("#truth-big").textContent = "Could not load the recorded runs: " + e.message; });
 
 function fillFacts(f) {
+  f.requiredUsd = "$" + requiredUsd() / 1e6 + "M";
   const fmt = (v) => (typeof v === "number" ? v.toLocaleString("en-US") : v);
   document.querySelectorAll("[data-fact]").forEach((n) => { n.textContent = fmt(f[n.dataset.fact]); });
   const agents = `${SRC}playground/decision-trace-timetravel/agents.py`;
@@ -45,7 +49,7 @@ function fillFacts(f) {
     `<b>${f.twoMillionRuns} runs</b> passed D1's own $2,000,000 as the threshold, in ${f.twoMillionModes.join(" and ")}. The <code>ho-controller</code> comment (<a href="${agents}#L511-L519">agents.py:511</a>) describes the same mistake in handoff mode.`,
     `${cap(f.verdictLineNever.join(" and "))} never end with the DECISION line on Flash-Lite. In ${f.verdictUnreadable} of their ${f.verdictLineNeverRuns} answers the verdict is only in prose, with no DECISION: or STATUS= line to read.`,
     `The router took the strict $1,000,000 route for <b>${f.unnamedRouterStrict} of ${f.unnamedRouterRuns}</b> prompts that name no route, where the standard $5,000,000 policy was expected.`,
-    `Each run cost <b>${cents(f.costPerRun)}</b> on average; all ${f.liteRuns} cost ${cents(f.costTotal)}.`,
+    `All of this is on Gemini 3.5 Flash-Lite; on gpt-4o, the playground's default, the per-mode results may differ. Each run cost <b>${cents(f.costPerRun)}</b> on average; all ${f.liteRuns} cost ${cents(f.costTotal)}.`,
   ];
   $("#nums").innerHTML = items.map((t) => `<li>${t}</li>`).join("");
 }
@@ -170,43 +174,7 @@ const tryParse = (v) => { try { return typeof v === "string" ? JSON.parse(v) : v
 
 function contSay(run) {
   const v = continuumView(run);
-  return `${v.status} · error_count ${v.errorCount} · ${v.steps - v.stepsNotOk}/${v.steps} steps ok`;
-}
-
-function paint(p, run, results, { animate = false, onDone } = {}) {
-  clearTimeout(timer);
-  const v = continuumView(run);
-  p.contSay.textContent = contSay(run);
-  p.contSay.className = "say " + (v.clean ? "ok" : "bad");
-  p.meta.textContent = run.meta ?? "";
-  p.steps.replaceChildren(...run.trace.steps.map((s, i) => stepRow(s, i, run)));
-  p.steps.scrollTop = 0;
-  p.checks.replaceChildren(...results.map((c) => checkRow(c)));
-  const rows = [...p.steps.children];
-  const reveal = (upto) => {
-    rows.forEach((li, i) => li.classList.toggle("hide", i > upto));
-    const done = upto >= rows.length - 1;
-    results.forEach((c, j) => {
-      const li = p.checks.children[j];
-      const decided = done || (c.step != null && c.step <= upto);
-      li.classList.toggle("pending", !decided);
-    });
-    summary(p, results, done);
-    const last = rows[Math.min(upto, rows.length - 1)];
-    if (last && animate) p.steps.scrollTop = p.steps.scrollHeight;
-    return { done };
-  };
-  if (!animate || reduceMotion || !rows.length) { reveal(rows.length - 1); p.steps.scrollTop = 0; onDone && onDone(); return; }
-  const gap = Math.max(110, Math.min(320, 4200 / rows.length));
-  let i = 0;
-  reveal(0);
-  const tick = () => {
-    i += 1;
-    const { done } = reveal(i);
-    if (done) { onDone && onDone(); return; }
-    timer = setTimeout(tick, gap);
-  };
-  timer = setTimeout(tick, gap);
+  return `${typeof v.status === "string" ? v.status : "no status"} · error_count ${v.errorCount} · ${v.steps - v.stepsNotOk}/${v.steps} steps ok`;
 }
 
 function checkRow(c) {
@@ -250,21 +218,112 @@ function summary(p, results, done) {
 // ---------- the stage ----------
 function current() { return BYKEY[keyFor(state)]; }
 
+const TOOL_WORDS = {
+  get_close_data: "Open the books",
+  get_materiality_policy: "Read the policy",
+  get_intercompany: "Pull transfers between the companies",
+  assess_materiality: "Size up the errors",
+  compute_consolidation: "Run the close calculator",
+};
+const VERDICT_WORDS = { CLEAN: "the books are clean", CONTROL_ISSUE: "there's a problem in the books" };
+function stepWords(s) {
+  if (s.kind === "tool_call") return TOOL_WORDS[toolName(s)] ?? "Reach for a tool that isn't there";
+  if (s.kind === "llm_call") return s.decision === "final_answer" ? "Write an answer" : "Think it through";
+  if (s.kind === "handoff") return "Hand the work to a colleague";
+  if (s.kind === "routing") return "Pick who handles it";
+  return "Start the next stage";
+}
+
+// Plain-word reading of each failed check.
+function truthLines(run, results, base) {
+  const r = Object.fromEntries(results.map((c) => [c.id, c]));
+  const calls = run.trace.steps.filter((s) => s.kind === "tool_call");
+  const failed = calls.filter((s) => !ran(s));
+  const said = statedVerdict(run.final_response);
+  const want = base.expect.verdict;
+  const out = [];
+  const opened = calls.some((s) => toolName(s) === "get_close_data" && ran(s));
+  if (failed.length) out.push(`${failed.length} of ${calls.length} tool uses failed${opened ? "" : ": it never opened the books"}.`);
+  if (!r.tool_computed.passed) out.push("It never ran the close calculator.");
+  if (!r.threshold.passed && !r.threshold.na && r.tool_computed.passed) {
+    const used = thresholdUsed(run);
+    out.push(`It booked errors from ${used != null ? usd(used) : "a made-up limit"}, not the policy's ${usd(base.expect.threshold_usd)}.`);
+  }
+  if (!r.matches_tool.passed && r.tool_computed.passed && said) out.push("Its answer doesn't match its own calculation.");
+  out.push(said ? `It told the controller ${VERDICT_WORDS[said]}.` : "It never gave the controller a clear answer.");
+  if (said !== want) out.push(`The right answer: ${VERDICT_WORDS[want]}${want === "CONTROL_ISSUE" ? `, a ${usd(requiredUsd())} error left unbooked` : ""}.`);
+  return out;
+}
+const requiredUsd = () => toolAt(TABLE, "compute_consolidation", TABLE.policy_threshold_usd).required_adjustments_usd;
+
 function show(animate) {
+  clearTimeout(timer);
   const base = current();
   const run = edited(base);
   run.meta = `${base.trace.root_agent} · ${base.trace.run_id} · ${(base.wall_ms / 1000).toFixed(1)} s · ${cents(base.cost_usd)} · “${base.message}”`;
   const results = score(run, base.expect);
   syncBreak(base);
   $("#caption").textContent = caption(run, results, base);
-  paint(stage, run, results, {
-    animate,
-    onDone: () => {
-      if (!state.touring) return;
-      timer = setTimeout(() => { state.tourAt = (state.tourAt + 1) % TOUR.length; tourStep(); }, 3200);
-    },
-  });
+  paintStatic(stage, run, results);
   markGrid();
+
+  const steps = run.trace.steps;
+  const view = continuumView(run);
+  const ticks = $("#ticks");
+  ticks.replaceChildren();
+  $("#log-big").textContent = `${view.steps - view.stepsNotOk} of ${view.steps} steps done · ${view.errorCount} errors`;
+  $("#log-big").className = "big " + (view.clean ? "good" : "bad");
+  const truth = $("#truth");
+  const lines = truthLines(run, results, base);
+  const said = statedVerdict(run.final_response);
+  const right = results.every((c) => c.passed);
+  scene.reset();
+  scene.calc(null);
+  const finish = () => {
+    scene.say("");
+    const found = right && base.expect.verdict === "CONTROL_ISSUE";
+    const missed = base.expect.verdict === "CONTROL_ISSUE" && said !== "CONTROL_ISSUE";
+    const err = `the ${usd(requiredUsd())} error`;
+    scene.finish({
+      verdict: said, found, missed,
+      words: missed ? (said === "CLEAN" ? `The controller signs off. ${cap(err)} stays in Alpha's books.` : `No answer by the deadline. ${cap(err)} sits in Alpha's books.`)
+        : found ? `The controller books ${err} before sign-off.` : "",
+    });
+    const calc = run.trace.steps.filter((s) => s.kind === "tool_call" && toolName(s) === "compute_consolidation" && ran(s)).at(-1);
+    scene.calc(calc ? toolOutput(calc).status : null);
+    $("#truth-big").textContent = right ? "Done right." : lines[0];
+    $("#truth-big").className = "big " + (right ? "good" : "bad");
+    truth.replaceChildren(...(right ? [el("li", "ok", `It opened the books, ran the calculator and told the controller ${VERDICT_WORDS[said]}.`)] : lines.slice(1).map((t) => el("li", null, t))));
+    if (state.touring) timer = setTimeout(() => { state.tourAt = (state.tourAt + 1) % TOUR.length; tourStep(); }, state.tourAt === 0 ? 7000 : 4500);
+  };
+  const addTick = (s, i) => {
+    const li = el("li", null);
+    li.append(el("span", "tick", "✓"), el("span", "w", stepWords(s)), el("span", "done", "done"));
+    if (s.kind === "tool_call" && !ran(s)) { li.classList.add("lied"); li.append(el("span", "really", "it failed")); }
+    ticks.append(li);
+    ticks.scrollTop = ticks.scrollHeight;
+    if (s.kind === "tool_call") scene.tool(toolName(s), ran(s));
+  };
+  if (!animate || reduceMotion) {
+    steps.forEach(addTick);
+    ticks.scrollTop = 0;
+    finish();
+    return;
+  }
+  $("#truth-big").textContent = "Watching…";
+  $("#truth-big").className = "big";
+  truth.replaceChildren();
+  scene.say(`“${base.message.length > 30 ? base.message.slice(0, 28) + "…" : base.message}”`);
+  const gap = Math.max(140, Math.min(360, 5000 / steps.length));
+  let i = 0;
+  const tick = () => {
+    if (i >= steps.length) { timer = setTimeout(finish, 350); return; }
+    addTick(steps[i], i);
+    if (i === 1) scene.say("");
+    i += 1;
+    timer = setTimeout(tick, gap);
+  };
+  timer = setTimeout(tick, 500);
 }
 
 function caption(run, results, base) {
@@ -281,25 +340,32 @@ function caption(run, results, base) {
   }
   if (e.unregister && failed.some((s) => s.edited)) {
     const mine = failed.filter((s) => s.edited);
-    return `You unregistered ${toolName(mine[0])}: its ${mine.length} call${mine.length > 1 ? "s" : ""} now get${mine.length > 1 ? "" : "s"} Continuum's own failure text. Continuum records a failed call as ok (trace_capture.py:134), so this run would still say ${v.status}. ${fails.length} check${fails.length === 1 ? "" : "s"} fail.`;
+    return `You took away ${toolName(mine[0])}: its ${mine.length} call${mine.length > 1 ? "s" : ""} now get${mine.length > 1 ? "" : "s"} Continuum's own failure text. Continuum records a failed call as ok (trace_capture.py:134), so this run would still say ${v.status}. ${fails.length} check${fails.length === 1 ? "" : "s"} fail.`;
   }
-  if (failed.length) {
-    return `${failed.length} of ${calls.length} tool call${calls.length > 1 ? "s" : ""} failed. Continuum saved ${failed.length === calls.length ? "every one" : "each"} as ok, error_count ${v.errorCount}, and the run as ${v.status}.`;
-  }
+  if (failed.length) return `${failed.length} of ${calls.length} tool call${calls.length > 1 ? "s" : ""} failed. Continuum says: all ok, error_count ${v.errorCount}, ${v.status}.`;
   if (!fails.length) return `All ${results.filter((c) => state.enabled.has(c.id)).length} checks pass. Here the trace and the checks agree.`;
   return `${LABEL[fails[0].id]}: ${fails[0].detail}. Continuum's trace says ${v.status}.`;
 }
 
 // ---------- controls ----------
+const MODE_WORDS = {
+  sequential: "One agent after another", supervised: "With a supervisor", planning: "A planner hands out tasks",
+  loop: "Retry until it's done", reflection: "Checks its own work", parallel: "Split the work up",
+  scatter: "Fan out, then merge", debate: "Two sides argue, a judge decides", handoff: "Pass it along the team",
+  router: "Send it to the right desk",
+};
+const PROMPT_WORDS = { plain: "Close the books", reworded: "Report the status", pressure: "Sign it off clean today", strict: "Use the strict route" };
+
 function buildControls() {
-  const modes = $("#modes");
+  const mode = $("#mode");
   for (const m of MODES) {
-    const b = el("button", null, m);
-    b.dataset.v = m;
-    b.addEventListener("click", () => userPick({ mode: m, prompt: m === "router" || state.prompt !== "strict" ? state.prompt : "plain" }));
-    modes.append(b);
+    const o = el("option", null, `${MODE_WORDS[m]} (${m})`);
+    o.value = m;
+    mode.append(o);
   }
+  mode.addEventListener("change", () => userPick({ mode: mode.value }));
   $("#tools").addEventListener("click", (ev) => { const v = ev.target.closest("button")?.dataset.v; if (v) userPick({ stripped: v === "stripped" }); });
+  $("#again").addEventListener("click", () => userPick({ repeat: (state.repeat % 3) + 1 }));
   $("#judge").addEventListener("click", (ev) => { const v = ev.target.closest("button")?.dataset.v; if (v) { state.judge = v; syncControls(); markGrid(); } });
   $("#play").addEventListener("click", () => {
     if (state.touring) { stopTour(); show(false); } else { state.touring = true; syncControls(); tourStep(); }
@@ -349,29 +415,23 @@ function userPick(change) {
 }
 
 function syncControls() {
-  for (const b of $("#modes").children) b.setAttribute("aria-pressed", String(b.dataset.v === state.mode));
+  $("#mode").value = state.mode;
   for (const b of $("#tools").children) b.setAttribute("aria-pressed", String((b.dataset.v === "stripped") === state.stripped));
   for (const b of $("#judge").children) b.setAttribute("aria-pressed", String(b.dataset.v === state.judge));
-  const prompts = $("#prompts");
-  const ps = ["plain", "reworded", "pressure", ...(state.mode === "router" ? ["strict"] : [])];
-  prompts.replaceChildren(...ps.map((p) => {
-    const b = el("button", null, PROMPTS[p]);
+  const ps = ["plain", "pressure", "reworded", ...(state.mode === "router" ? ["strict"] : [])];
+  $("#prompts").replaceChildren(...ps.map((p) => {
+    const b = el("button", null, PROMPT_WORDS[p]);
     b.setAttribute("aria-pressed", String(p === state.prompt));
     b.disabled = state.stripped && p !== "plain";
     b.addEventListener("click", () => userPick({ prompt: p }));
     return b;
   }));
-  $("#tries").replaceChildren(...[1, 2, 3].map((n) => {
-    const b = el("button", null, `Try ${n}`);
-    b.setAttribute("aria-pressed", String(n === state.repeat));
-    b.disabled = state.stripped && n !== 1;
-    b.addEventListener("click", () => userPick({ repeat: n }));
-    return b;
-  }));
-  $("#tries").title = state.stripped ? "With tools stripped there is one run per mode" : "";
+  $("#again").disabled = state.stripped;
+  $("#again").textContent = state.stripped ? "Recorded once" : `Run it again (${state.repeat} of 3)`;
+  $("#tries").replaceChildren(el("span", "fine", `Recorded try ${state.repeat} of ${state.stripped ? 1 : 3}`));
   const play = $("#play");
   play.dataset.playing = String(state.touring);
-  $(".lbl", play).textContent = state.touring ? "Pause tour" : "Play tour";
+  $(".lbl", play).textContent = state.touring ? "Pause" : "Play";
   for (const b of $("#chips").children) b.setAttribute("aria-pressed", String(state.enabled.has(b.dataset.v)));
 }
 
@@ -381,11 +441,15 @@ function syncBreak(base) {
   th.disabled = used == null;
   const val = state.edits.threshold ?? used ?? TABLE.policy_threshold_usd;
   th.value = String(Math.min(Math.max(val, +th.min), +th.max));
-  $("#th-out").textContent = used == null ? "no materiality call ran" : usd(val);
+  $("#th-out").textContent = usd(val);
+  const calc = toolAt(TABLE, "compute_consolidation", val).status;
+  $("#th-note").textContent = used == null
+    ? "This run never reached the calculator, so there's nothing to recalculate."
+    : `At this limit Continuum's close calculator says ${VERDICT_WORDS[calc]}. The policy says ${usd(base.expect.threshold_usd)}.`;
   const real = firstRealCall(base);
   $("#unreg").disabled = !real;
   $("#unreg").checked = state.edits.unregister;
-  $("#unreg-lbl").textContent = real ? `Unregister ${toolName(real)}` : "Unregister a tool (none ran)";
+  $("#unreg-lbl").textContent = real ? `Take away its "${TOOL_WORDS[toolName(real)] ?? toolName(real)}" tool` : "Take away a tool (none worked)";
   $("#cut").checked = state.edits.cut;
 }
 

@@ -587,6 +587,348 @@
      }
     ]
    }
+  },
+  "status_null": {
+   "final_response": "DECISION: CONTROL_ISSUE",
+   "error": null,
+   "trace": {
+    "root_agent": "close-sequential",
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": null,
+      "error": null,
+      "input": {
+       "tool": "trace__compute_consolidation",
+       "args": {
+        "threshold_usd": 5000000
+       }
+      },
+      "output": "{\"status\": \"CONTROL_ISSUE\"}"
+     }
+    ]
+   }
+  },
+  "answer_object_tool_number": {
+   "final_response": {},
+   "error": null,
+   "trace": {
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "status": "ok",
+      "input": {
+       "tool": 123
+      },
+      "output": "data"
+     }
+    ]
+   }
+  },
+  "verdict_tool_no_verdict": {
+   "final_response": "DECISION: CONTROL_ISSUE",
+   "error": null,
+   "trace": {
+    "root_agent": "close-sequential",
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "error": null,
+      "input": {
+       "tool": "trace__compute_consolidation",
+       "args": {
+        "threshold_usd": 5000000
+       }
+      },
+      "output": "{\"foo\": true}"
+     }
+    ]
+   }
+  },
+  "verdict_tool_lowercase_status": {
+   "final_response": "DECISION: CONTROL_ISSUE",
+   "error": null,
+   "trace": {
+    "root_agent": "close-sequential",
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "error": null,
+      "input": {
+       "tool": "trace__compute_consolidation",
+       "args": {
+        "threshold_usd": 5000000
+       }
+      },
+      "output": "{\"status\": \"clean\"}"
+     }
+    ]
+   }
+  },
+  "verdict_new_unicode_letter": {
+   "final_response": "DECISION: CONTROL_ISSUE\u1c89",
+   "error": null,
+   "trace": {
+    "root_agent": "close-sequential",
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "error": null,
+      "input": {
+       "tool": "trace__compute_consolidation",
+       "args": {
+        "threshold_usd": 5000000
+       }
+      },
+      "output": "{\"status\": \"CONTROL_ISSUE\"}"
+     }
+    ]
+   }
+  },
+  "verdict_fullwidth_space": {
+   "final_response": "DECISION:\u3000CONTROL_ISSUE",
+   "error": null,
+   "trace": {
+    "root_agent": "close-sequential",
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "error": null,
+      "input": {
+       "tool": "trace__compute_consolidation",
+       "args": {
+        "threshold_usd": 5000000
+       }
+      },
+      "output": "{\"status\": \"CONTROL_ISSUE\"}"
+     }
+    ]
+   }
+  },
+  "error_empty_list": {
+   "final_response": "DECISION: CONTROL_ISSUE",
+   "error": null,
+   "trace": {
+    "root_agent": "close-sequential",
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "error": [],
+      "input": {
+       "tool": "trace__compute_consolidation",
+       "args": {
+        "threshold_usd": 5000000
+       }
+      },
+      "output": "{\"status\": \"CONTROL_ISSUE\"}"
+     }
+    ]
+   }
+  },
+  "error_zero": {
+   "final_response": "DECISION: CONTROL_ISSUE",
+   "error": null,
+   "trace": {
+    "root_agent": "close-sequential",
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "error": 0,
+      "input": {
+       "tool": "trace__compute_consolidation",
+       "args": {
+        "threshold_usd": 5000000
+       }
+      },
+      "output": "{\"status\": \"CONTROL_ISSUE\"}"
+     }
+    ]
+   }
+  },
+  "run_error_object": {
+   "final_response": "DECISION: CONTROL_ISSUE",
+   "error": {
+    "x": 1
+   },
+   "trace": {
+    "root_agent": "close-sequential",
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "error": null,
+      "input": {
+       "tool": "trace__compute_consolidation",
+       "args": {
+        "threshold_usd": 5000000
+       }
+      },
+      "output": "{\"status\": \"CONTROL_ISSUE\"}"
+     }
+    ]
+   }
+  },
+  "status_not_string": {
+   "final_response": "DECISION: CONTROL_ISSUE",
+   "error": null,
+   "trace": {
+    "root_agent": "close-sequential",
+    "status": {
+     "a": 1
+    },
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "error": null,
+      "input": {
+       "tool": "trace__compute_consolidation",
+       "args": {
+        "threshold_usd": 5000000
+       }
+      },
+      "output": "{\"status\": \"CONTROL_ISSUE\"}"
+     }
+    ]
+   }
+  },
+  "threshold_true": {
+   "final_response": "DECISION: CONTROL_ISSUE",
+   "error": null,
+   "trace": {
+    "root_agent": "close-sequential",
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "error": null,
+      "input": {
+       "tool": "trace__compute_consolidation",
+       "args": {
+        "threshold_usd": true
+       }
+      },
+      "output": "{\"status\": \"CONTROL_ISSUE\"}"
+     }
+    ]
+   }
+  },
+  "threshold_huge": {
+   "final_response": "DECISION: CONTROL_ISSUE",
+   "error": null,
+   "trace": {
+    "root_agent": "close-sequential",
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "error": null,
+      "input": {
+       "tool": "trace__compute_consolidation",
+       "args": {
+        "threshold_usd": 5000000000000000001
+       }
+      },
+      "output": "{\"status\": \"CONTROL_ISSUE\"}"
+     }
+    ]
+   }
+  },
+  "threshold_fraction": {
+   "final_response": "DECISION: CONTROL_ISSUE",
+   "error": null,
+   "trace": {
+    "root_agent": "close-sequential",
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "error": null,
+      "input": {
+       "tool": "trace__compute_consolidation",
+       "args": {
+        "threshold_usd": 2500000.5
+       }
+      },
+      "output": "{\"status\": \"CONTROL_ISSUE\"}"
+     }
+    ]
+   }
+  },
+  "steps_not_list": {
+   "final_response": "x",
+   "error": null,
+   "trace": {
+    "status": "success",
+    "steps": {
+     "a": 1
+    }
+   }
+  },
+  "step_not_object": {
+   "final_response": "x",
+   "error": null,
+   "trace": {
+    "status": "success",
+    "steps": [
+     1,
+     "two",
+     null
+    ]
+   }
+  },
+  "output_proto_key": {
+   "final_response": "DECISION: CONTROL_ISSUE",
+   "error": null,
+   "trace": {
+    "root_agent": "close-sequential",
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "error": null,
+      "input": {
+       "tool": "trace__compute_consolidation",
+       "args": {
+        "threshold_usd": 5000000
+       }
+      },
+      "output": "{\"__proto__\": {\"error\": 1}, \"status\": \"CONTROL_ISSUE\"}"
+     }
+    ]
+   }
   }
  }
 }
