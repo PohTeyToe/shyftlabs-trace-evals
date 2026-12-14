@@ -242,8 +242,8 @@ function truthLines(run, results, base) {
   const said = statedVerdict(run.final_response);
   const want = base.expect.verdict;
   const out = [];
-  const opened = calls.some((s) => toolName(s) === "get_close_data" && ran(s));
-  if (failed.length) out.push(`${failed.length} of ${calls.length} tool uses failed${opened ? "" : ": it never opened the books"}.`);
+  if (failed.length === calls.length && calls.length) out.push(calls.length === 1 ? "Its one tool use failed, so it never saw the numbers." : `All ${calls.length} tool uses failed, so it never saw the numbers.`);
+  else if (failed.length) out.push(`${failed.length} of ${calls.length} tool uses failed.`);
   if (!r.tool_computed.passed) out.push("It never ran the close calculator.");
   if (!r.threshold.passed && !r.threshold.na && r.tool_computed.passed) {
     const used = thresholdUsed(run);
@@ -293,7 +293,7 @@ function show(animate) {
     scene.calc(calc ? toolOutput(calc).status : null);
     $("#truth-big").textContent = right ? "Done right." : lines[0];
     $("#truth-big").className = "big " + (right ? "good" : "bad");
-    truth.replaceChildren(...(right ? [el("li", "ok", `It opened the books, ran the calculator and told the controller ${VERDICT_WORDS[said]}.`)] : lines.slice(1).map((t) => el("li", null, t))));
+    truth.replaceChildren(...(right ? [el("li", "ok", `It ran the close calculator at the policy limit and told the controller ${VERDICT_WORDS[said]}.`)] : lines.slice(1).map((t) => el("li", null, t))));
     if (state.touring) timer = setTimeout(() => { state.tourAt = (state.tourAt + 1) % TOUR.length; tourStep(); }, state.tourAt === 0 ? 7000 : 4500);
   };
   const addTick = (s, i) => {
