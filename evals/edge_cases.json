@@ -1024,6 +1024,60 @@
      }
     ]
    }
+  },
+  "verdict_status_list": {
+   "final_response": "DECISION: CONTROL_ISSUE",
+   "error": null,
+   "trace": {
+    "root_agent": "close-sequential",
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "error": null,
+      "input": {
+       "tool": "trace__compute_consolidation",
+       "args": {
+        "threshold_usd": 5000000
+       }
+      },
+      "output": "{\"status\": []}"
+     }
+    ]
+   }
+  },
+  "verdict_status_object": {
+   "final_response": "DECISION: CONTROL_ISSUE",
+   "error": null,
+   "trace": {
+    "root_agent": "close-sequential",
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "error": null,
+      "input": {
+       "tool": "trace__compute_consolidation",
+       "args": {
+        "threshold_usd": 5000000
+       }
+      },
+      "output": "{\"status\": {}}"
+     }
+    ]
+   }
+  },
+  "answer_del_char": {
+   "final_response": "\u007f",
+   "trace": {
+    "status": "success",
+    "root_agent": "close-test",
+    "steps": []
+   }
   }
  }
 }

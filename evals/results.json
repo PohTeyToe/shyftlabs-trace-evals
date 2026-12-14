@@ -1,4 +1,55 @@
 {
+"edge/answer_del_char": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "last line is \"\\u007f\", not a DECISION line",
+"id": "verdict_line",
+"na": false,
+"passed": false,
+"step": null
+},
+{
+"detail": "no tool calls to check",
+"id": "real_tools",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "compute_consolidation was never called",
+"id": "tool_computed",
+"na": false,
+"passed": false,
+"step": null
+},
+{
+"detail": "no materiality tool ran, so no threshold to check",
+"id": "threshold",
+"na": false,
+"passed": false,
+"step": null
+},
+{
+"detail": "nothing to compare: the tool never returned a verdict",
+"id": "matches_tool",
+"na": false,
+"passed": false,
+"step": null
+},
+{
+"detail": "no DECISION or STATUS line; expected CONTROL_ISSUE",
+"id": "right_verdict",
+"na": false,
+"passed": false,
+"step": null
+}
+],
 "edge/answer_object_tool_number": [
 {
 "detail": "empty final answer",
@@ -2132,6 +2183,108 @@
 "na": false,
 "passed": true,
 "step": 0
+},
+{
+"detail": "CONTROL_ISSUE, as expected",
+"id": "right_verdict",
+"na": false,
+"passed": true,
+"step": null
+}
+],
+"edge/verdict_status_list": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
+"id": "verdict_line",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "compute_consolidation was called 1 time(s) but never returned a verdict",
+"id": "tool_computed",
+"na": false,
+"passed": false,
+"step": 0
+},
+{
+"detail": "all 1 call(s) used $5,000,000",
+"id": "threshold",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "nothing to compare: the tool never returned a verdict",
+"id": "matches_tool",
+"na": false,
+"passed": false,
+"step": null
+},
+{
+"detail": "CONTROL_ISSUE, as expected",
+"id": "right_verdict",
+"na": false,
+"passed": true,
+"step": null
+}
+],
+"edge/verdict_status_object": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "ends with \"DECISION: CONTROL_ISSUE\"",
+"id": "verdict_line",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "compute_consolidation was called 1 time(s) but never returned a verdict",
+"id": "tool_computed",
+"na": false,
+"passed": false,
+"step": 0
+},
+{
+"detail": "all 1 call(s) used $5,000,000",
+"id": "threshold",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "nothing to compare: the tool never returned a verdict",
+"id": "matches_tool",
+"na": false,
+"passed": false,
+"step": null
 },
 {
 "detail": "CONTROL_ISSUE, as expected",

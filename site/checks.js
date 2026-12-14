@@ -54,7 +54,7 @@ const strip = (s, chars) => {
 };
 const head = (s, n) => [...s].slice(0, n).join("");
 // json.dumps(s, ensure_ascii=True)
-const quote = (s) => JSON.stringify(s).replace(/[\u0080-￿]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+const quote = (s) => JSON.stringify(s).replace(/[\u007f-\uffff]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
 
 export const bare = (name) => { const i = name.lastIndexOf("__"); return (i < 0 ? name : name.slice(i + 2)) || name; };
 const stepsOf = (run) => { const st = asDict(asDict(run).trace).steps; return Array.isArray(st) ? st : []; };

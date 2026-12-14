@@ -122,7 +122,7 @@ def ran(step: dict[str, Any]) -> bool:
 
 def tool_verdict(step: dict[str, Any]) -> str | None:
     status = tool_output(step).get("status")
-    return status if status in VERDICTS else None
+    return status if isinstance(status, str) and status in VERDICTS else None
 
 
 def verdict_calls(run: dict) -> list[tuple[int, dict[str, Any]]]:

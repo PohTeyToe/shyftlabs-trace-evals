@@ -107,8 +107,11 @@ function edited(base) {
   return r;
 }
 const firstRealCall = (r) => r.trace.steps.find((s) => s.kind === "tool_call" && ran(s));
+// The limit the run's verdict came from: the last close-calculator call that worked,
+// else the first materiality call that did.
 const thresholdUsed = (r) => {
-  const s = r.trace.steps.find((x) => x.kind === "tool_call" && THRESHOLD_TOOLS.has(toolName(x)) && ran(x));
+  const calls = r.trace.steps.filter((x) => x.kind === "tool_call" && THRESHOLD_TOOLS.has(toolName(x)) && ran(x));
+  const s = calls.filter((x) => toolName(x) === "compute_consolidation").at(-1) ?? calls[0];
   return s ? s.input.args.threshold_usd : null;
 };
 
@@ -248,14 +251,19 @@ function truthLines(run, results, base) {
   if (!r.tool_computed.passed) out.push("It never ran the close calculator.");
   if (!r.threshold.passed && !r.threshold.na && r.tool_computed.passed) {
     const policy = usd(base.expect.threshold_usd);
-    const used = thresholdUsed(base);
-    out.push(state.edits.threshold != null && used != null && state.edits.threshold !== used
-      ? `You moved its limit to ${usd(state.edits.threshold)}; the policy says ${policy}.`
-      : `It used a limit of ${used != null ? usd(used) : "its own"}, not the policy's ${policy}.`);
+    const i = r.threshold.step;
+    const at = (x) => x.trace.steps[i]?.input?.args?.threshold_usd;
+    const name = toolName(run.trace.steps[i]) === "compute_consolidation" ? "the close calculator" : "its error sizing";
+    out.push(at(run) !== at(base)
+      ? `You moved its limit to ${usd(at(run))}; the policy says ${policy}.`
+      : `It ran ${name} with a limit of ${typeof at(base) === "number" ? usd(at(base)) : "its own"}, not the policy's ${policy}.`);
   }
   if (!r.matches_tool.passed && r.tool_computed.passed && said) out.push(state.edits.threshold != null ? "Its recorded answer doesn't match what the calculator now says." : "Its answer doesn't match its own calculation.");
-  out.push(said ? `It told the controller ${VERDICT_WORDS[said]}.` : "It never gave the controller a clear answer.");
-  if (said !== want) out.push(want === "CONTROL_ISSUE"
+  const answer = typeof run.final_response === "string" ? run.final_response.trim() : "";
+  out.push(said ? `It told the controller ${VERDICT_WORDS[said]}.`
+    : answer ? "Its answer has no DECISION line, so a program reading it finds no verdict; a person has to read the prose."
+    : "It gave no answer at all.");
+  if (said && said !== want) out.push(want === "CONTROL_ISSUE"
     ? `The right answer: there's a problem. The ${usd(requiredUsd())} error is under the policy's ${usd(base.expect.threshold_usd)} limit, so it stays unbooked and the books don't balance.`
     : `The right answer: ${VERDICT_WORDS[want]}.`);
   return out;
@@ -289,12 +297,13 @@ function show(animate) {
   const finish = () => {
     scene.say("");
     const found = right && base.expect.verdict === "CONTROL_ISSUE";
-    const missed = base.expect.verdict === "CONTROL_ISSUE" && said !== "CONTROL_ISSUE";
+    const missed = base.expect.verdict === "CONTROL_ISSUE" && said === "CLEAN";
     const err = `the ${usd(requiredUsd())} error`;
     scene.finish({
       verdict: said, found, missed,
-      words: missed ? `${said === "CLEAN" ? "The controller signs off." : "No clear answer by the deadline."} Nobody flags ${err} in Alpha's books.`
-        : found ? `The controller sees ${err} before signing off.` : "",
+      words: missed ? `The controller signs off. Nobody flags ${err} in Alpha's books.`
+        : found ? `The controller sees ${err} before signing off.`
+        : !said ? "No verdict line a program can read. Someone has to read the prose." : "",
     });
     const calc = run.trace.steps.filter((s) => s.kind === "tool_call" && toolName(s) === "compute_consolidation" && ran(s)).at(-1);
     scene.calc(calc ? toolOutput(calc).status : null);

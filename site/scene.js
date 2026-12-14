@@ -85,7 +85,7 @@ export function createScene(host) {
       <rect x="10" y="10" width="40" height="5" rx="2" fill="#cdbfa9" transform="rotate(-4)"/>
       <rect x="10" y="20" width="50" height="4" rx="2" fill="#e8dfd2" transform="rotate(-4)"/>
       <g class="stamp" transform="translate(37 34) rotate(-12)">
-        <rect x="-44" y="-15" width="88" height="30" rx="5" fill="none" stroke-width="4"/>
+        <rect x="-56" y="-15" width="112" height="30" rx="5" fill="none" stroke-width="4"/>
         <text x="0" y="7" text-anchor="middle"></text>
       </g>
     </g>
@@ -177,7 +177,7 @@ export function createScene(host) {
     finish({ verdict, found, missed, words }) {
       moral.textContent = words || "";
       bot.style.transform = `translate(${HOME}px, 168px)`;
-      const label = verdict === "CLEAN" ? "ALL CLEAN" : verdict === "CONTROL_ISSUE" ? "PROBLEM" : "NO ANSWER";
+      const label = verdict === "CLEAN" ? "ALL CLEAN" : verdict === "CONTROL_ISSUE" ? "PROBLEM" : "NO VERDICT";
       stamp.querySelector("text").textContent = label;
       stamp.setAttribute("class", `stamp on ${verdict === "CLEAN" ? "clean" : verdict === "CONTROL_ISSUE" ? "issue" : "none"}`);
       root.classList.toggle("found", !!found);
