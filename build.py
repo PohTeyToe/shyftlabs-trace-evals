@@ -15,16 +15,29 @@ subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests
 data = datasets()
 summary = report(data)
 summary["close"] = close_examples(data)
+if DIST.exists():
+    shutil.rmtree(DIST)
 shutil.copytree("site", DIST, dirs_exist_ok=True)
 page = DIST / "index.html"
-page.write_text(page.read_text().replace("<!-- office -->", Path("art/desk.svg").read_text()))
-shutil.copytree("runs", DIST / "runs", dirs_exist_ok=True)
-shutil.copytree("evidence", DIST / "evidence", dirs_exist_ok=True)
+markup = page.read_text()
+for name in ("mill", "balance"):
+    markup = markup.replace(f"<!-- {name} -->", Path(f"art/{name}.svg").read_text())
+page.write_text(markup)
+# Publish the exact trace object. The outer harness metadata stays in the repository.
+for run in data["runs"]:
+    path = Path(run["source"])
+    (DIST / path.parent).mkdir(parents=True, exist_ok=True)
+    (DIST / path).write_text(json.dumps(json.loads(path.read_text())["trace"], indent=2))
+for path in ["evidence/probe.json", "evidence/stock.json", "evidence/patched.json",
+             "evidence/outcome-after.txt", "upstream-fix/tool-outcome.patch", "ISSUE_DRAFT.md",
+             "evals/checks.py", "evals/cases.json", "README.md"]:
+    (DIST / path).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(path, DIST / path)
 for name, body in [("data", data), ("report", summary)]:
     (DIST / f"{name}.json").write_text(json.dumps(body, separators=(",", ":")))
 
 # Keep the replay usable while the local Python interpreter warms up.
-for font in ["inter", "inter-tight", "caveat", "jetbrains-mono"]:
+for font in ["inter", "bricolage-grotesque", "jetbrains-mono"]:
     source = Path("node_modules/@fontsource-variable") / font
     shutil.copyfile(source / f"files/{font}-latin-wght-normal.woff2", DIST / f"{font}.woff2")
     shutil.copyfile(source / "LICENSE", DIST / f"{font}-license.txt")

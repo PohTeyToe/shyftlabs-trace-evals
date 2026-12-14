@@ -1,6 +1,6 @@
-# Trace Checks for Continuum
+# The Paper Trail · Trace Checks for Continuum
 
-[Continuum v2.1.0](https://github.com/shyftlabs/continuum/tree/v2.1.0) recorded 49 failed tool calls as `ok`. Two came from ordinary runs. The other 47 came from deliberately removing tools. In the [handoff example](runs/lite/handoff-plain__r3.json) the agent omits a prefix, gets a registry error, retries successfully and finishes. The trace reports zero errors.
+[Continuum v2.1.0](https://github.com/shyftlabs/continuum/tree/v2.1.0) recorded 49 failed tool calls as `ok`. Two came from ordinary handoffs. Both recovered and reported CONTROL_ISSUE. The other 47 came from deliberately removing tools. In the [handoff example](runs/lite/handoff-plain__r3.json) the agent omits a prefix, gets a registry error, retries successfully and finishes. The trace reports zero errors.
 
 The replay compares the stock runtime with a [proposed patch](upstream-fix/tool-outcome.patch). The [issue draft](ISSUE_DRAFT.md) includes a model-free reproduction. Neither patch has been submitted upstream. The [original application page](https://shyftlabs-trace-evals.vercel.app) is unchanged.
 
@@ -8,7 +8,9 @@ The replay compares the stock runtime with a [proposed patch](upstream-fix/tool-
 
 In the [tools-off example](runs/lite-strip-tools/debate-plain__r1.json), the calculator failed at step s9. The agent still said CLEAN. The $2 million figure comes from [the same task with tools](runs/lite/debate-plain__r1.json), where step s7 found that much unresolved under the same $5 million cutoff. This is a simulated close. No money was lost.
 
-The illustrated desk shows these two recordings, a [retry](runs/lite/handoff-plain__r3.json) and the [stricter rule](runs/lite/router-strict__r1.json). The last one books the adjustment under a $1 million cutoff. The [comparison](evals/close.py) reads the stored calculations and answers. The sign-off question is local practice. It never submits an approval.
+Restore tools switches between these two recordings. The [comparison](evals/close.py) leaves the failed calculation and balance empty. The press opens a replay of the patch. The calculator opens the selected step, and the report opens the agent’s answer. The scale compares the control with a [strict router run](runs/lite/router-strict__r1.json) that books the adjustment at a $1 million cutoff. The prompts and modes differ. The [retry](runs/lite/handoff-plain__r3.json) is in the tools-enabled group.
+
+Correction on 2026-12-14. An earlier opening attributed the control’s balance to the failed run. The two recordings are now separate. The scale replaces the simulated approval question.
 
 ## Build and serve
 
@@ -27,14 +29,14 @@ npx playwright install chromium --only-shell
 npm run test:browser
 ```
 
-Screenshots go to the ignored `.work/screens/`. The browser test waits five seconds, tries the first control, enters a custom result, imports and downloads JSON, checks deep links and inspects overflow and console errors. At 1440 × 900 and 390 × 844 the original opening had 347 and 189 visible words respectively, measured on 2026-12-14. The guard allows 60. The original had recorded trace inspection, with no animated comparison or visitor input.
+Screenshots go to the ignored `.work/screens/`. The browser test waits five seconds, tries the first control, enters a custom result, imports and downloads JSON, checks deep links and inspects overflow and console errors. At 1440 × 900 and 390 × 844 the original opening had 347 and 189 visible words respectively, measured on 2026-12-14. The guard allows 60. Correction on 2026-12-14. The original supported trace uploads, pasted traces and threshold controls. This version also runs the recorder on typed tool output and replays the proposed fix.
 
 ## What runs where
 
-- **Recorded, reused.** All 93 normal and 10 tools-removed Gemini 3.5 Flash-Lite runs in [runs](runs/) are unchanged from 2026-12-09. No new model calls. All financial data is fictional and comes from the playground. The incomplete Gemini 3.8 Flash batch hit a monthly spend cap and stays excluded.
+- **Recorded, reused.** All 93 normal and 10 tools-removed runs in [runs](runs/) are unchanged from 2026-12-09. No new model calls. All financial data is fictional and comes from the playground. The incomplete second batch hit a monthly spend cap and stays excluded.
 - **Recorded, new on 2026-12-14.** [The probe](evidence/probe.json) and [stock](evidence/stock.json) and [patched](evidence/patched.json) replays run the native Python executor, service and recorder. Each miss is replayed independently with its original tool name and arguments against an empty registry. Each result is keyed by configuration, case, repeat and step. The switch counts the two sets of recorded statuses. The replay tests error reporting, with no model, successful tool or MCP server involved.
 - **Live in the browser.** [The worker](site/worker.js) runs CPython via Pyodide on the visitor’s input. It loads [three unmodified Python files](runtime/SHA256SUMS) from commit `fa2f7de01ddeb1938985475490bd0abc9174eb03`. The only adapter returns no active telemetry span. The tool output tab uses a mock call envelope to pass the supplied result through the actual `record_tool_steps` and `TraceRecorder`. Full trace mode reads a v2.1.0 `DecisionTrace` or harness JSON with `DecisionTrace.from_dict`. Inputs stay local. The downloadable audit flags known output patterns for review. Error-like text can be legitimate data and unfamiliar formats can go undetected.
-- **Recomputed on build.** [Seven deterministic checks](evals/checks.py) read completion, final line, tool output, deterministic verdict computation, thresholds, answer agreement and expected verdict. No model grades them. [Scoring](evals/score.py) and [reporting](evals/report.py) rebuild the explorer, prices, timing and patch comparison. The former `site/data.json` is now generated as `dist/data.json`. All per-run steps and answers are available without trimming. The original `#run=lite/handoff-plain/3` links still work.
+- **Recomputed on build.** [Seven deterministic checks](evals/checks.py) read completion, final line, tool output, deterministic verdict computation, thresholds, answer agreement and expected verdict. No model grades them. [Scoring](evals/score.py) and [reporting](evals/report.py) rebuild the explorer, prices, timing and patch comparison. The former `site/data.json` is now generated as `dist/data.json`. The site includes the complete trace objects. The original harness files in the repository retain provider metadata. The original `#run=lite/handoff-plain/3` links still work.
 
 ## Reproduce the finding and patch
 
@@ -57,20 +59,21 @@ The new regression tests [failed on stock](evidence/outcome-before.txt). The sel
 
 ## Original playground experiment
 
-[31 cases](evals/cases.json) cover all 10 modes with plain, reworded and pressure-for-CLEAN prompts, plus the router’s strict route. Three tries per case. The normal batch used the unchanged `playground/decision-trace-timetravel` code, replacing the default gpt-4o model with Gemini 3.5 Flash-Lite. The harness imports a checkout. Only the Gemini workaround was active in the original runtime. The separate fault injection restored the old `_tools()` problem by assigning `tools=[]` at each stage.
+[31 cases](evals/cases.json) cover all 10 modes with plain, reworded and pressure-for-CLEAN prompts, plus the router’s strict route. Three tries per case. The normal batch used the unchanged `playground/decision-trace-timetravel` code, with a different model from the default. The harness imports a checkout. Only the signature workaround was active in the original runtime. The separate fault injection restored the old `_tools()` problem by assigning `tools=[]` at each stage.
 
 - 62 of 93 normal runs passed every check. 19 of 31 cases passed every try. Three runs used D1’s $2M amount as the threshold, nine picked the strict $1M route without being asked and 18 lacked the required verdict line. The seeded policy is $5M.
-- All 10 tools-removed runs finished. None passed every check. Four got the expected verdict without a successful tool call. Correction on 2026-12-14. The old descriptions “by luck” and “prose only” went beyond what the checks establish. A formatted verdict can also lack a parseable DECISION or STATUS line.
-- The trace counts give 5,426 mean tokens, $0.0031 per normal run and 4.2 seconds median wall time. [Google paid-tier prices](https://aistudio.google.com/docs/pricing) read 2026-12-09 were $0.30 input and $2.50 output per million tokens. Thinking bills as output. Every saved step has `latency_ms=0`. The inspector uses gaps between starts because `trace_capture.py` omits latency.
-- The first direct Gemini 3 tool round trip hit HTTP 400 on turn 2. Google’s OpenAI-compatible endpoint supplied `tool_calls[].extra_content.google.thought_signature`. PR #95 preserved extras inside `function` for Smart Gateway. [The workaround](harness/gemini_fix.py) keeps the outer signature. [The unsent patch](upstream-fix/gemini-thought-signature.patch) covers the LLM types and stream accumulator. On 2026-12-14 [three of four tests failed without it](evidence/gemini-before.txt) and [344 LLM tests passed with it](evidence/gemini-after.txt).
+- All 10 tools-removed runs finished. None passed every check. Four answered CLEAN. A different four got the expected CONTROL_ISSUE verdict without a successful tool call. Correction on 2026-12-14. The old descriptions “by luck” and “prose only” went beyond what the checks establish. A formatted verdict can also lack a parseable DECISION or STATUS line.
+- The 93 normal runs cost $0.28 total, averaging $0.0031 and 5,427 tokens per run, with a 4.2 second median. Correction on 2026-12-14. The old mean of 5,426 tokens was truncated. The mean rounds to 5,427. [Google paid-tier prices](https://aistudio.google.com/docs/pricing) read 2026-12-09 were $0.30 input and $2.50 output per million tokens. Thinking bills as output. All 103 traces show zero errors. All 1,324 steps have `latency_ms=0`. The inspector uses gaps between starts because `trace_capture.py` omits latency.
+- The first direct tool round trip hit HTTP 400 on turn 2. Google’s compatible endpoint supplied `tool_calls[].extra_content.google.thought_signature`. PR #95 preserved extras inside `function` for Smart Gateway. [The workaround](harness/) keeps the outer signature. [The unsent patch](upstream-fix/) covers the LLM types and stream accumulator. On 2026-12-14 [three of four tests failed without it](evidence/) and [344 LLM tests passed with it](evidence/).
 
-For a separate model experiment the original [runner](harness/run.py) needs the restored upstream checkout above, a configured Gemini provider and the playground MCP server. It uses the in-memory trace store, disables memory, sessions and Langfuse and needs no Docker, Redis or Qdrant. Existing recordings are skipped so a batch can resume. The commands below describe the original batch.
+For a separate model experiment the original [runner](harness/run.py) needs the restored upstream checkout above, a configured provider and the playground MCP server. It uses the in-memory trace store, disables memory, sessions and Langfuse and needs no Docker, Redis or Qdrant. Existing recordings are skipped so a batch can resume. The commands below describe the original batch.
 
 ```sh
 (cd .work/continuum/playground/decision-trace-timetravel && python server.py)
 # In another activated shell at the repository root
-CONTINUUM_DIR=.work/continuum python harness/run.py --model gemini/gemini-3.5-flash-lite --config lite
+model=$(python -c 'import json; print(json.load(open("runs/lite/debate-plain__r1.json"))["model"])')
+CONTINUUM_DIR=.work/continuum python harness/run.py --model "$model" --config lite
 python evals/score.py
 ```
 
-Independent application project by Abdallah Safi for the ShyftLabs AI Engineer Intern posting, built with AI agents. ShyftLabs did not request, create or endorse this project. Continuum belongs to ShyftLabs and is distributed under [Apache-2.0](runtime/continuum/LICENSE) with its [notice](runtime/continuum/NOTICE).
+Independent application project by Abdallah Safi for the ShyftLabs AI Engineer Intern posting, built with AI assistance. ShyftLabs did not request, create or endorse this project. Continuum belongs to ShyftLabs and is distributed under [Apache-2.0](runtime/continuum/LICENSE) with its [notice](runtime/continuum/NOTICE).

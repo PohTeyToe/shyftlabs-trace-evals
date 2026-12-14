@@ -23,15 +23,21 @@ class CloseComparison(unittest.TestCase):
             self.assertEqual("not found in registry" in step["output"], case["firstFailed"])
             self.assertEqual(case["clean"], name in ("off", "strict"))
             books = case["books"]
+            if name == "off":
+                self.assertIsNone(books)
+                self.assertIsNone(case["calculation"])
+                self.assertEqual(case["control"], "standard")
+                self.assertEqual(case["limit"], step["input"]["args"]["threshold_usd"])
+                self.assertEqual(case["limit"], cases["standard"]["limit"])
+                for attempt in run["trace"]["steps"]:
+                    if attempt["kind"] == "tool_call":
+                        self.assertIn("not found in registry", attempt["output"])
+                continue
+            self.assertIsNone(case["control"])
+            verified = next(s for s in run["trace"]["steps"] if s["step_id"] == case["calculation"].split("/")[-1])
+            self.assertEqual(json.loads(verified["output"]), books)
             self.assertEqual(books["required_adjustments_usd"], 2_000_000)
             self.assertEqual(books["threshold_usd"], case["limit"])
             self.assertEqual(books["suspense_balance_usd"], 0 if name == "strict" else 2_000_000)
             self.assertEqual(books["balanced"], name == "strict")
             self.assertEqual(books["booked_adjustments_usd"], 2_000_000 if name == "strict" else 0)
-            if name == "off":
-                self.assertEqual(case["calculation"], cases["standard"]["trace"])
-                self.assertEqual(case["books"], cases["standard"]["books"])
-                self.assertEqual(case["limit"], step["input"]["args"]["threshold_usd"])
-            else:
-                verified = next(s for s in run["trace"]["steps"] if s["step_id"] == case["calculation"].split("/")[-1])
-                self.assertEqual(json.loads(verified["output"]), books)

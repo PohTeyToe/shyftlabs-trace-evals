@@ -18,21 +18,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "evals"))
 sys.path.insert(0, str(ROOT / "runtime"))
-from checks import score  # noqa: E402
+from checks import score, stated_verdict  # noqa: E402
 from lab import audit  # noqa: E402
 
 PRICES = {  # USD per 1M tokens: (input, output)
     "gemini/gemini-3.5-flash-lite": (0.30, 2.50),
 }
 CONFIGS = {
-    "lite": "Gemini 3.5 Flash-Lite",
-    "lite-strip-tools": "Flash-Lite, tools stripped (the old bug)",
+    "lite": "Tools enabled",
+    "lite-strip-tools": "Tools removed",
 }
 
 
 def datasets() -> dict:
     cases = {c["id"]: c for c in json.loads((ROOT / "evals" / "cases.json").read_text())["cases"]}
     runs = []
+    rates = {}
     for path in sorted((ROOT / "runs").glob("*/*.json")):
         run = json.loads(path.read_text())
         case = cases[run["case_id"]]
@@ -40,14 +41,17 @@ def datasets() -> dict:
         tin = sum(s["prompt_tokens"] for s in steps)
         tout = sum(s["completion_tokens"] for s in steps)
         pin, pout = PRICES[run["model"]]
+        if rates.setdefault(run["config"], (pin, pout)) != (pin, pout):
+            raise ValueError("Mixed prices within one batch")
         runs.append({
             "config": run["config"],
-            "model": run["model"],
+            "recorded_errors": run["trace"]["metrics"]["error_count"],
             "case": case["id"],
             "mode": case["mode"],
             "repeat": run["repeat"],
             "message": case["message"],
             "expect": case["expect"],
+            "verdict": stated_verdict(run.get("final_response") or ""),
             "answer": run.get("final_response") or "",
             "source": path.relative_to(ROOT).as_posix(),
             "fault": run["fault"],
@@ -80,7 +84,7 @@ def datasets() -> dict:
                         if all(all(x["passed"] for x in r["checks"]) for r in rs if r["case"] == c)]
         summary[cfg] = {
             "label": CONFIGS[cfg],
-            "model": rs[0]["model"],
+            "rates": list(rates[cfg]),
             "runs": len(rs),
             "runs_all_pass": len(all_pass),
             "cases": len(case_ids),
@@ -89,7 +93,7 @@ def datasets() -> dict:
             "cost_usd_total": round(sum(r["cost_usd"] for r in rs), 4),
             "cost_usd_per_run": round(statistics.mean(r["cost_usd"] for r in rs), 5),
             "wall_ms_median": int(statistics.median(r["wall_ms"] for r in rs)),
-            "tokens_per_run": int(statistics.mean(r["in_tokens"] + r["out_tokens"] for r in rs)),
+            "tokens_per_run": round(statistics.mean(r["in_tokens"] + r["out_tokens"] for r in rs)),
         }
 
     return {

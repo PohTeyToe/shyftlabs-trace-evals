@@ -1,4 +1,4 @@
-import {finance} from "./finance.js";
+import {finance, policy} from "./finance.js";
 import {explorer, notes} from "./explorer.js";
 
 const $ = s => document.querySelector(s);
@@ -11,26 +11,57 @@ async function load(url) {
   return response.json();
 }
 
+function motion() {
+  const button = $('#motion');
+  // Pause the conveyor off screen. Start each one-shot reveal on arrival.
+  const arrivals = new IntersectionObserver(entries => {
+    for (const {target,isIntersecting} of entries) {
+      if (target.matches('.visual')) target.classList.toggle('away', !isIntersecting);
+      else if (isIntersecting) {
+        target.classList.add('arrived');
+        arrivals.unobserve(target);
+      }
+    }
+  });
+  document.querySelectorAll('.visual,.sorter,.printer,#folders,.walk').forEach(el => arrivals.observe(el));
+  button.onclick = () => {
+    const paused = document.documentElement.classList.toggle('paused');
+    button.title = paused ? 'Resume motion' : 'Pause motion';
+    button.setAttribute('aria-label', button.title);
+    button.querySelector('use').setAttribute('href', paused ? '#play' : '#pause');
+  };
+}
+
 function replay(r) {
   let calls = r.failures;
   let patch = false, index = 0;
-  text('#count', calls.length);
-  text('#scope-count', 'Continuum v2.1.0 · Recorded · ' + r.normal + ' with tools enabled, ' + r.stripped + ' with tools removed.');
-
+  text('#scope-count', 'We removed the tools to force ' + r.stripped + ' failures. With tools enabled, ' + r.normal + ' calls failed, then succeeded on retry.');
   const button = $('#patch');
-  function update() {
+  const tray = $('#tickets');
+  function choose(n) {
+    index = (n + calls.length) % calls.length;
     const call = calls[index];
-    const version = patch ? 'patched' : 'stock';
-    const detected = calls.filter(c => c[version].status === 'error').length;
-    text('#missed', calls.length);
-    button.setAttribute('aria-checked', patch);
-    $('.deck').classList.toggle('on', patch);
-    text('#detected', detected);
-    text('#metric', patch ? 'reported with patch' : 'reported');
+    tray.querySelectorAll('button').forEach((btn,i) => btn.setAttribute('aria-pressed', i === index));
     text('#position', size(index + 1) + ' / ' + size(calls.length));
-    text('#call', call.mode + ' · ' + (call.stripped ? 'Tools removed' : 'Tools enabled'));
-    text('#status', call[version].status === 'ok' ? 'Logged as successful' : 'Failure reported');
+    text('#call', call.mode + ' · ' + call.step);
+    text('#outcome', call.stripped ? 'Tools removed for this test' : 'Retry succeeded · Gap flagged');
     $('.show-run').href = '#run=' + call.hash + '/' + call.step;
+  }
+  function update() {
+    const detected = c => c[patch ? 'patched' : 'stock'].status === 'error';
+    const count = calls.filter(detected).length;
+    text('#missed', calls.length);
+    $('.gauge').style.setProperty('--angle', (count / calls.length * 158 - 79) + 'deg');
+    button.setAttribute('aria-checked', patch);
+    text('#patch-action', patch ? 'Remove patch' : 'Apply patch');
+    $('.sorter').classList.toggle('on', patch);
+    text('#detected', count);
+    text('#status', patch ? 'flagged with the patch' : 'flagged by Continuum');
+    tray.innerHTML = calls.map((c, i) =>
+      `<button style="--delay:${i * 10}ms" aria-label="Call ${i+1}, ${c.mode}, ${c.step}, ${detected(c) ? 'flagged' : 'logged as successful'}">
+       <svg><use href="#${detected(c) ? 'x' : 'tick'}"/></svg></button>`).join('');
+    tray.querySelectorAll('button').forEach((btn,i) => btn.onclick = () => choose(i));
+    choose(index);
   }
   $('#subset').onchange = e => {
     const group = e.target.value;
@@ -39,8 +70,8 @@ function replay(r) {
     update();
   };
   button.onclick = () => { patch = !patch; update(); };
-  $('.next').onclick = () => { index = (index + 1) % calls.length; update(); };
-  $('.back').onclick = () => { index = (index + calls.length - 1) % calls.length; update(); };
+  $('.next').onclick = () => choose(index + 1);
+  $('.back').onclick = () => choose(index - 1);
   update();
 }
 
@@ -48,7 +79,7 @@ function lab(report, archive) {
   const editor = $('#editor'), result = $('#result');
   let mode = 'output', ready = false, revision = 0, timer, expand = false, download;
   const samples = {output: report.probe.messages[0].content};
-  const inputs = {output: samples.output, trace: ''};
+  const inputs = {output: 'Error: calculator unavailable', trace: ''};
   const worker = new Worker('worker.js', {type: 'module'});
 
   function alert(message) {
@@ -72,7 +103,7 @@ function lab(report, archive) {
     list.className = 'findings';
     const flagged = calls.filter(c => c.flag && c.status === 'ok');
     const heading = document.createElement('h3');
-    heading.textContent = step ? 'DecisionStep' : flagged.length + ' suspect / ' + calls.length + ' calls';
+    heading.textContent = step ? (flagged.length ? 'Possible error marked OK' : 'Recorded step') : flagged.length + ' suspect / ' + calls.length + ' calls';
     if (!step) calls.sort((a, b) => Number(b.flag && b.status === 'ok') - Number(a.flag && a.status === 'ok'));
     list.append(heading);
     for (const c of calls) {
@@ -86,12 +117,12 @@ function lab(report, archive) {
         row.append(p);
       };
       if (!step) field(c.step, c.tool || 'Unknown tool');
-      field('Trace status', c.status, c.status === 'ok' ? 'pass' : 'fail');
+      field('Continuum', c.status, c.status === 'ok' ? 'pass' : 'fail');
       field('Output audit', c.signal, c.flag ? 'fail' : c.signal === 'Data' ? 'pass' : '');
       list.append(row);
     }
     const foot = document.createElement('small');
-    foot.textContent = 'Heuristic only. A tool can return misleading text.';
+    foot.textContent = 'Text clues can mislead. Check the output.';
     result.replaceChildren(list, foot);
     if (!step) {
       const link = document.createElement('a');
@@ -146,7 +177,7 @@ function lab(report, archive) {
     if (mode === 'trace' && !samples.trace) {
       const data = await archive;
       const run = data.runs.find(r => r.config + '/' + r.case + '/' + r.repeat === report.failures[0].hash);
-      samples.trace = JSON.stringify((await load(run.source)).trace, null, 2);
+      samples.trace = JSON.stringify(await load(run.source), null, 2);
     }
     if (current !== revision) return;
     inputs[mode] = editor.value = samples[mode];
@@ -160,7 +191,7 @@ function lab(report, archive) {
     editor.value = inputs[mode];
     editor.setAttribute('aria-label', button.textContent);
     editor.placeholder = mode === 'trace' ? 'Paste DecisionTrace JSON or a harness run…' : 'Type any tool result…';
-    text('#hint', mode === 'trace' ? 'Local only · no upload' : 'Mock call · real Continuum recorder');
+    text('#hint', mode === 'trace' ? 'Local only · no upload' : 'Mock call · Real recorder');
     request();
   }
   document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => select(b));
@@ -186,12 +217,15 @@ function lab(report, archive) {
     readFile(e.dataTransfer.files[0]);
   };
   $('.file-link').onclick = () => select($('[data-mode=trace]'));
-  select($('[data-mode]'));
+  if (location.hash === '#lab') select($('[data-mode=trace]'));
+  else select($('[data-mode]'));
 }
 
 try {
   const report = await load('report.json');
+  motion();
   finance(report.close);
+  policy(report.close);
   replay(report);
   const archive = load('data.json');
   lab(report, archive);

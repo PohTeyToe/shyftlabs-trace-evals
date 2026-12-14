@@ -76,7 +76,7 @@ class Evidence(unittest.TestCase):
                 self.assertEqual(r["cost_usd"], cost)
                 self.assertEqual(len(r["checks"]), 7)
             self.assertEqual(totals["cost_usd_total"], round(sum(costs), 4))
-            self.assertEqual(totals["tokens_per_run"], int(statistics.mean(tokens)))
+            self.assertEqual(totals["tokens_per_run"], round(statistics.mean(tokens)))
             self.assertEqual(totals["cost_usd_per_run"], round(statistics.mean(costs), 5))
             self.assertEqual(totals["wall_ms_median"], int(statistics.median(r["wall_ms"] for r in runs)))
         r = self.report
@@ -86,8 +86,29 @@ class Evidence(unittest.TestCase):
         self.assertEqual(list(r["base"]["by_check"].values()), [93, 75, 91, 93, 81, 75, 64])
         self.assertEqual(list(r["injected"]["by_check"].values()), [10, 8, 0, 0, 1, 0, 4])
         self.assertEqual((r["injected"]["runs_all_pass"], r["injected"]["runs"]), (0, 10))
-        self.assertEqual((r["cost"], r["tokens"], r["median"]), ("$0.0031", "5,426", "4.2"))
+        self.assertEqual((r["cost"], r["tokens"], r["median"]), ("$0.0031", "5,427", "4.2"))
+        self.assertEqual((r["noErrors"], r["zeroLatency"], r["clean"], r["total"]), (103, 1324, 4, "$0.28"))
         self.assertEqual((r["failed"], r["patchTests"], r["suite"]), (3, 4, 344))
+
+    def test_distinct_verdict_groups_and_recoveries(self):
+        removed = [r for r in self.data["runs"] if r["fault"]]
+        clean = {r["case"] for r in removed if r["answer"].endswith("DECISION: CLEAN")}
+        right = {r["case"] for r in removed if r["answer"].endswith("DECISION: CONTROL_ISSUE")}
+        self.assertEqual(len(clean), self.report["clean"])
+        self.assertEqual(len(right), self.report["injected"]["by_check"]["right_verdict"])
+        self.assertTrue(clean.isdisjoint(right))
+        for r in removed:
+            self.assertTrue(all(a["signal"] == "MCP_TOOL_ERROR" for a in r["audit"]))
+        for r in self.data["runs"]:
+            if r["fault"]:
+                continue
+            for index, call in enumerate(r["audit"]):
+                if call["flag"]:
+                    self.assertEqual(r["mode"], "handoff")
+                    retry = r["audit"][index + 1]
+                    self.assertEqual(retry["tool"], "trace__" + call["tool"])
+                    self.assertEqual(retry["signal"], "Data")
+                    self.assertTrue(r["answer"].endswith("DECISION: CONTROL_ISSUE"))
 
     def test_browser_recorder_matches_native_probe(self):
         probe = self.report["probe"]

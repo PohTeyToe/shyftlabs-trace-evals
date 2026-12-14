@@ -14,7 +14,8 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "astra-moonshot": false
+      "*": false,
+      "main": true
     }
   }
 }

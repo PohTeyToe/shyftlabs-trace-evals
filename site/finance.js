@@ -1,94 +1,69 @@
 const $ = s => document.querySelector(s);
 const put = (selector, value) => { $(selector).textContent = value; };
-const dollars = value => '$' + value.toLocaleString('en-US');
-const millions = value => dollars(value / 1e6) + 'M';
+const dollars = n => '$' + n.toLocaleString('en-US');
+const millions = n => dollars(n / 1e6) + 'M';
 
 export function finance({period, cases}) {
   const scene = $('.visual');
-  const options = [...document.querySelectorAll('[data-case]')];
-  const choices = [...document.querySelectorAll('[data-answer]')];
-  let current;
-  put('#period', period);
-
-  function describeScene() {
-    scene.setAttribute('aria-label', [period, ...['line-title', 'computed', 'log-title', 'recorded',
-      'verdict', 'memo-label', 'memo-amount'].map(id => document.getElementById(id).textContent)].join('. '));
+  const control = cases[cases.off.control];
+  const media = matchMedia('(max-width: 660px)');
+  function layout() {
+    $('.mill').setAttribute('viewBox', media.matches ? '0 0 640 620' : '0 0 1100 380');
   }
+  layout();
+  media.onchange = layout;
+  $('.rollers').innerHTML = Array.from({length: 21}, (_, i) =>
+    '<g transform="translate(' + (160 + i * 39) + ' 284)"><use href="#wheel"/></g>').join('');
 
   function render(key) {
     const c = cases[key];
-    current = c;
-    const gap = c.books.suspense_balance_usd;
-    const amount = c.books.required_adjustments_usd;
-    const balanced = c.books.balanced;
-    const cutoff = millions(c.limit);
-    const claim = {
-      off: ['missed a', 'gap', 'in the books.', 'Mock books, tools removed.'],
-      standard: ['flagged a', 'gap', 'in the books.', 'Mock books, ' + cutoff + ' cutoff.'],
-      retry: ['caught a', 'gap', 'on its second try.', 'Mock books, successful retry.'],
-      strict: ['booked', '', 'to balance the books.', 'Mock books, ' + cutoff + ' cutoff.']
-    }[key];
-    const number = document.createElement('em');
-    number.textContent = millions(amount) + (claim[1] ? ' ' + claim[1] : '');
-    $('#finding').replaceChildren(claim[0] + ' ', number);
-    put('#consequence', claim[2]);
-    put('#scope', 'Recorded test. ' + claim[3]);
-    put('#said', c.clean ? 'Clean' : 'Flagged');
-    put('#gap', dollars(gap));
-    put('#entry', balanced ? 'Bank entry booked' : 'Unmatched bank entry');
-    put('#amount', dollars(amount));
-    $('#trace-link').href = '#run=' + c.trace;
-    $('#math-link').href = '#run=' + c.calculation;
-    $('#math-link').hidden = c.calculation === c.trace;
-
-    // The drawing shows the recorded call. The note uses the verified books.
-    put('#line-title', key === 'retry' ? 'First attempt' : 'Calculation');
-    put('#computed', c.firstFailed ? 'Failed' : 'Completed');
-    put('#log-title', key === 'strict' ? 'Booked' : key === 'retry' ? 'Second attempt' : 'Logged as');
-    put('#recorded', key === 'strict' ? millions(c.books.booked_adjustments_usd)
-      : key === 'retry' ? 'Passed' : c.loggedOk ? 'Passed' : 'Failed');
-    put('#verdict', c.clean ? 'CLEAN' : 'REVIEW');
-    put('#lcd', c.disabled ? 'Error' : gap.toLocaleString('en-US'));
-    put('#memo-label', balanced ? 'Booked' : 'Unmatched');
-    put('#memo-amount', dollars(amount));
-    describeScene();
+    const disabled = c.disabled;
     scene.dataset.view = key;
-    scene.dataset.clean = c.clean;
-    scene.classList.remove('animate');
+    scene.classList.remove('running');
     void scene.offsetWidth;
-    scene.classList.add('animate');
-    for (const button of options) button.setAttribute('aria-pressed', button.dataset.case === key);
-    for (const button of choices) button.setAttribute('aria-pressed', false);
-    put('#advice', '');
+    scene.classList.add('running');
+    put('#scope', 'Recorded test · Mock books · ' + (disabled ? 'Tools removed' : 'Control run with tools'));
+    put('.mill .title', period.split(' ')[0] + ' books');
+    put('#computed', c.firstFailed ? 'Calculation failed' : 'Calculation done');
+    put('#logged', c.loggedOk ? 'Success' : 'Failed');
+    put('#verdict', c.clean ? 'CLEAN' : 'REVIEW');
+    put('#action', disabled ? 'Restore tools' : 'Remove tools');
+    $('#headline').innerHTML = disabled
+      ? 'Continuum logged a <em>failed<br class="desktop"> calculation</em> as a <span>success.</span>'
+      : 'With tools, the agent<br class="desktop"> <span>flagged the gap.</span>';
+    $('.calc-link').href = $('#trace-link').href = '#run=' + c.trace;
+    $('.paper-link').href = '#run=' + c.trace + '/answer';
+    $('#math-link').href = '#run=' + (disabled ? control.calculation : cases.off.trace);
+    const gap = millions(control.books.suspense_balance_usd);
+    put('#comparison', disabled ? 'The agent called the books clean.' : 'The control found ' + gap + ' unresolved.');
+    put('#math-link', disabled ? 'Separate control run with tools · ' + gap + ' unresolved ↗' : 'See the failed calculation ↗');
+    scene.setAttribute('aria-label', [$('#scope'), $('#computed'), $('#logged'), $('#verdict')].map(el => el.textContent).join('. '));
   }
-
-  function decide(answer) {
-    const approved = answer === 'yes';
-    const books = current.books;
-    const matched = books.balanced;
-    const reason = current.disabled
-      ? 'The calculation failed. The same check with tools found a ' + millions(books.suspense_balance_usd) + ' gap.'
-      : matched ? 'The stricter rule booked the full ' + millions(books.booked_adjustments_usd) + '.'
-      : dollars(books.suspense_balance_usd) + ' still needs reconciling.';
-    put('#advice', (approved === matched ? 'Good call. ' : approved ? 'Too soon. ' : 'The books balance. ') + reason);
-    for (const button of choices) button.setAttribute('aria-pressed', button.dataset.answer === answer);
-    put('#memo-label', approved ? 'You approved' : 'On hold');
-    scene.dataset.answer = answer;
-    describeScene();
-    const memo = $('.memo');
-    memo.classList.remove('flip');
-    void memo.getBoundingClientRect();
-    memo.classList.add('flip');
-    if ($('#advice').getBoundingClientRect().bottom > innerHeight) {
-      $('.review').scrollIntoView({block: 'nearest'});
-    }
-  }
-
-  for (const button of options) button.onclick = () => {
-    delete scene.dataset.answer;
-    $('.memo').classList.remove('flip');
-    render(button.dataset.case);
-  };
-  for (const button of choices) button.onclick = () => decide(button.dataset.answer);
+  $('#restore').onclick = () => render(scene.dataset.view === 'off' ? 'standard' : 'off');
   render('off');
+}
+
+export function policy({cases}) {
+  const slider = $('#cutoff');
+  const keys = ['strict','standard'];
+  function select(key) {
+    const {books,limit,calculation} = cases[key];
+    slider.value = keys.indexOf(key);
+    slider.setAttribute('aria-valuetext', millions(limit) + ' cutoff');
+    $('#policy').dataset.balanced = books.balanced;
+    put('#policy-result', books.balanced
+      ? millions(books.booked_adjustments_usd) + ' booked. The books balance.'
+      : 'Control run · ' + millions(books.suspense_balance_usd) + ' unresolved.');
+    const link = $('#policy-link');
+    link.href = '#run=' + calculation;
+    link.textContent = (books.balanced ? 'Strict router run' : 'Control run with tools') + ' · See the math ↗';
+    keys.forEach(k => $('#'+k).setAttribute('aria-pressed', k === key));
+  }
+  for (const k of keys) {
+    const button = $('#'+k);
+    button.textContent = millions(cases[k].limit);
+    button.onclick = () => select(k);
+  }
+  slider.oninput = () => select(keys[slider.value]);
+  select('standard');
 }

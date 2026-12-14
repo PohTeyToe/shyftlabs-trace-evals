@@ -2,7 +2,7 @@
 import json
 import re
 
-from evals.score import PRICES, ROOT
+from evals.score import ROOT
 
 
 def report(data):
@@ -51,6 +51,10 @@ def report(data):
         "outcomePassed": outcome_passed,
         "normal": sum(not f["stripped"] for f in failures),
         "stripped": sum(f["stripped"] for f in failures),
+        "noErrors": sum(r["recorded_errors"] == 0 for r in data["runs"]),
+        "zeroLatency": sum(s["latency_ms"] == 0 for r in data["runs"] for s in r["steps"]),
+        "clean": sum(r["verdict"] == "CLEAN" for r in stripped),
+        "total": f'${base["cost_usd_total"]:.2f}',
         "calls": sum(len(r["audit"]) for r in data["runs"]),
         "modes": len({r["mode"] for r in normal}),
         "repeats": len({r["repeat"] for r in normal}),
@@ -71,6 +75,6 @@ def report(data):
         "patchTests": failed + passed,
         "suite": suite,
         "date": data["generated"],
-        "inputPrice": f'{PRICES[base["model"]][0]:.2f}',
-        "outputPrice": f'{PRICES[base["model"]][1]:.2f}',
+        "inputPrice": f'{base["rates"][0]:.2f}',
+        "outputPrice": f'{base["rates"][1]:.2f}',
     }

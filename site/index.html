@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trace Checks · Can you trust the April close?</title>
+<title>The Paper Trail · Continuum Trace Checks</title>
 <meta name="description" content="Replay missing-tool errors in ShyftLabs’ Continuum, run the Python recorder locally and audit a DecisionTrace.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="mark.svg">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="inter.woff2">
 <link rel="preload" as="fetch" crossorigin href="report.json">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="inter-tight.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="bricolage-grotesque.woff2">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="close.css">
+<link rel="stylesheet" href="mill.css">
 </head>
 <body>
 <svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
@@ -22,131 +22,188 @@
   <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8z"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
-  <symbol id="calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.1m4 0h.1m4 0h.1M8 17h.1m4 0h.1m4 0h.1"/></symbol>
   <symbol id="off" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m5.5 5.5 13 13"/></symbol>
   <symbol id="retry" viewBox="0 0 24 24"><path d="M3 5v6h6M4 10a8.4 8.4 0 1 1 1 7"/></symbol>
-  <symbol id="strict" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5ZM8 11l3 3 5-5"/></symbol>
   <symbol id="bank" viewBox="0 0 24 24"><path d="m12 2 10 5v2H2V7zM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20"/></symbol>
-  <symbol id="hold" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9v6m6-6v6"/></symbol>
   <symbol id="wave" viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-9h5"/></symbol>
   <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.2.8-.5v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.3 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v2.9c0 .3.2.6.8.5A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+  <symbol id="file-icon" viewBox="0 0 24 24"><path d="M4 3h6l3 4h8v13H4zM4 9h17"/></symbol>
+  <symbol id="print" viewBox="0 0 24 24"><path d="M6 8V2h12v6M6 17H2V8h20v9h-4M6 14h12v8H6z"/></symbol>
 </svg>
-<header><div class="wrap bar">
-  <div class="brand"><img src="mark.svg" alt="">Trace Checks</div>
-  <nav><a href="#explorer">Reports</a><a href="#method">Method</a><a class="repo" aria-label="GitHub repository" href="https://github.com/PohTeyToe/shyftlabs-trace-evals/tree/astra-moonshot"><svg><use href="#github"/></svg></a></nav>
-  <a class="file-link" href="#lab">Check a file <svg><use href="#arrow"/></svg></a>
-</div></header>
-
-<main>
-  <section class="close-hero" id="april">
-    <div class="wrap">
-      <div class="story-copy">
-        <h1 aria-live="polite">A Continuum agent<br><span id="finding"></span><br><span id="consequence"></span></h1>
-        <div class="choices" role="group" aria-label="Compare recorded checks">
-          <button data-case="standard"><svg><use href="#calc"/></svg>Calculate</button>
-          <button data-case="off" aria-pressed="true"><svg><use href="#off"/></svg>Tools off</button>
-          <button data-case="retry"><svg><use href="#retry"/></svg>Retry</button>
-          <button data-case="strict"><svg><use href="#strict"/></svg>Stricter rule</button>
-        </div>
-        <div class="numbers" aria-live="polite">
-          <div>Agent’s verdict<strong id="said"></strong></div>
-          <svg class="versus"><use href="#arrow"/></svg>
-          <div>Actual gap<strong id="gap"></strong></div>
-        </div>
-        <p id="scope"></p>
-      </div>
-    </div>
-    <div class="visual" role="img" aria-label="The April report on a desk beside a calculator"><!-- office --></div>
-  </section>
-  <div class="wrap">
-    <section class="review" aria-label="Practice decision">
-      <div class="source">
-        <span class="bank"><svg><use href="#bank"/></svg></span>
-        <div><h2 id="entry"></h2><a id="trace-link" href="#explorer">Report <svg><use href="#external"/></svg></a><a id="math-link" href="#explorer">Calculation <svg><use href="#external"/></svg></a></div>
-        <b id="amount"></b>
-      </div>
-      <div class="decision">
-        <h2>Would you sign off?</h2>
-        <div class="actions">
-          <button data-answer="yes"><svg><use href="#tick"/></svg>Approve</button>
-          <button data-answer="no"><svg><use href="#hold"/></svg>Hold for review</button>
-        </div>
-        <p id="advice" aria-live="polite"></p>
-      </div>
-    </section>
-
-    <section class="deck" aria-label="Recorded tool call replay">
-      <div class="heading"><h2>How <span id="count"></span> failures went unreported</h2>
-        <button id="patch" role="switch" aria-checked="false"><span class="rail"></span>Replay patch</button>
-      </div>
-      <p class="caption" id="scope-count"></p>
-      <div class="replay-row">
-        <select id="subset" aria-label="Failure group">
-          <option value="all">All failures</option>
-          <option value="normal">Tools enabled</option>
-          <option value="stripped">Tools removed</option>
-        </select>
-        <div class="counter"><strong id="missed"></strong> failed</div>
-        <svg><use href="#arrow"/></svg>
-        <div class="counter"><strong id="detected"></strong> <span id="metric">reported</span></div>
-      </div>
-      <div class="ticket">
-        <div class="seek">
-          <button aria-label="Previous failure" class="square back"><svg><use href="#right"/></svg></button>
-          <span id="position"></span>
-          <button aria-label="Next failure" class="square next"><svg><use href="#right"/></svg></button>
-        </div>
-        <span id="call"></span><span id="status"></span>
-        <a class="show-run" href="#explorer">Inspect trace <svg><use href="#arrow"/></svg></a>
-      </div>
-    </section>
-
-  <section id="lab">
-    <div class="heading"><h2>Check your own results</h2><span class="engine" id="engine">Starting Python…</span></div>
-    <div class="bench">
-      <div class="input">
-        <div class="row">
-          <div class="tabs"><button aria-pressed="true" data-mode="output">Tool output</button><button aria-pressed="false" data-mode="trace">Full trace</button></div>
-          <button id="example">Load sample</button>
-        </div>
-        <textarea id="editor" aria-label="Tool output" spellcheck="false" autocapitalize="off" placeholder="Type any tool result"></textarea>
-        <div class="row run-row">
-          <div><small id="hint">Mock call · real Continuum recorder</small>
-            <input id="file" type="file" accept=".json,application/json" hidden>
-            <button id="choose" hidden>Open JSON file</button>
-          </div>
-          <button class="primary" id="run"><svg><use href="#play"/></svg>Run Python</button>
-        </div>
-      </div>
-      <div id="result" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <section class="section" id="explorer">
-    <div class="heading"><h2>Run explorer</h2><span id="model"></span></div>
-    <div class="filters">
-      <div class="tabs" id="configs"></div>
-      <label class="filter"><input type="checkbox" id="failed"> Failed runs only</label>
-    </div>
-    <div id="metrics"></div>
-    <p class="caption" id="how"></p>
-    <div id="matrix"></div>
-    <details class="notes"><summary>How the checks work</summary><dl id="rules"></dl></details>
-  </section>
-
-  <section id="method" class="section">
-    <h2>What the trace missed</h2>
-    <div id="notes"></div>
-  </section>
+<div id="top">
+<header class="wrap bar">
+  <a href="#top" class="brand"><img src="mark.svg" alt="">The Paper Trail</a>
+  <nav><a href="#replay">The fix</a><a href="#explorer">Reports</a><a href="#method">Method</a></nav>
+  <div class="row">
+    <a class="file-link" href="#lab"><svg><use href="#file-icon"/></svg> Check a file</a>
+    <a class="repo" aria-label="GitHub repository" href="https://github.com/PohTeyToe/shyftlabs-trace-evals"><svg><use href="#github"/></svg></a>
   </div>
+</header>
+</div>
+<main>
+ <section id="april" aria-labelledby="headline">
+  <div class="intro">
+   <p id="scope" class="eyebrow"></p>
+   <h1 id="headline">Continuum logged a <em>failed<br class="desktop"> calculation</em> as a <span>success.</span></h1>
+  </div>
+  <div class="visual" role="group">
+   <!-- mill -->
+   <a class="hot calc-link" aria-label="See calculation"></a>
+   <a class="hot machine-link" href="#replay" aria-label="Replay the fix"></a>
+   <a class="hot paper-link" aria-label="Read final answer"></a>
+  </div>
+  <div class="controls">
+    <button id="restore" class="primary"><span id="action"></span> <svg><use href="#retry"/></svg></button>
+    <a id="trace-link" href="#explorer">Open trace <svg><use href="#external"/></svg></a>
+  </div>
+  <p id="compare" aria-live="polite"><span id="comparison"></span> <a id="math-link"></a></p>
+  <a class="down" href="#replay" aria-label="Go to the patch replay"><svg><use href="#down"/></svg></a>
+ </section>
+
+<button id="motion" aria-label="Pause motion" title="Pause motion"><svg><use href="#pause"/></svg></button>
+
+<section class="scene" id="replay">
+ <div class="wrap">
+  <div class="kicker"><svg><use href="#off"/></svg> Error sorting</div>
+  <h2>How many failures did it catch?</h2>
+  <p id="scope-count" class="lede"></p>
+  <div class="sorter">
+   <div class="tray">
+    <div class="row">
+     <label for="subset">Failed calls</label>
+     <select id="subset"><option value="all">All calls</option><option value="normal">Tools enabled</option><option value="stripped">Tools removed</option></select>
+    </div>
+    <div id="tickets" role="group" aria-label="Select a failed call"></div>
+    <div class="seek">
+      <button aria-label="Previous failure" class="square back"><svg><use href="#right"/></svg></button>
+      <span id="position"></span>
+      <button aria-label="Next failure" class="square next"><svg><use href="#right"/></svg></button>
+      <a class="show-run" href="#explorer"><span id="call"></span><svg><use href="#external"/></svg></a>
+    </div>
+    <small id="outcome" aria-live="polite"></small>
+   </div>
+   <div class="meter">
+    <svg class="gauge" viewBox="0 0 298 152" aria-hidden="true">
+     <path d="M10 144a139 139 0 0 1 278 0z" fill="#f38e25"/>
+     <path d="M10 140a139 132 0 0 1 278 0z" fill="#fff9e9"/>
+     <path d="M35 122a116 115 0 0 1 228 0" stroke-width="22" stroke="#9ae4cb" stroke-linecap="butt"/>
+     <path d="M149 27a116 115 0 0 1 114 95" stroke-width="22" stroke="#ff8a6b" stroke-linecap="butt"/>
+     <path d="M35 122a116 115 0 0 1 228 0" stroke-dasharray="1 30" stroke-width="6"/>
+     <path d="M45 140h208M149 16v26M33 110l23 6m186-1 23-6" />
+     <path class="needle" d="M142 124 149 45l7 79z" fill="#fa4f38"/>
+     <circle cx="149" cy="124" r="15" fill="#498fe7"/><circle cx="149" cy="124" r="6" fill="#f8eecf"/>
+    </svg>
+    <div class="score" aria-live="polite"><b id="detected"></b><span> / </span><b id="missed"></b></div>
+    <h3 id="status"></h3>
+    <button id="patch" role="switch" aria-checked="false"><span class="rail"></span><span id="patch-action">Apply patch</span></button>
+    <small>Local replay · Same error messages</small>
+   </div>
+  </div>
+  <p class="aside">The patch changes what gets logged. The calls still fail. <a href="upstream-fix/tool-outcome.patch">Read the patch ↗</a></p>
+ </div>
+</section>
+
+<section id="lab" class="scene">
+ <div class="wrap">
+  <div class="kicker"><svg><use href="#print"/></svg> Test printer</div>
+  <h2>What would your trace say?</h2>
+  <p class="lede">Type a result or drop a trace here. It stays in your browser.</p>
+  <div class="bench">
+   <div class="input">
+    <div class="row">
+     <div class="tabs"><button aria-pressed="true" data-mode="output">Tool output</button><button aria-pressed="false" data-mode="trace">Full trace</button></div>
+     <button id="example">Load sample</button>
+    </div>
+    <textarea id="editor" aria-label="Tool output" spellcheck="false" autocapitalize="off" placeholder="Type any tool result"></textarea>
+    <div class="row run-row">
+      <div><small id="hint">Mock call · Real recorder</small>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+        <button id="choose" hidden>Open JSON file</button>
+      </div>
+      <button class="primary" id="run"><svg><use href="#print"/></svg>Print audit</button>
+    </div>
+   </div>
+   <div class="printer">
+    <div class="housing"><span class="engine" id="engine">Starting Python…</span><i></i></div>
+    <div class="printout"><div id="result" aria-live="polite"></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="scene" id="policy">
+ <div class="wrap">
+  <div class="kicker"><svg><use href="#bank"/></svg> April accounts</div>
+  <h2>Can you balance the books?</h2>
+  <p class="lede">Slide between two recorded runs. Each uses a different cutoff for booking an adjustment.</p>
+  <!-- balance -->
+  <div class="slider">
+   <button data-route="strict" id="strict"></button>
+   <input type="range" id="cutoff" min="0" max="1" value="1" step="1" aria-label="Choose a recorded cutoff">
+   <button data-route="standard" id="standard"></button>
+  </div>
+  <p class="verdict" id="policy-result" aria-live="polite"></p>
+  <a id="policy-link">View calculation ↗</a>
+ </div>
+</section>
+
+<section class="scene" id="explorer">
+ <div class="wrap">
+  <div class="kicker"><svg><use href="#file-icon"/></svg> Reports</div>
+  <h2>Inside the filing room</h2>
+  <p class="lede" id="how"></p>
+  <div class="filters">
+   <div class="tabs" id="configs"></div>
+   <label class="filter"><input type="checkbox" id="failed"> Failed only</label>
+  </div>
+  <div id="folders"></div>
+  <div id="dossier"></div>
+  <details class="notes"><summary>Batch totals and costs</summary><div id="metrics"></div></details>
+  <details class="notes"><summary>What each check means</summary><div id="rules"></div></details>
+ </div>
+</section>
+
+<section id="method" class="scene">
+ <div class="wrap">
+  <div class="kicker"><svg><use href="#wave"/></svg> Method</div>
+  <h2>Where did the error go?</h2>
+  <div class="walk">
+    <div class="delivery" aria-hidden="true">
+      <svg viewBox="0 0 182 154">
+       <path d="M12 137h156" stroke-width="3"/>
+       <g class="package">
+        <path fill="#ffa736" d="m27 46 35-23h79l18 21v80l-24 12H27z"/>
+        <path fill="#ffcd59" d="M27 46h108v90H27z"/>
+        <path fill="#fff4b3" d="m27 46 35-23h79l18 21-24 2z"/>
+        <path fill="#fff" d="M43 62h74v56H43z"/>
+        <path fill="#ff8568" d="M68 46 94 23h24L92 46v10H68z"/>
+        <path d="M65 78v6m31-6v6M71 102q8-11 17 0" stroke-width="5"/>
+        <path d="M142 78v31m7-27v19" stroke-width="3"/>
+       </g>
+       <g class="seal">
+        <circle cx="135" cy="99" r="34" fill="#76ebb9"/>
+        <path d="m119 98 11 11 23-25" stroke-width="8"/>
+       </g>
+       <g class="tagged"><path d="M20 16h49v33H48L33 59l2-10H20z" fill="#ff9069"/><path d="M44 24v10m0 7v1" stroke-width="5"/></g>
+      </svg>
+    </div>
+    <div id="stations"></div>
+    <div id="explain" aria-live="polite"></div>
+    <button id="advance" class="primary">Next stop <svg><use href="#arrow"/></svg></button>
+  </div>
+  <div id="notes"></div>
+ </div>
+</section>
 </main>
 <dialog aria-label="Run inspection" id="inspector">
   <div class="modal-bar"><h2 id="run-title"></h2><button aria-label="Close trace" class="square close"><svg><use href="#x"/></svg></button></div>
   <div id="detail"></div>
 </dialog>
 <footer class="wrap">
+  <a href="#top" class="brand"><img src="mark.svg" alt="">The Paper Trail</a>
   <span>Abdallah Safi · ShyftLabs AI Engineer Intern application</span>
-  <span>Independent project made with AI agents. No ShyftLabs sponsorship or endorsement.</span>
+  <a href="#top">Back to top ↑</a>
 </footer>
 <script type="module" src="app.js"></script>
 </body>

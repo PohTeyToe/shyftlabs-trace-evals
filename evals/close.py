@@ -2,7 +2,7 @@
 import json
 import re
 
-from evals.checks import stated_verdict, tool_name
+from evals.checks import tool_name
 
 
 def close_examples(data):
@@ -26,21 +26,22 @@ def close_examples(data):
             # run of exactly the same prompt, topology and dollar threshold.
             control = cases["standard"]
             if (standard["message"] != run["message"] or standard["case"] != run["case"]
-                    or not failed or control["limit"] != first["input"]["args"]["threshold_usd"]):
+                    or any('not found in registry' not in s['output'] for s in attempts)
+                    or control["limit"] != first["input"]["args"]["threshold_usd"]):
                 raise ValueError("No matching control for the finance comparison")
-            books = control["books"]
-            calculation = control["calculation"]
+            books = calculation = None
         else:
             books = json.loads(final["output"])
             calculation = f'{key}/{final["step_id"]}'
         cases[label] = {
+            "control": "standard" if run["fault"] else None,
             "trace": f'{key}/{first["step_id"]}',
             "calculation": calculation,
             "limit": final["input"]["args"]["threshold_usd"],
             "books": books,
             "firstFailed": failed,
             "loggedOk": first["status"] == "ok",
-            "clean": stated_verdict(run["answer"]) == "CLEAN",
+            "clean": run["verdict"] == "CLEAN",
             "disabled": bool(run["fault"]),
         }
     period = re.search(r"([A-Z][a-z]+ \d{4}) month-end", standard["message"])[1]

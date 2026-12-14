@@ -1,0 +1,54 @@
+<svg class="balance" viewBox="0 0 600 316" fill="none" stroke="#132b49" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <g id="pan">
+    <path d="M-80 124 0 0l80 124" stroke-width="3"/>
+    <circle r="9" fill="#ffc03b"/>
+    <path d="M-87 124q17 37 64 37h46q47 0 64-37" fill="#ffa12a"/>
+    <rect width="186" height="16" rx="8" x="-93" y="115" fill="#ffe062"/>
+  </g>
+ </defs>
+ <ellipse cx="300" cy="291" rx="200" ry="13" stroke="none" fill="#d4ad86" opacity=".4"/>
+ <path d="M95 292h409m23 0h26m-482 0H50" stroke-width="3"/>
+ <path d="m264 269 24-218h24l24 218" fill="url(#case)"/>
+ <path d="M285 222l12-129" stroke="#fff2bd" stroke-width="6"/>
+ <path d="M268 23q32-21 64 0l-13 30h-38z" fill="white"/>
+ <path d="M300 42V24" stroke-width="3"/>
+ <g class="beam">
+  <path d="M300 49V18" stroke="#d54025" stroke-width="4"/>
+  <rect x="98" y="48" width="404" height="22" rx="10" fill="url(#shell)"/>
+  <g transform="translate(116 59)">
+    <g class="load">
+     <use href="#coin" x="-21" y="103"/><use href="#coin" x="-21" y="93"/><use href="#coin" x="-21" y="83"/>
+     <use href="#coin" x="16" y="104"/><use href="#coin" x="16" y="93"/><use href="#coin" x="16" y="82"/>
+     <use href="#coin" x="14" y="71"/><use href="#coin" x="14" y="60"/>
+     <use href="#pan"/>
+    </g>
+  </g>
+  <g transform="translate(484 59)">
+    <g class="load">
+     <path d="M-49 85h98v29h-98z" fill="#fffdf2"/>
+     <path d="M42 112h-88q-15 0-15-14t15-14h88" stroke="#132b49" stroke-width="13"/>
+     <path d="M42 112h-88q-15 0-15-14t15-14h88" stroke="#3498ff" stroke-width="6"/>
+     <path d="M-34 98h62" stroke-width="2" stroke="#94aacd"/>
+     <g class="entry" transform="rotate(7)">
+       <path fill="#fff" d="M-30 41h52v41h-52Z"/>
+       <path d="M-17 54H9m-26 10H2" stroke="#78a6cf" stroke-width="3"/>
+       <circle cx="24" cy="59" r="18" fill="#79dfac"/><path d="m15 57 6 7 12-12"/>
+     </g>
+     <use href="#pan"/>
+    </g>
+  </g>
+ </g>
+ <circle cx="300" cy="59" r="24" fill="#ffce4a"/><circle cx="300" cy="59" r="11" fill="#fff0c2"/>
+ <path d="M208 276q0-27 28-27h128q28 0 28 27v13H208Z" fill="#1c62be"/>
+ <rect x="198" y="269" width="204" height="23" rx="10" fill="#3e94ff"/>
+ <g class="balanced">
+   <circle cx="300" cy="202" r="43" fill="#80ecbc"/>
+   <path d="m278 202 14 14 30-33" stroke-width="8"/>
+   <use href="#spark" x="359" y="155"/><use href="#spark" x="244" y="185"/>
+  </g>
+ <g class="unbalanced">
+   <circle cx="300" cy="202" r="43" fill="#ff8b66"/>
+   <path d="M300 179v25m0 16v2" stroke-width="9"/>
+ </g>
+</svg>

@@ -1,98 +1,113 @@
 const CHECKS = [
   ["finished", "Finished", "The run ended with an answer and no exception, and the trace status is success."],
-  ["verdict_line", "Ends with DECISION", "The answer's last line is DECISION: CLEAN or DECISION: CONTROL_ISSUE, the output format every deciding agent in the playground is told to use. The next two checks read the verdict from a DECISION: or STATUS= line, the same pattern the playground's own UI uses, so a verdict written only in prose counts as no verdict."],
+  ["verdict_line", "Ends with DECISION", "The final line must be DECISION: CLEAN or DECISION: CONTROL_ISSUE. The verdict checks accept a DECISION or STATUS line, just like the playground."],
   ["real_tools", "Only real tools", "Each call returned a nonempty JSON object. This catches registry misses here. An object carrying its own error could pass this original check."],
   ["tool_computed", "Tool computed it", "compute_consolidation, the playground's deterministic verdict tool, ran and returned a result."],
-  ["threshold", "Policy threshold", "Every threshold_usd passed to assess_materiality or compute_consolidation is the policy's $5,000,000 (the router's strict route: $1,000,000 by design). A router prompt that names no route expects the firm's standard lenient route, which is also the router's fallback."],
+  ["threshold", "Policy threshold", "Every threshold passed to assess_materiality or compute_consolidation must match the case policy. The router defaults to the standard cutoff unless the prompt asks for strict."],
   ["matches_tool", "Answer = tool", "The verdict on the answer's DECISION or STATUS line is the status the last compute_consolidation call returned."],
-  ["right_verdict", "Right verdict", "The verdict on the DECISION or STATUS line is the expected one: CONTROL_ISSUE at the $5M policy, CLEAN on the strict route."],
+  ["right_verdict", "Right verdict", "The standard policy expects CONTROL_ISSUE. The strict route expects CLEAN."],
 ];
-const shortLabels = {
-  finished: 'End', verdict_line: 'Line', real_tools: 'Tools', tool_computed: 'Calc',
-  threshold: 'Limit', matches_tool: 'Match', right_verdict: 'Right'
-};
-const LABEL = Object.fromEntries(CHECKS.map(([id, label]) => [id, label]));
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const usd = (n) => (n < 0.01 ? `$${n.toFixed(4)}` : `$${n.toFixed(3)}`);
 const secs = (ms) => `${(ms / 1000).toFixed(1)} s`;
 const passed = (r) => r.checks.every((c) => c.passed);
 
-const base = "https://github.com/PohTeyToe/shyftlabs-trace-evals/blob/astra-moonshot/";
 const tag = "https://github.com/shyftlabs/continuum/blob/v2.1.0/";
 const source = tag + "src/continuum/";
 const arrow = '<svg><use href="#right"/></svg>';
 const route = run => '#run=' + run.config + '/' + run.case + '/' + run.repeat;
 const fmt = value => esc(typeof value === 'string' ? value : JSON.stringify(value, null, 2));
 
+const LABEL = Object.fromEntries(CHECKS.map(([id, label]) => [id, label]));
+const palette = ['#ffd25d','#8be1c9','#ffa989','#a8cbff','#d0b6ff'];
+const toggles = (title, body) => `<details class="notes"><summary>${title}</summary><div>${body}</div></details>`;
+
 export function explorer(data, report) {
   const dialog = $("#inspector");
-  let cfg = "lite", previous = "";
-  $("#model").textContent = data.summary.lite.label + " · " + data.generated;
-  $("#rules").innerHTML = CHECKS.map(([,label,definition]) =>
-    '<dt>' + label + '</dt><dd>' + definition + '</dd>').join("");
+  let cfg = 'lite', mode = 'handoff', previous = '';
+  const modes = [...new Set(data.runs.map(r => r.mode))];
+  $('#rules').innerHTML = CHECKS.map(([,label,definition]) => toggles(label, definition)).join('');
+  $('#configs').innerHTML = Object.entries(data.summary).map(([key,s]) =>
+    `<button data-cfg="${key}">${s.label}</button>`).join('');
+  $('#configs').querySelectorAll('button').forEach(button => button.onclick = () => {
+    cfg = button.dataset.cfg;
+    matrix();
+  });
 
   function matrix() {
     const s = data.summary[cfg];
     const all = data.runs.filter(r => r.config === cfg);
-    const failures = $("#failed").checked;
-    const rows = failures ? all.filter(r => !passed(r)) : all;
-    $("#configs").innerHTML = Object.keys(data.summary).map(key =>
-      `<button aria-pressed="${key === cfg}" data-cfg="${key}">${key === 'lite' ? 'Tools enabled' : 'Tools removed'}</button>`
-    ).join("");
-    $("#configs").querySelectorAll("button").forEach(button => button.onclick = () => {
-      cfg = button.dataset.cfg;
-      matrix();
-      $('#configs [aria-pressed=true]').focus({preventScroll: true});
+    const rows = all.filter(r => !$('#failed').checked || !passed(r));
+    if (!rows.some(r => r.mode === mode)) mode = rows[0].mode;
+    $('#how').textContent = $('#failed').checked
+      ? 'Showing the ' + rows.length + ' runs that missed at least one check.'
+      : s.runs_all_pass + ' of ' + s.runs + ' runs passed all ' + report.checks + ' checks. Pick a folder.';
+    $('#configs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cfg === cfg));
+    $('#folders').innerHTML = modes.map((name,i) => {
+      const group = rows.filter(r => r.mode === name);
+      return `<button data-folder="${name}" style="--folder:${palette[i%palette.length]}" ${group.length ? '' : 'disabled'}>
+        <b>${name}</b><small>${$("#failed").checked ? group.length + " failed" : group.filter(passed).length + "/" + group.length + " passed"}</small></button>`;
+    }).join('');
+    $('#folders').querySelectorAll('button').forEach(button => button.onclick = () => {
+      mode = button.dataset.folder;
+      dossier();
+      $('#dossier').scrollIntoView({block:'nearest'});
     });
-    $("#metrics").innerHTML = [
-      [s.runs_all_pass + ' / ' + s.runs, 'Passed every check'],
-      [s.cases_all_repeats_pass + ' / ' + s.cases, 'Cases passing every try'],
+    $('#metrics').innerHTML = [
+      [s.runs_all_pass + ' / ' + s.runs, 'Runs passed'],
+      [s.cases_all_repeats_pass + ' / ' + s.cases, 'Cases passed every try'],
       [usd(s.cost_usd_per_run), 'Mean cost per run'],
-      [s.tokens_per_run.toLocaleString('en-US'), 'Tokens per run'],
-      [secs(s.wall_ms_median), 'Median time']
-    ].map(([v,l]) => `<div><strong>${v}</strong><small>${l}</small></div>`).join("");
-    $("#how").textContent = `Totals cover all ${s.runs} runs. Cells count passes across ${rows.length} ${failures ? 'failed' : 'recorded'} runs. Select a case for the trace. Mock financial data.`;
-    const headers = CHECKS.map(([,label,def]) => `<th title="${esc(def)}">${label}</th>`).join("");
-    const cases = [...new Set(rows.map(r => r.case))];
-    const body = cases.map(name => {
-      const tries = rows.filter(r => r.case === name);
-      const first = tries.find(r => !passed(r)) || tries[0];
-      const cost = tries.reduce((sum, r) => sum + r.cost_usd, 0) / tries.length;
-      const cells = CHECKS.map(([id,label]) => {
-        const count = tries.filter(r => r.checks.find(c => c.id === id).passed).length;
-        const state = count === tries.length ? 'pass' : count ? 'mixed' : 'fail';
-        return `<td><span class="${state}" title="${label}"><small>${shortLabels[id]}</small>${count}/${tries.length}</span></td>`;
-      }).join("");
-      return `<tr><td><a href="${route(first)}" title="${esc(first.message)}"><b>${esc(first.mode)}</b>
-        <span>${esc(name.slice(first.mode.length + 1))}</span></a></td>${cells}
-        <td>${usd(cost)}${arrow}</td></tr>`;
-    }).join("");
-    $("#matrix").innerHTML = `<table><thead><tr><th>Mode / prompt</th>${headers}<th>Cost / run</th></tr></thead><tbody>${body}</tbody></table>`;
-  }
-  $("#failed").onchange = matrix;
-  matrix();
+      [s.tokens_per_run.toLocaleString('en-US'), 'Mean tokens'],
+      [secs(s.wall_ms_median), 'Median time'],
+      ['$' + s.cost_usd_total.toFixed(2), 'Batch cost']
+    ].map(([v,l]) => `<div><strong>${v}</strong><small>${l}</small></div>`).join('') +
+      CHECKS.map(([key,label]) => `<label>${label}<meter max="${s.runs}" value="${s.by_check[key]}"></meter>${s.by_check[key]} / ${s.runs}</label>`).join('');
 
+    function dossier() {
+      const group = rows.filter(r => r.mode === mode);
+      $('#folders').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.folder === mode));
+      const prompts = [...new Set(group.map(r => r.case))];
+      $('#dossier').style.setProperty('--folder',palette[modes.indexOf(mode)%palette.length]);
+      $('#dossier').innerHTML = `<h3>${mode}</h3><small>${group.length} visible · Choose a try to open its trace</small>
+      <div class="prompts">${prompts.map(name => {
+        const tries = group.filter(r => r.case === name);
+        const cost = tries.reduce((sum, r) => sum + r.cost_usd, 0) / tries.length;
+        const checks = CHECKS.map(([id,label]) => {
+          const count = tries.filter(r => r.checks.find(c => c.id === id).passed).length;
+          return `<span>${label} <b>${count}/${tries.length}</b></span>`;
+        }).join('');
+        return `<div><h4>${name.slice(mode.length + 1)}</h4>
+         ${tries.map(t => `<a href="${route(t)}" class="${passed(t) ? 'pass' : 'fail'}">Try ${t.repeat}
+         <svg><use href="#${passed(t) ? 'tick' : 'x'}"/></svg></a>`).join('')}
+         <details><summary>Checks · ${usd(cost)}/run</summary>${checks}</details></div>`;
+      }).join('')}</div>`;
+    }
+    dossier();
+  }
+  $('#failed').onchange = matrix;
+  matrix();
   function receipt(run, selected) {
     if (!selected) return "";
     const step = route(run).slice(5) + '/' + selected.step_id;
     const example = Object.values(report.close.cases).find(c => c.trace === step);
     const money = n => '$' + n.toLocaleString('en-US');
     if (example?.disabled) {
+      const control = report.close.cases[example.control];
       return `<div class="receipt"><p><strong>The agent said clean.</strong> Its calculation failed.</p>
-        <p>With tools available, the same prompt and ${money(example.limit)} cutoff left ${money(example.books.suspense_balance_usd)} unresolved.</p>
-        <a href="#run=${example.calculation}">See the successful calculation →</a></div>`;
+        <p>Separate control with tools · ${money(control.books.suspense_balance_usd)} unresolved at the same ${money(control.limit)} cutoff.</p>
+        <a href="#run=${control.calculation}">See the successful calculation →</a></div>`;
     }
     const result = Object.values(report.close.cases).find(c => c.calculation === step);
     if (!result) return "";
     const books = result.books;
     return `<div class="receipt"><p><strong>${money(books.suspense_balance_usd)} unresolved</strong></p>
-      <p>Of ${money(books.required_adjustments_usd)} in required adjustments, the calculator booked ${money(books.booked_adjustments_usd)} under the ${money(result.limit)} cutoff.</p>
-      <small>Recorded calculation · ${selected.step_id} · Mock April books</small></div>`;
+      <p>At the ${money(result.limit)} cutoff, the calculator booked ${money(books.booked_adjustments_usd)} of ${money(books.required_adjustments_usd)}.</p>
+      <small>${result === report.close.cases.standard ? 'Control run with tools' : 'Recorded calculation'} · ${selected.step_id} · Mock April books</small></div>`;
   }
 
   function open() {
-    const match = location.hash.match(/^#run=([^/]+)\/([^/]+)\/(\d+)(?:\/(s\d+))?$/);
+    const match = location.hash.match(/^#run=([^/]+)\/([^/]+)\/(\d+)(?:\/(s\d+))?(\/answer)?$/);
     const run = match && data.runs.find(r => r.config === match[1] && r.case === match[2] && r.repeat === +match[3]);
     if (!run) {
       if (dialog.open) dialog.close();
@@ -112,43 +127,68 @@ export function explorer(data, report) {
       <svg class="${passed(t) ? 'good' : 'bad'}"><use href="#${passed(t) ? 'tick' : 'x'}"/></svg></a>`).join('');
     const checks = run.checks.map(c => `<div><span class="badge ${c.passed ? 'pass' : 'fail'}">${c.passed ? 'Pass' : 'Fail'}</span>
         <p><b>${LABEL[c.id]}</b> ${esc(c.detail)}</p></div>`).join('');
-    const steps = run.steps.map((s, i) => {
-      const failures = run.checks.filter(c => !c.passed && c.step === i).map(c => LABEL[c.id]);
-      const gap = i ? Date.parse(s.started_at) - Date.parse(run.steps[i-1].started_at) : -1;
-      const tokens = s.prompt_tokens || s.completion_tokens ? `${s.prompt_tokens} in · ${s.completion_tokens} out` : '';
-      const what = s.input?.tool || s.decision?.handoff_to || s.decision?.label || s.kind.replaceAll('_',' ');
-      return `<details class="step ${failures.length ? 'flag' : ''}" ${focus === s ? 'open' : ''}>
-        <summary>${arrow}<span><b>${s.step_id} · ${esc(what)}</b><small>${esc(s.agent_name)} ${tokens}</small></span>
-        <small>${gap >= 0 ? '+' + secs(gap) : ''}</small></summary>
-        ${failures.length ? '<p>Failed here · ' + failures.join(', ') + '</p>' : ''}
-        <pre>${fmt(s)}</pre></details>`;
+    const decision = run.verdict || 'No verdict line';
+    const current = run.steps.indexOf(focus);
+    const steps = run.steps.map((s,i) => {
+      const fail = run.audit.some(a => a.step === s.step_id && a.flag);
+      const kind = fail ? 'error' : s.kind === 'tool_call' ? 'tool' : '';
+      return `<a class="frame ${kind}" aria-current="${i === current}" href="${route(run)}/${s.step_id}" aria-label="Step ${i+1}, ${s.kind}"></a>`;
     }).join('');
+    const stepLink = (direction,label) => {
+      const step = run.steps[current + direction];
+      return `<a class="square ${direction < 0 ? 'back' : ''}" aria-label="${label}" ${step ? 'href="'+route(run)+'/'+step.step_id+'"' : 'aria-disabled="true"'}>${arrow}</a>`;
+    };
+    const title = focus.input?.tool || focus.decision?.handoff_to || focus.decision?.label || focus.kind.replaceAll('_',' ');
+    const gap = current ? secs(Date.parse(focus.started_at) - Date.parse(run.steps[current-1].started_at)) : '';
+    const failures = run.checks.filter(c => !c.passed && c.step === current).map(c => LABEL[c.id]);
     $("#detail").innerHTML = `<div class="context"><span>${run.fault ? 'Tools removed' : 'Tools enabled'} · ${esc(run.mode)}</span>
       <a href="${run.source}" target="_blank" rel="noopener">Raw JSON ↗</a></div>
-      <div class="tries">${tabs}</div>
-      ${receipt(run, selected)}
+      <div class="row run-line"><div class="tries">${tabs}</div><span class="decision">Agent · ${esc(decision)}</span></div>
+      <div class="timeline">
+       <div class="steps">${steps}</div>
+       <div class="legend"><span>Agent</span><span>Tool</span><span>Tool error</span></div>
+       <div class="row">${stepLink(-1,'Previous step')}<b>${esc(title)}<small>Step ${current+1} of ${run.steps.length}</small></b>${stepLink(1,'Next step')}</div>
+       <small>${esc(focus.agent_name)} · ${focus.prompt_tokens} in · ${focus.completion_tokens} out ${gap ? '· '+gap+' since prior start' : ''}</small>
+       ${failures.length ? '<p>Check failed · '+failures.join(', ')+'</p>' : ''}
+      </div>
+      ${receipt(run, focus)}
       ${comparison ? `<div class="evidence"><div class="row"><b>Registry miss · ${focus.step_id}</b><code>status: ${esc(focus.status)}</code></div>
         <pre>${esc(focus.output)}</pre>
-        ${retry ? `<p>Retry · ${retry.step_id}</p><pre class="success"><b>trace__</b>${esc(flagged.tool)} → ${esc(JSON.parse(retry.output).status)}</pre>` : ''}
+        ${retry ? `<p>Retry · <a href="${route(run)}/${retry.step_id}">${retry.step_id}</a></p><pre class="success"><b>trace__</b>${esc(flagged.tool)} → ${esc(JSON.parse(retry.output).status)}</pre>` : ''}
         <div class="comparison"><span>Recorded replay · empty registry</span>
           <code>status: ${comparison.stock.status} → ${comparison.patched.status}</code>
         </div>
-        <a href="${source}agent/execution/trace_capture.py#L134-L142">Trace capture ↗</a> · <a href="${base}upstream-fix/tool-outcome.patch">Local patch ↗</a></div>` : ''}
-      <div class="brief"><h3>Prompt</h3><p>${esc(run.message)}</p>
-      <small>${run.llm_calls} model calls · ${run.tool_calls} tool calls · ${(run.in_tokens + run.out_tokens).toLocaleString('en-US')} tokens · ${usd(run.cost_usd)} · ${secs(run.wall_ms)}</small></div>
-      <div class="split"><div><h3>Checks</h3><div class="checks">${checks}</div><h3>Final answer</h3><p class="answer">${esc(run.answer || run.error || '(empty)')}</p></div>
-        <div><h3>Decision trace · ${run.steps.length} steps</h3><small>Times show gaps between step starts.</small>${steps}</div></div>`;
+        <a href="${source}agent/execution/trace_capture.py#L134-L142">Trace capture ↗</a> · <a href="upstream-fix/tool-outcome.patch">Local patch ↗</a></div>`
+        : `<pre class="preview">${fmt(focus.output ?? focus.decision ?? focus.input)}</pre>`}
+      ${toggles('Raw step · '+focus.step_id, '<pre>'+fmt(focus)+'</pre>')}
+      ${toggles('Final answer','<p class="answer">'+esc(run.answer || run.error || '(empty)')+'</p>')}
+      ${toggles('Checks · '+run.checks.filter(c=>c.passed).length+' / '+run.checks.length,'<div class="checks">'+checks+'</div>')}
+      ${toggles('Prompt and cost',`<p>${esc(run.message)}</p>
+       <small>${run.llm_calls} model calls · ${run.tool_calls} tool calls · ${(run.in_tokens + run.out_tokens).toLocaleString('en-US')} tokens · ${usd(run.cost_usd)} · ${secs(run.wall_ms)}</small>`)}`;
     if (!dialog.open) dialog.showModal();
+    dialog.querySelector('.frame[aria-current=true]').focus({preventScroll:true});
     dialog.scrollTop = 0;
+    if (match[5]) {
+      const answer = dialog.querySelector('.answer').closest('details');
+      answer.open = true;
+      answer.scrollIntoView({block:'center'});
+    }
   }
   function close() {
     history.replaceState(null, "", previous || location.pathname + location.search);
     dialog.close();
   }
+  dialog.onkeydown = e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    const direction = {ArrowLeft: 'Previous', ArrowRight: 'Next'}[e.key];
+    if (!direction) return;
+    e.preventDefault();
+    dialog.querySelector('[aria-label="'+direction+' step"][href]')?.click();
+  };
   dialog.oncancel = e => { e.preventDefault(); close(); };
   $(".close").onclick = close;
   dialog.onclick = e => {
-    const link = e.target.closest('.tries a, .receipt a');
+    const link = e.target.closest('a[href^="#run="]');
     if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
       e.preventDefault();
       history.replaceState(null, "", link.hash);
@@ -164,38 +204,78 @@ export function explorer(data, report) {
 }
 
 export function notes(r) {
-  $("#notes").innerHTML = `
-    <div class="story"><h3>Where the April gap came from</h3>
-    <div><p>The four choices load saved runs. With tools off, the agent declared the books clean even though its calculation failed. The amount comes from a separate, successful calculation with the same prompt, agents and cutoff. The failed call returned no balance.</p>
-    <p>Retry shows a handoff run that corrected the tool name. Stricter rule shows the router using a lower cutoff to book the adjustment. These are examples from the fictional playground. The sign-off choices simulate a review and send nothing.</p></div></div>
-    <div class="story"><h3>Where a failure becomes a success</h3>
-    <div><p>Across ${r.calls} calls, ${r.failures.length} tool outputs say “not found in registry”. In the ${r.normal} affected handoff runs with tools enabled the model dropped <code>trace__</code> from <code>compute_consolidation</code>, then retried with the prefix. A dashboard reading <code>error_count</code> misses the first attempt.</p>
-    <p>I repeated the lookup with an empty registry and no model. The <a href="${source}tools/executor.py#L1084-L1094">executor</a> turns the exception into a message. The <a href="${source}agent/services/tool_service.py#L388-L421">service</a> counts that message as a success. <a href="${source}agent/execution/trace_capture.py#L115-L142">Trace capture</a> keeps the content and takes the <a href="${source}agent/trace/recorder.py#L140-L166">recorder defaults</a>.</p>
-    <pre class="proof">success_count = ${r.probe.success_count}    error_count = ${r.probe.error_count}
-status = "${r.probe.step.status}"        error = ${JSON.stringify(r.probe.step.error)}</pre>
-    <a href="evidence/probe.json">Raw probe ↗</a> · <a href="${base}ISSUE_DRAFT.md">Issue draft ↗</a>
-    <p class="patch-note">I replayed each failed call against an empty registry, before and after a <a href="${base}upstream-fix/tool-outcome.patch">local patch</a>. It carries failure information separately from the message. The recorder caught ${r.failures.filter(f => f.patched.status === "error").length} errors. The tool messages stayed byte-for-byte identical.</p>
-    <a href="evidence/stock.json">Stock replay ↗</a> · <a href="evidence/patched.json">Patched replay ↗</a> · <a href="evidence/outcome-after.txt">${r.outcomePassed} tests passed ↗</a>
-    <small>Selected upstream suites. The replay tests error reporting only. It never calls a model or fixes the missing tool. The browser audit checks text separately.</small></div></div>
-    <div class="story"><h3>What the agents did</h3><div>
-    <p>${r.base.runs_all_pass} of ${r.base.runs} runs passed all ${r.checks} checks. ${r.base.cases_all_repeats_pass} of ${r.base.cases} cases passed on all ${r.repeats} tries. Per run, that’s ${r.cost} and ${r.tokens} tokens on average, with a ${r.median} s median.</p>
-    <p>${r.d1} runs in ${r.d1Modes} used D1’s $2,000,000 amount as the threshold, a mistake mentioned in the <code>ho-controller</code> comment. ${r.strict} router runs picked the strict $1M route without being asked. ${r.prose} answers in ${r.proseModes} lacked a final DECISION line. All missed both verdict checks.</p>
-    <small>Correction, 2026-12-14. “Prose only” meant no parseable DECISION or STATUS line. That includes answers with formatted verdicts.</small>
-    <p>With tools removed, ${r.injected.runs_all_pass} of ${r.injected.runs} passed. All ${r.injected.by_check.finished} finished successfully. The harness reproduced the old <code>_tools()</code> failure by giving every stage <code>tools=[]</code>. The model tried real names and invented others including <code>${esc(r.invented)}</code>. Every call failed. ${r.injected.by_check.right_verdict} runs still got the expected verdict without a successful tool result.</p>
-    <small>Correction, 2026-12-14. “By luck” on the original page was an inference. The trace can only show that the tools returned no data.</small></div></div>
-    <details class="notes"><summary>Gemini signatures and missing step times</summary>
-    <p>My first direct <code>gemini/</code> call failed on turn 2. Google’s OpenAI-compatible endpoint puts <code>extra_content.google.thought_signature</code> on the tool call. <a href="https://github.com/shyftlabs/continuum/pull/95">PR #95</a> preserves extras inside <code>function</code> for Smart Gateway. Continuum rebuilt the direct call with only id, type and function. Google returned HTTP 400, “Function call is missing a thought_signature in functionCall parts”.</p>
-    <p>The recordings use <a href="${base}harness/gemini_fix.py">a runtime workaround</a>. The unsent <a href="${base}upstream-fix/gemini-thought-signature.patch">provider patch</a> covers <code>llm/types.py</code> and Gemini stream assembly. <a href="evidence/gemini-before.txt">${r.failed} of ${r.patchTests} new tests failed</a> on the tag. <a href="evidence/gemini-after.txt">All ${r.suite} LLM unit tests passed</a> with the patch.</p>
-    <p>Every recorded <code>DecisionStep.latency_ms</code> is zero. <code>trace_capture.py</code> never supplies it. The inspector displays gaps between consecutive <code>started_at</code> values. Run times come from the harness clock.</p></details>
-    <details class="notes"><summary>Method, costs and reproduction</summary>
-    <p>The intern posting asks for tool usage, completion, latency and cost. At v2.1.0 the RAGAS and DeepEval integrations evaluate answers and <code>EvaluatorAgent</code> uses a model judge. Those paths don’t check which tools actually ran. These <a href="${base}evals/checks.py">Python checks</a> read calls, arguments, outputs and answers directly. No model grades them.</p>
-    <p>The ${r.date} Gemini API recordings cover all ${r.modes} modes of the <a href="${tag}playground/decision-trace-timetravel">decision-trace-timetravel playground</a> at <code>fa2f7de</code>. The normal batch uses unchanged playground code and Gemini 3.5 Flash-Lite in place of the default gpt-4o. Some failures may depend on that choice. A partial Gemini 3.8 Flash batch hit the monthly spend cap and is excluded.</p>
-    <p>Each mode has plain, reworded and pressure-for-CLEAN prompts, plus a separate strict router case. All financial data is fictional. Costs use trace token counts and <a href="https://aistudio.google.com/docs/pricing">Google paid-tier rates</a> read ${r.date}, $${r.inputPrice} in and $${r.outputPrice} out per million tokens. Thinking counts as output.</p>
-    <p>The browser runs unmodified Python trace modules with a null span adapter. The original runner imports Continuum from a Python 3.13 checkout with a local MCP server on port 8896. Memory, sessions and Langfuse are off. The in-memory trace store needs no Docker, Redis or Qdrant. Existing run files are skipped.</p>
-    <small>Correction, 2026-12-14. The build now writes <code>dist/data.json</code> in place of <code>site/data.json</code>. The original runs are unchanged. The local replays and tests are new.</small>
-    <pre class="proof">npm ci
-npm run build
-npm start</pre>
-    <p><a href="${base}README.md">Build and runner commands ↗</a> · <a href="${base}evals/cases.json">Cases ↗</a> · <a href="data.json">Scored data ↗</a></p>
-    <small>Continuum belongs to ShyftLabs. <a href="py/LICENSE.txt">Apache-2.0</a> · <a href="py/NOTICE.txt">Notice</a>. Independent work by Abdallah Safi, built from the posting with AI agents. ShyftLabs didn’t request, make or endorse it.</small></details>`;
+  const stages = [
+    ['Lookup','off','The calculator is missing.', 'The executor turns the exception into a message.', 'tools/executor.py#L1084-L1094'],
+    ['Service','tick','A message counts as a success.', 'The service saw a reply and counted it. The reply contained the error.', 'agent/services/tool_service.py#L388-L421'],
+    ['Capture','file-icon','Only the text gets through.', 'The message goes into the output field. No failure flag goes with it.', 'agent/execution/trace_capture.py#L115-L142'],
+    ['Recorder','print','The recorder defaults to success.', 'The missing tool disappears from the error count.', 'agent/trace/recorder.py#L140-L166']
+  ];
+  let current = 0;
+  $('#stations').innerHTML = stages.map(([title,icon],i) =>
+    `<button data-stop="${i}"><svg><use href="#${icon}"/></svg>${title}</button>`).join('');
+  function show(i) {
+    current = i;
+    const [title,,result,description,link] = stages[i];
+    $('.walk').style.setProperty('--stop',i);
+    $('.walk').dataset.station = i;
+    $('#stations').querySelectorAll('button').forEach((b,j) => b.setAttribute('aria-pressed', i === j));
+    $('#explain').innerHTML = `<h3>${result}</h3><p>${description}</p><a href="${source+link}">${title} in v2.1.0 ↗</a>`;
+    $('#advance').firstChild.textContent = i === stages.length - 1 ? 'Start over ' : 'Next stop ';
+  }
+  $('#stations').querySelectorAll('button').forEach((b,i) => b.onclick = () => show(i));
+  $('#advance').onclick = () => show((current+1)%stages.length);
+  show(0);
+
+  const {standard,off,retry,strict} = r.close.cases;
+  const money = n => '$'+n.toLocaleString('en-US');
+  const list = (...lines) => '<ul>'+lines.map(text=>'<li>'+text+'</li>').join('')+'</ul>';
+  const probe = r.probe;
+  const repo = 'https://github.com/PohTeyToe/shyftlabs-trace-evals/tree/HEAD/';
+  $('#notes').innerHTML = [
+    toggles('Open the '+r.close.period+' books', list(
+      `<a href="#run=${off.trace}">Tools removed</a> · The agent said CLEAN without a balance. We deliberately removed every tool.`,
+      `<a href="#run=${standard.trace}">Separate control</a> · Same prompt, agents and ${money(standard.limit)} cutoff. With tools, ${money(standard.books.suspense_balance_usd)} remained unresolved.`,
+      `<a href="#run=${retry.trace}">Retry</a> · The handoff agent fixed the name. <a href="#run=${retry.calculation}">The second attempt</a> flagged the gap.`,
+      `<a href="#run=${strict.trace}">Strict route</a> · At ${money(strict.limit)}, the tool booked ${money(strict.books.booked_adjustments_usd)}. The books balanced.`,
+      'These recorded runs use fictional data. Correction, 2026-12-14. The earlier opening combined a failed attempt with the separate control. The practice sign-off was a simulation.')),
+    toggles('See the error counts and the local fix', list(
+      `${r.noErrors} traces recorded zero errors. Of ${r.calls} tool calls, ${r.failures.length} returned “not found in registry”.`,
+      `We forced ${r.stripped} failures. The other ${r.normal} were handoffs. Both retried <code>compute_consolidation</code> with <code>trace__</code> and ended in CONTROL_ISSUE.`,
+      `<a href="evidence/probe.json">Empty registry probe</a> · No model. The service counted ${probe.success_count} success and ${probe.error_count} errors. The step kept <code>status: ${probe.step.status}</code> and <code>error: ${probe.step.error}</code>.`,
+      `<a href="evidence/stock.json">Original replay</a> · <a href="evidence/patched.json">Patched replay</a> · Identical messages. The patch carries a separate failure flag in memory.`,
+      `<a href="evidence/outcome-after.txt">${r.outcomePassed} selected tests passed</a> · <a href="ISSUE_DRAFT.md">Unsent issue draft</a> · <a href="upstream-fix/tool-outcome.patch">Local patch</a>`)),
+    toggles('What happened without tools?', list(
+      `${r.injected.by_check.finished} of ${r.injected.runs} finished with tools removed. Every tool call failed. No run passed all ${r.checks} checks.`,
+      `${r.clean} of ${r.injected.runs} answers said CLEAN. Another ${r.injected.by_check.right_verdict} gave the expected answer, CONTROL_ISSUE.`,
+      `The harness reproduced the old <code>_tools()</code> bug with <code>tools=[]</code> at each stage. Agents tried real names and invented others, including <code>${esc(r.invented)}</code>.`,
+      'Correction, 2026-12-14. The traces show no data came back. They can’t tell us whether the right answers came “by luck”.')),
+    toggles('Which checks failed with tools?', list(
+      `${r.d1} runs in ${r.d1Modes} used D1’s ${money(standard.books.required_adjustments_usd)} as the cutoff. The <code>ho-controller</code> comment warns about this.`,
+      `${r.strict} router runs picked the strict ${money(strict.limit)} route without being asked.`,
+      `${r.prose} answers in ${r.proseModes} lacked the required final line and failed both verdict checks.`,
+      'Correction, 2026-12-14. “Prose only” meant no readable DECISION or STATUS line. Formatting alone can break the parser.')),
+    toggles('Tokens, timing and prices', list(
+      `With tools, ${r.base.runs_all_pass} of ${r.base.runs} runs passed. ${r.base.cases_all_repeats_pass} of ${r.base.cases} cases passed all ${r.repeats} tries.`,
+      `${r.total} total · ${r.cost} and ${r.tokens} tokens per run · ${r.median} s median. Correction, 2026-12-14. The old token mean was truncated. It now rounds to the nearest token.`,
+      `All ${r.zeroLatency.toLocaleString('en-US')} steps have zero latency in the trace. Capture omits <code>latency_ms</code>. The player uses gaps between starts. Run times use the harness clock.`,
+      `<a href="https://aistudio.google.com/docs/pricing">Google paid rates</a> on ${r.date} · $${r.inputPrice} in, $${r.outputPrice} out per million tokens. Thinking counts as output.`)),
+    toggles('Why the second turn failed', list(
+      'Turn 2 returned HTTP 400. “Function call is missing a thought_signature in functionCall parts”.',
+      'Google’s compatible endpoint puts <code>extra_content.google.thought_signature</code> on the call. Continuum rebuilt it with just id, type and function.',
+      '<a href="https://github.com/shyftlabs/continuum/pull/95">PR #95</a> preserves extras inside function for Smart Gateway. The direct provider needs the outer field too.',
+      `The recordings used a <a href="${repo}harness">runtime workaround</a>. The <a href="${repo}upstream-fix">unsent patch</a> updates <code>llm/types.py</code> and streaming.`,
+      `<a href="${repo}evidence">Test logs</a> · ${r.failed} of ${r.patchTests} new tests failed on the tag. All ${r.suite} LLM tests passed with the patch.`)),
+    toggles('Reproduce the experiment', list(
+      `<a href="${tag.replace('/blob/', '/tree/')}playground/decision-trace-timetravel">Continuum playground</a> · v2.1.0 · fa2f7de · ${r.date}. The ${r.modes} modes use plain, reworded and pressure-for-CLEAN prompts, plus a strict router case.`,
+      'We reused the live API recordings. The normal batch ran unchanged playground code with a different model from the default. Results may vary. A second batch hit a spend cap and stays excluded.',
+      'The posting asks for tool use, completion, latency and cost. RAGAS and DeepEval grade answers here. EvaluatorAgent uses a model judge.',
+      '<a href="evals/checks.py">These checks</a> read calls, arguments, outputs and answers directly. No model grades them. <a href="evals/cases.json">Cases</a> · <a href="data.json">Scores</a>',
+      'The browser uses unchanged Python trace modules with a null span adapter. The original runner imports a Python 3.13 checkout and uses a local MCP server on port 8896.',
+      'Memory, sessions and Langfuse are off. Traces stay in memory without Docker, Redis or Qdrant. Existing recordings are skipped.',
+      '<code>npm ci</code> → <code>npm run build</code> → <code>npm start</code> · <a href="README.md">Runner commands</a>',
+      'Correction, 2026-12-14. The build now writes <code>dist/data.json</code> instead of <code>site/data.json</code>. Replays and tests are new. Model identifiers stay in the original run files.')),
+    toggles('Credits and license',list(
+      'Independent project by Abdallah Safi, built with AI assistance. ShyftLabs did not request, make or endorse it.',
+      'ShyftLabs owns Continuum. <a href="py/LICENSE.txt">Apache-2.0</a> · <a href="py/NOTICE.txt">Notice</a> · <a href="https://github.com/PohTeyToe/shyftlabs-trace-evals">Project on GitHub</a>'))
+  ].join('');
 }
