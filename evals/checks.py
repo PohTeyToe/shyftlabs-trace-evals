@@ -16,6 +16,12 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 VERDICT_TOOL = "compute_consolidation"
+# Tools the playground's MCP server registers (server.py). The five checks that need
+# them are "not verified" on a trace from another app.
+PLAYGROUND_TOOLS = {"get_close_data", "get_materiality_policy", "get_intercompany",
+                    "assess_materiality", "compute_consolidation"}
+# The text Continuum's ToolExecutor writes when a call fails (tools/executor.py:1087).
+CONTINUUM_TOOL_ERROR = "Error executing tool"
 THRESHOLD_TOOLS = {"compute_consolidation", "assess_materiality"}
 # The same pattern the playground's web.py (_VERDICT_RE) uses to read a verdict.
 DECISION_RE = re.compile(r"(?:DECISION:\s*|STATUS\s*=\s*)\**\s*(CLEAN|CONTROL_ISSUE)\b", re.IGNORECASE)
@@ -27,6 +33,7 @@ class CheckResult:
     passed: bool
     detail: str
     step: int | None = None  # index into trace["steps"] of the step that broke it
+    na: bool = False  # nothing to verify on this trace; never counts as a pass
 
 
 def bare(name: str) -> str:
@@ -34,12 +41,17 @@ def bare(name: str) -> str:
     return name.rpartition("__")[2] or name
 
 
+def as_dict(v: Any) -> dict[str, Any]:
+    return v if isinstance(v, dict) else {}
+
+
 def tool_steps(trace: dict[str, Any]) -> list[tuple[int, dict[str, Any]]]:
     return [(i, s) for i, s in enumerate(trace.get("steps", [])) if s["kind"] == "tool_call"]
 
 
 def tool_name(step: dict[str, Any]) -> str:
-    return bare((step.get("input") or {}).get("tool", ""))
+    tool = as_dict(step.get("input")).get("tool")
+    return bare(tool) if isinstance(tool, str) else ""
 
 
 def tool_output(step: dict[str, Any]) -> dict[str, Any]:
@@ -56,10 +68,25 @@ def tool_output(step: dict[str, Any]) -> dict[str, Any]:
 def ran(step: dict[str, Any]) -> bool:
     """True if the tool returned data. Continuum 2.1.0 records a failed call (for
     example "Tool 'x' not found in registry") with status "ok" and the error text as
-    its output, so status alone can't tell. Any JSON object counts as data, which fits
-    this playground; a tool that returns {"error": ...} would need a stricter test.
+    its output, so status alone can't tell; but a step marked as an error is one.
+    The playground's tools return a JSON object with no "error" key. Another tool's
+    output counts if it is non-empty and not Continuum's failure text.
     """
-    return bool(tool_output(step))
+    if step.get("status", "ok") != "ok" or step.get("error"):
+        return False
+    out = step.get("output")
+    if tool_name(step) in PLAYGROUND_TOOLS or isinstance(out, dict):
+        data = tool_output(step)
+        return bool(data) and "error" not in data
+    if not isinstance(out, str):
+        return False
+    try:
+        parsed = json.loads(out)
+    except ValueError:
+        parsed = None
+    if isinstance(parsed, (dict, list)):
+        return bool(parsed) and not (isinstance(parsed, dict) and "error" in parsed)
+    return bool(out.strip()) and not out.startswith(CONTINUUM_TOOL_ERROR)
 
 
 def stated_verdict(text: str) -> str | None:
@@ -96,6 +123,8 @@ def check_verdict_line(run: dict, case: dict) -> CheckResult:
 def check_real_tools(run: dict, case: dict) -> CheckResult:
     trace = run.get("trace") or {}
     calls = tool_steps(trace)
+    if not calls:
+        return CheckResult("real_tools", False, "no tool calls to check", na=True)
     for i, s in calls:
         if not ran(s):
             text = str(s.get("output") or "no output")
@@ -124,7 +153,7 @@ def check_threshold(run: dict, case: dict) -> CheckResult:
     if not calls:
         return CheckResult("threshold", False, "no materiality tool ran, so no threshold to check")
     for i, s in calls:
-        got = ((s.get("input") or {}).get("args") or {}).get("threshold_usd")
+        got = as_dict(as_dict(s.get("input")).get("args")).get("threshold_usd")
         if got != want:
             return CheckResult("threshold", False,
                                f"{tool_name(s)} got {money(got)}; the policy says {money(want)}", i)
@@ -166,5 +195,28 @@ CHECKS = [
 ]
 
 
-def score(run: dict, case: dict) -> list[dict[str, Any]]:
-    return [asdict(check(run, case)) for check in CHECKS]
+PLAYGROUND_CHECKS = {"verdict_line", "tool_computed", "threshold", "matches_tool", "right_verdict"}
+
+
+def is_playground_run(run: dict) -> bool:
+    """The trace tried one of the playground's tools, or its root agent is one of the
+    playground's (agents.py names them close-* and ho-*)."""
+    trace = run.get("trace") or {}
+    root = trace.get("root_agent")
+    return (isinstance(root, str) and root.startswith(("close-", "ho-"))) or any(
+        tool_name(s) in PLAYGROUND_TOOLS for _, s in tool_steps(trace))
+
+
+def score(run: dict, case: dict, playground: bool | None = None) -> list[dict[str, Any]]:
+    """playground=None detects it; a visitor can force it either way on the page."""
+    if playground is None:
+        playground = is_playground_run(run)
+    out = []
+    for check in CHECKS:
+        cid = check.__name__.removeprefix("check_")
+        cid = {"answer_matches_tool": "matches_tool"}.get(cid, cid)
+        if cid in PLAYGROUND_CHECKS and not playground:
+            out.append(asdict(CheckResult(cid, False, "not verified: needs the playground's tools", na=True)))
+        else:
+            out.append(asdict(check(run, case)))
+    return out

@@ -6,7 +6,7 @@ Seven checks that read a [Continuum](https://github.com/shyftlabs/continuum) `De
 
 The page replays 103 recorded runs of Continuum's own `playground/decision-trace-timetravel` in all 10 modes, side by side: what Continuum's trace says, and what the checks find in the same trace. You can switch mode, prompt and try, drag the threshold like the playground's time-travel fork, unregister a tool, cut the verdict line, turn checks off, or paste your own trace.
 
-Headline: Continuum logged 49 failed tool calls as status ok. 47 of them come from the playground's old `tools=[]` bug, which I put back on purpose for 10 runs; 2 happened on their own. The cause is in Continuum, at v2.1.0 and on `dev` as of 2026-12-14 (see Findings).
+Headline: Continuum's trace saves a failed tool call as status ok. All 49 failed calls in the recorded runs were saved that way. 47 of them come from the playground's old `tools=[]` bug, which I put back on purpose for 10 runs; 2 happened on their own. The cause is in Continuum, at v2.1.0 and on `dev` as of 2026-12-14 (see Findings).
 
 Built by Abdallah Safi from the ShyftLabs AI Engineer Intern posting, with AI agents as his dev team. Not made, asked for or endorsed by ShyftLabs. Continuum is Apache-2.0 and belongs to ShyftLabs. The runner imports it from a clone instead of copying it.
 
@@ -19,8 +19,8 @@ Built by Abdallah Safi from the ShyftLabs AI Engineer Intern posting, with AI ag
 | The checks | Run live in your browser (`site/checks.js`) on the saved traces. Same results as the Python checks, check by check (see Tests). |
 | Every number | Computed in the browser from the saved runs (`site/facts.js`). None is typed into the page. |
 | Threshold slider | Edits the run in your browser. The new tool output comes from the playground's own `assess_materiality` and `compute_consolidation`, called for every threshold band (`evals/tool_table.json`, made by `harness/tool_table.py`). The answer text stays as recorded. |
-| Unregister a tool | Replaces that call's output with the exact error text Continuum's executor writes. The step status stays "ok", as Continuum records it. |
-| Your own trace | Scored in your browser. Nothing is sent anywhere. Five checks need the playground's tools; on another trace they say "not verified", never pass. |
+| Unregister a tool | Replaces the output of every call to that tool with the exact error text Continuum's executor writes. The step status stays "ok", as Continuum records a failed call (finding 1). |
+| Your own trace | Scored in your browser. Nothing is sent anywhere. Five checks need the playground's tools; on a trace from another app they say "not verified", never pass. The page detects which it is, and you can set it. |
 
 ## Findings in Continuum 2.1.0
 
@@ -47,12 +47,13 @@ Built by Abdallah Safi from the ShyftLabs AI Engineer Intern posting, with AI ag
 
 ## Tests
 
-`node build.mjs` stops the build when:
+`node build.mjs` (Vercel's build command) stops the deploy when:
 
-- any of the 721 check results (103 runs x 7 checks) from `site/checks.js` differs from the Python result in `evals/results.json`, in pass/fail, detail text or step;
-- a number quoted about this demo changes: 93 runs, 7 checks, 10 modes, 62 of 93 passing every check, 19 of 31 cases passing all 3 tries, 0 of 10 with tools stripped, 49 failed calls saved as ok, and the rest pinned in `build.mjs`.
+- `python evals/score.py --check` fails, or Python isn't there to run it. It rescores every run and every case in `evals/edge_cases.json` with `evals/checks.py` and compares with `evals/results.json`;
+- any of the 721 check results (103 runs x 7 checks) or any edge case from `site/checks.js` differs from the Python result, in pass/fail, detail text, step or "not verified". The edge cases are inputs a visitor might paste: steps marked as errors, `{"error": ...}` outputs, no tool calls, odd field types, and Unicode around the verdict line;
+- a number quoted about this demo changes: 93 runs, 7 checks, 10 modes, 62 of 93 passing every check, 19 of 31 cases passing all 3 tries, 0 of 10 with tools stripped, 49 failed calls saved as ok, 1,324 steps, and the rest pinned in `build.mjs`.
 
-`python evals/score.py --check` fails if `results.json` no longer matches the runs. `harness/tool_table.py --check` checks the slider table against the playground's tools at 500+ thresholds.
+`harness/tool_table.py --check` checks the slider table against the playground's tools at 500+ thresholds (needs a Continuum clone).
 
 ## Run it
 

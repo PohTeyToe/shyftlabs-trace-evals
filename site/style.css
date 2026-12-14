@@ -28,7 +28,7 @@ button { font: inherit; color: inherit; }
 /* hero */
 .hero { padding-top: 22px; padding-bottom: 4px; }
 h1 { font-size: clamp(28px, 3.6vw, 44px); line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 10px; font-weight: 700; max-width: 22ch; }
-h1 [data-fact] { color: var(--bad); }
+h1 .okword { color: var(--ok); font-family: var(--mono); font-weight: 600; }
 .src { color: var(--muted); font-size: 13px; margin: 0 0 6px; max-width: 80ch; }
 .try { margin: 0; font-size: 15px; color: #cbd3e1; }
 
@@ -50,7 +50,7 @@ h1 [data-fact] { color: var(--bad); }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .play { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; background: transparent; border: 1px solid var(--line2); border-radius: 7px; padding: 5px 11px; cursor: pointer; font: 500 13px var(--mono); color: var(--muted); }
 .play .ico { width: 10px; height: 10px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
-.play[aria-pressed="false"] .ico { border: 0; width: 0; height: 0; border-left: 9px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.play[data-playing="false"] .ico { border: 0; width: 0; height: 0; border-left: 9px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
 .caption { margin: 10px 0 8px; min-height: 1.5em; font-size: 15px; color: var(--text); }
 
 .panes { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; }

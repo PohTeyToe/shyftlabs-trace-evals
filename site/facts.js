@@ -1,6 +1,6 @@
 // Every number the page states, computed from the saved runs. The page renders these;
 // build.mjs computes the same object and fails the build if a pinned one changes.
-import { CHECKS, continuumView, ran, score, toolName, toolSteps } from "./checks.js";
+import { CHECKS, continuumView, ran, score, statedVerdict, toolName, toolSteps } from "./checks.js";
 
 const allPass = (r) => r.results.every((c) => c.passed);
 
@@ -46,6 +46,8 @@ export function facts(data) {
     twoMillionRuns: atTwoMillion.length,
     twoMillionModes: [...new Set(atTwoMillion.map((r) => r.mode))],
     verdictLineNever,
+    verdictUnreadable: lite.filter((r) => verdictLineNever.includes(r.mode) && statedVerdict(r.final_response) === null).length,
+    verdictLineNeverRuns: lite.filter((r) => verdictLineNever.includes(r.mode)).length,
     unnamedRouterRuns: unnamedRouter.length,
     unnamedRouterStrict: unnamedRouter.filter((r) => {
       const t = thresholdsUsed(r);

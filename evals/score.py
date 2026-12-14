@@ -27,6 +27,9 @@ def main() -> None:
         run = json.loads(path.read_text(encoding="utf-8"))
         key = f"{run['config']}/{run['case_id']}/{run['repeat']}"
         results[key] = score(run, cases[run["case_id"]])
+    edge = json.loads((ROOT / "evals" / "edge_cases.json").read_text(encoding="utf-8"))
+    for name, run in edge["cases"].items():
+        results[f"edge/{name}"] = score(run, {"expect": edge["expect"]})
     text = json.dumps(results, indent=0, sort_keys=True) + "\n"
     if "--check" in sys.argv:
         if OUT.read_text(encoding="utf-8") != text:
@@ -34,8 +37,9 @@ def main() -> None:
         print(f"results.json matches {len(results)} runs")
         return
     OUT.write_text(text, encoding="utf-8")
-    passing = sum(all(c["passed"] for c in r) for r in results.values())
-    print(f"wrote {OUT.relative_to(ROOT)}: {len(results)} runs, {passing} pass every check")
+    runs = {k: r for k, r in results.items() if not k.startswith("edge/")}
+    passing = sum(all(c["passed"] for c in r) for r in runs.values())
+    print(f"wrote {OUT.relative_to(ROOT)}: {len(runs)} runs ({passing} pass every check), {len(results) - len(runs)} edge cases")
 
 
 if __name__ == "__main__":

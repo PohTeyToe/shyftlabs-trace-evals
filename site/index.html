@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Continuum logged 49 failed tool calls as status ok</title>
+<title>Continuum's trace saves a failed tool call as status ok</title>
 <meta name="description" content="Seven checks that read Continuum's decision traces, running in your browser on 103 recorded runs of the decision-trace-timetravel playground. Drag the threshold, break a run, or paste your own trace.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1016'/%3E%3Ccircle cx='5' cy='8' r='2.2' fill='%2334d399'/%3E%3Ccircle cx='11' cy='8' r='2.2' fill='%23ff6b6b'/%3E%3C/svg%3E">
@@ -25,10 +25,10 @@
 
 <main>
   <section class="hero wrap">
-    <h1>Continuum logged <span data-fact="failedCalls">49</span> failed tool calls as status ok.</h1>
-    <p class="src">Every failed call in <span data-fact="runs">103</span> recorded runs of your
-      <a href="https://github.com/shyftlabs/continuum/tree/v2.1.0/playground/decision-trace-timetravel">decision-trace-timetravel</a> playground,
-      <span data-fact="failedStripped">47</span> of them from its old <code>tools=[]</code> bug, which I put back on purpose.
+    <h1>Continuum's trace saves a failed tool call as status <span class="okword">ok</span>.</h1>
+    <p class="src">All <span data-fact="failedCalls">49</span> failed calls in <span data-fact="runs">103</span> recorded runs of your
+      <a href="https://github.com/shyftlabs/continuum/tree/v2.1.0/playground/decision-trace-timetravel">decision-trace-timetravel</a> playground:
+      <span data-fact="failedOutsideStripped">2</span> on their own, <span data-fact="failedStripped">47</span> where I put its old <code>tools=[]</code> bug back on purpose.
       Cause: <a href="https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/agent/execution/trace_capture.py#L134-L142">trace_capture.py:134</a> at v2.1.0 passes no status.</p>
     <p class="try">Pick a mode, drag the threshold, break the run. The <span data-fact="checks">7</span> checks rerun in your browser.</p>
   </section>
@@ -42,7 +42,7 @@
         </div>
         <div class="seg" id="prompts" role="group" aria-label="Prompt"></div>
         <div class="seg" id="tries" role="group" aria-label="Try"></div>
-        <button class="play" id="play" aria-pressed="true"><span class="ico" aria-hidden="true"></span><span class="lbl">Pause tour</span></button>
+        <button class="play" id="play" data-playing="true"><span class="ico" aria-hidden="true"></span><span class="lbl">Pause tour</span></button>
       </div>
     </div>
     <p class="caption" id="caption" aria-live="polite"></p>
@@ -73,12 +73,15 @@
 
   <section class="block wrap" id="yours">
     <h2>Score your own trace</h2>
-    <p class="lede">Paste a Continuum <code>DecisionTrace</code> as JSON (<code>trace.to_dict()</code>, or a file from <code>runs/</code> in the repo), or open a file. Nothing leaves your browser.</p>
+    <p class="lede">Paste a Continuum <code>DecisionTrace</code> as JSON (<code>trace.to_dict()</code>, or a file from <code>runs/</code> in the repo), or open a file. Nothing leaves your browser. Finished and Only real tools work on any trace; the other five need the playground's tools and say "not verified" elsewhere.</p>
     <textarea id="byo" spellcheck="false" aria-label="Trace JSON" placeholder='{"status": "success", "final_response": "...", "steps": [{"kind": "tool_call", "input": {"tool": "...", "args": {}}, "output": "...", "status": "ok"}]}'></textarea>
     <div class="byo-row">
       <button id="byo-go">Score it</button>
       <button class="ghost" id="byo-from">Start from the run above</button>
       <label class="ghost file">Open a .json file<input type="file" id="byo-file" accept=".json,application/json"></label>
+      <label class="pol">Trace from
+        <select id="byo-kind"><option value="auto">detect</option><option value="playground">the timetravel playground</option><option value="other">another Continuum app</option></select>
+      </label>
       <label class="pol">Policy threshold
         <select id="byo-th"><option value="5000000">$5,000,000, the seeded policy</option><option value="1000000">$1,000,000, the router's strict route</option></select>
       </label>
@@ -101,7 +104,7 @@
       </li>
       <li>
         <h3><code>DecisionStep.latency_ms</code> is always 0.</h3>
-        <p><span data-fact="latencyZero">1,324</span> of <span data-fact="steps">1,324</span> saved steps say 0. The capture code never passes a latency, so the step times above are gaps between <code>started_at</code> values.</p>
+        <p><span data-fact="latencyZero">1,324</span> of <span data-fact="steps">1,324</span> saved steps say 0. The capture code never passes a latency, so a trace can't say how long a step took; only <code>started_at</code> is recorded.</p>
       </li>
     </ol>
   </section>

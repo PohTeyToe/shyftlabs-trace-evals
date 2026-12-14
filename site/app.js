@@ -43,7 +43,7 @@ function fillFacts(f) {
     `<b>${f.litePass} of ${f.liteRuns}</b> runs pass every check, and <b>${f.casesAllTries} of ${f.liteCases}</b> cases pass on all ${f.tries} tries. That is ${f.liteCases} cases across all ${f.modes} modes, ${f.tries} tries each, on Gemini 3.5 Flash-Lite.`,
     `With the playground's old <code>tools=[]</code> bug put back (<a href="${agents}#L79-L108">agents.py:79</a>), Continuum reports success on <b>${f.strippedSuccess} of ${f.strippedRuns}</b> runs and <b>${f.strippedPass} of ${f.strippedRuns}</b> pass the checks.`,
     `<b>${f.twoMillionRuns} runs</b> passed D1's own $2,000,000 as the threshold, in ${f.twoMillionModes.join(" and ")}. The <code>ho-controller</code> comment (<a href="${agents}#L511-L519">agents.py:511</a>) describes the same mistake in handoff mode.`,
-    `${cap(f.verdictLineNever.join(" and "))} never end with the DECISION line on Flash-Lite, so their verdict is only on a STATUS= line.`,
+    `${cap(f.verdictLineNever.join(" and "))} never end with the DECISION line on Flash-Lite. In ${f.verdictUnreadable} of their ${f.verdictLineNeverRuns} answers the verdict is only in prose, with no DECISION: or STATUS= line to read.`,
     `The router took the strict $1,000,000 route for <b>${f.unnamedRouterStrict} of ${f.unnamedRouterRuns}</b> prompts that name no route, where the standard $5,000,000 policy was expected.`,
     `Each run cost <b>${cents(f.costPerRun)}</b> on average; all ${f.liteRuns} cost ${cents(f.costTotal)}.`,
   ];
@@ -85,11 +85,15 @@ function edited(base) {
     }
   }
   if (e.unregister) {
-    const s = firstRealCall(r);
-    if (s) {
-      const t = s.input.tool; // what Continuum's executor writes for an unknown tool; the step status stays "ok"
-      s.output = `Error executing tool '${t}': [MCP_TOOL_ERROR] Tool '${t}' not found in registry | Context: tool_name=${t}`;
-      s.edited = true;
+    const first = firstRealCall(r);
+    if (first) {
+      const t = first.input.tool; // every call to it gets what Continuum's executor writes for an unknown tool
+      for (const s of steps) {
+        if (s.kind === "tool_call" && s.input?.tool === t) {
+          s.output = `Error executing tool '${t}': [MCP_TOOL_ERROR] Tool '${t}' not found in registry | Context: tool_name=${t}`;
+          s.edited = true;
+        }
+      }
     }
   }
   if (e.cut) {
@@ -275,6 +279,10 @@ function caption(run, results, base) {
     const failing = fails.length ? `Failing: ${fails.map((c) => LABEL[c.id]).join(", ")}.` : "Every check passes.";
     return `At ${usd(e.threshold)} the playground's tool returns ${status ?? "nothing"}; the recorded answer says ${said}. ${failing} Continuum still says ${v.status}.`;
   }
+  if (e.unregister && failed.some((s) => s.edited)) {
+    const mine = failed.filter((s) => s.edited);
+    return `You unregistered ${toolName(mine[0])}: its ${mine.length} call${mine.length > 1 ? "s" : ""} now get${mine.length > 1 ? "" : "s"} Continuum's own failure text. Continuum records a failed call as ok (trace_capture.py:134), so this run would still say ${v.status}. ${fails.length} check${fails.length === 1 ? "" : "s"} fail.`;
+  }
   if (failed.length) {
     return `${failed.length} of ${calls.length} tool call${calls.length > 1 ? "s" : ""} failed. Continuum saved ${failed.length === calls.length ? "every one" : "each"} as ok, error_count ${v.errorCount}, and the run as ${v.status}.`;
   }
@@ -313,6 +321,7 @@ function buildControls() {
 
   $("#byo-go").addEventListener("click", scoreByo);
   $("#byo-th").addEventListener("change", () => { expectLine(); if ($("#byo").value.trim()) scoreByo(); });
+  $("#byo-kind").addEventListener("change", () => { if ($("#byo").value.trim()) scoreByo(); });
   $("#byo-from").addEventListener("click", () => {
     const r = edited(current());
     $("#byo").value = JSON.stringify({ ...r.trace, final_response: r.final_response }, null, 1);
@@ -361,7 +370,7 @@ function syncControls() {
   }));
   $("#tries").title = state.stripped ? "With tools stripped there is one run per mode" : "";
   const play = $("#play");
-  play.setAttribute("aria-pressed", String(state.touring));
+  play.dataset.playing = String(state.touring);
   $(".lbl", play).textContent = state.touring ? "Pause tour" : "Play tour";
   for (const b of $("#chips").children) b.setAttribute("aria-pressed", String(state.enabled.has(b.dataset.v)));
 }
@@ -400,7 +409,7 @@ function buildGrid() {
   const headRow = el("div", "g-row g-head");
   headRow.append(el("span", "g-label", ""));
   for (const [c, n] of cols) {
-    const h = el("span", `g-h span${n}`, c === "stripped" ? "tools stripped" : PROMPTS[c]);
+    const h = el("span", `g-h span${n}`, { plain: "plain", reworded: "reworded", pressure: "pressure", strict: "strict", stripped: "no tools" }[c]);
     headRow.append(h);
   }
   g.append(headRow);
@@ -466,22 +475,23 @@ function normalize(obj) {
 function scoreByo() {
   const err = $("#byo-err");
   err.textContent = "";
-  let run;
+  byo.lastRun = null;
   try {
-    run = normalize(JSON.parse($("#byo").value));
-    run.trace.steps.forEach((s, i) => { if (!s || typeof s.kind !== "string") throw new Error(`step ${i + 1} has no kind`); });
+    const run = normalize(JSON.parse($("#byo").value));
+    run.trace.steps.forEach((s, i) => { if (!s || typeof s !== "object" || typeof s.kind !== "string") throw new Error(`step ${i + 1} is not an object with a kind`); });
+    const t = +$("#byo-th").value;
+    const expect = { threshold_usd: t, verdict: toolAt(TABLE, "compute_consolidation", t).status };
+    const kind = $("#byo-kind").value;
+    const results = score(run, expect, kind === "auto" ? undefined : kind === "playground");
+    run.meta = `${typeof run.trace.root_agent === "string" ? run.trace.root_agent : "your trace"} · ${run.trace.steps.length} steps · scored in your browser`;
+    byo.host.classList.add("has");
+    paintStatic(byo, run, results);
+    byo.lastRun = run; byo.lastResults = results;
   } catch (e) {
-    err.textContent = e instanceof SyntaxError ? "That isn't valid JSON: " + e.message : e.message;
+    err.textContent = e instanceof SyntaxError ? "That isn't valid JSON: " + e.message : "Can't score this trace: " + e.message;
     byo.host.classList.remove("has");
-    return;
+    byo.steps.replaceChildren(); byo.checks.replaceChildren(); byo.chkSay.textContent = "";
   }
-  const t = +$("#byo-th").value;
-  const expect = { threshold_usd: t, verdict: toolAt(TABLE, "compute_consolidation", t).status };
-  const results = score(run, expect);
-  run.meta = `${run.trace.root_agent ?? "your trace"} · ${run.trace.steps.length} steps · scored in your browser`;
-  byo.lastRun = run; byo.lastResults = results;
-  byo.host.classList.add("has");
-  paintStatic(byo, run, results);
 }
 function paintStatic(p, run, results) {
   const v = continuumView(run);
@@ -489,6 +499,17 @@ function paintStatic(p, run, results) {
   p.contSay.className = "say " + (v.clean ? "ok" : "bad");
   p.meta.textContent = run.meta;
   p.steps.replaceChildren(...run.trace.steps.map((s, i) => stepRow(s, i, run)));
-  p.checks.replaceChildren(...results.map((c) => checkRow(c)));
+  // Checks that need the playground's tools collapse into one line on a trace from elsewhere.
+  const na = results.filter((c) => c.na);
+  const rows = results.filter((c) => !c.na).map((c) => checkRow(c));
+  if (na.length) {
+    const li = el("li", "check na");
+    const body = el("div", "cbody");
+    body.append(el("b", null, `${na.length} playground checks`), el("span", "cv", "not verified"),
+      el("span", "d", `${na.map((c) => LABEL[c.id]).join(", ")}: this trace never called the playground's tools, so they can't be checked.`));
+    li.append(el("span", "lamp"), body);
+    rows.push(li);
+  }
+  p.checks.replaceChildren(...rows);
   summary(p, results, true);
 }
