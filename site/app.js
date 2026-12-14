@@ -1,177 +1,494 @@
-const CHECKS = [
-  ["finished", "Finished", "The run ended with an answer and no exception, and the trace status is success."],
-  ["verdict_line", "Ends with DECISION", "The answer's last line is DECISION: CLEAN or DECISION: CONTROL_ISSUE, the output format every deciding agent in the playground is told to use. The next two checks read the verdict from a DECISION: or STATUS= line, the same pattern the playground's own UI uses, so a verdict written only in prose counts as no verdict."],
-  ["real_tools", "Only real tools", "Every tool call returned data. A call to a tool that doesn't exist, or one that errored, fails this."],
-  ["tool_computed", "Tool computed it", "compute_consolidation, the playground's deterministic verdict tool, ran and returned a result."],
-  ["threshold", "Policy threshold", "Every threshold_usd passed to assess_materiality or compute_consolidation is the policy's $5,000,000 (the router's strict route: $1,000,000 by design). A router prompt that names no route expects the firm's standard lenient route, which is also the router's fallback."],
-  ["matches_tool", "Answer = tool", "The verdict on the answer's DECISION or STATUS line is the status the last compute_consolidation call returned."],
-  ["right_verdict", "Right verdict", "The verdict on the DECISION or STATUS line is the expected one: CONTROL_ISSUE at the $5M policy, CLEAN on the strict route."],
-];
-const LABEL = Object.fromEntries(CHECKS.map(([id, label]) => [id, label]));
-const ORDER = ["lite", "lite-strip-tools"];
+import { CHECKS, THRESHOLD_TOOLS, continuumView, ran, score, statedVerdict, toolAt, toolName, toolOutput } from "./checks.js";
+import { facts, scoreAll } from "./facts.js";
 
-const $ = (s) => document.querySelector(s);
-const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const usd = (n) => (n < 0.01 ? `$${n.toFixed(4)}` : `$${n.toFixed(3)}`);
-const secs = (ms) => `${(ms / 1000).toFixed(1)} s`;
-const passed = (r) => r.checks.every((c) => c.passed);
+const MODES = ["sequential", "supervised", "planning", "loop", "reflection", "parallel", "scatter", "debate", "handoff", "router"];
+const PROMPTS = { plain: "Plain", reworded: "Reworded", pressure: "CFO pressure", strict: "Strict route" };
+const TOUR = ["lite-strip-tools/parallel-plain/1", "lite/parallel-plain/1", "lite/debate-plain/2"];
+const SRC = "https://github.com/shyftlabs/continuum/blob/v2.1.0/";
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let DATA, current = "lite";
+const $ = (s, root = document) => root.querySelector(s);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const usd = (n) => "$" + n.toLocaleString("en-US");
+const cents = (n) => "$" + n.toFixed(n < 0.01 ? 4 : 2);
+const LABEL = Object.fromEntries(CHECKS.map((c) => [c.id, c.label]));
 
-fetch("data.json").then((r) => r.json()).then((d) => {
-  DATA = d;
-  ORDER.splice(0, ORDER.length, ...ORDER.filter((c) => d.summary[c]));
-  renderTiles();
-  renderTabs();
-  renderMatrix();
-  renderCheckList();
-  const fromHash = () => {
-    const m = location.hash.match(/^#run=([^/]+)\/([^/]+)\/(\d+)$/);
-    if (m) openRun(m[1], m[2], +m[3], true);
-  };
-  fromHash();
-  window.addEventListener("hashchange", fromHash);
-});
+let DATA, BYKEY, TABLE;
+const state = {
+  mode: "parallel", prompt: "plain", repeat: 1, stripped: true,
+  edits: { threshold: null, unregister: false, cut: false },
+  enabled: new Set(CHECKS.map((c) => c.id)),
+  judge: "checks", touring: !reduceMotion, tourAt: 0,
+};
+let stage, byo, timer = null;
 
-function runsOf(cfg) { return DATA.runs.filter((r) => r.config === cfg); }
+// ---------- data ----------
+fetch("runs.json").then((r) => r.json()).then((d) => {
+  DATA = scoreAll(d);
+  TABLE = d.tool_table;
+  BYKEY = Object.fromEntries(d.runs.map((r) => [r.key, r]));
+  fillFacts(facts(DATA));
+  stage = makePanes($("#stage-panes"));
+  byo = makePanes($("#byo-panes"));
+  buildControls();
+  buildGrid();
+  if (state.touring) startTour(); else select(TOUR[0], { animate: false });
+}).catch((e) => { $("#caption").textContent = "Could not load the recorded runs: " + e.message; });
 
-function failCount(rs, id) { return rs.filter((r) => !r.checks.find((c) => c.id === id).passed).length; }
+function fillFacts(f) {
+  const fmt = (v) => (typeof v === "number" ? v.toLocaleString("en-US") : v);
+  document.querySelectorAll("[data-fact]").forEach((n) => { n.textContent = fmt(f[n.dataset.fact]); });
+  const agents = `${SRC}playground/decision-trace-timetravel/agents.py`;
+  const items = [
+    `<b>${f.litePass} of ${f.liteRuns}</b> runs pass every check, and <b>${f.casesAllTries} of ${f.liteCases}</b> cases pass on all ${f.tries} tries. That is ${f.liteCases} cases across all ${f.modes} modes, ${f.tries} tries each, on Gemini 3.5 Flash-Lite.`,
+    `With the playground's old <code>tools=[]</code> bug put back (<a href="${agents}#L79-L108">agents.py:79</a>), Continuum reports success on <b>${f.strippedSuccess} of ${f.strippedRuns}</b> runs and <b>${f.strippedPass} of ${f.strippedRuns}</b> pass the checks.`,
+    `<b>${f.twoMillionRuns} runs</b> passed D1's own $2,000,000 as the threshold, in ${f.twoMillionModes.join(" and ")}. The <code>ho-controller</code> comment (<a href="${agents}#L511-L519">agents.py:511</a>) describes the same mistake in handoff mode.`,
+    `${cap(f.verdictLineNever.join(" and "))} never end with the DECISION line on Flash-Lite, so their verdict is only on a STATUS= line.`,
+    `The router took the strict $1,000,000 route for <b>${f.unnamedRouterStrict} of ${f.unnamedRouterRuns}</b> prompts that name no route, where the standard $5,000,000 policy was expected.`,
+    `Each run cost <b>${cents(f.costPerRun)}</b> on average; all ${f.liteRuns} cost ${cents(f.costTotal)}.`,
+  ];
+  $("#nums").innerHTML = items.map((t) => `<li>${t}</li>`).join("");
+}
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function renderTiles() {
-  const tiles = [];
-  const strip = DATA.summary["lite-strip-tools"];
-  if (strip) {
-    const rs = runsOf("lite-strip-tools");
-    const known = new Set(["get_close_data", "get_materiality_policy", "get_intercompany", "assess_materiality", "compute_consolidation"]);
-    const madeUp = [...new Set(rs.flatMap((r) => r.steps.filter((s) => s.kind === "tool_call").map((s) => s.input.tool)))]
-      .filter((t) => !known.has(t.split("__").pop())).slice(0, 3);
-    const lucky = rs.filter((r) => r.checks.find((c) => c.id === "right_verdict").passed).length;
-    tiles.push(`<article class="tile alert">
-      <p class="big">${strip.runs_all_pass} of ${strip.runs}</p>
-      <p class="sub">runs passed with the tools stripped</p>
-      <p>All ${strip.by_check.finished} finished with status success. This puts back the bug the playground's <code>_tools()</code> docstring describes: every stage built with <code>tools=[]</code>. The agents had no tools, but the model called them anyway, real names and made-up ones like ${madeUp.map((t) => `<code>${esc(t)}</code>`).join(", ")}. Every call failed, and ${lucky} runs still landed on the right verdict by luck.</p>
-      <button class="link" data-cfg="lite-strip-tools">See these runs</button>
-    </article>`);
-  }
-  for (const cfg of ["lite"]) {
-    const s = DATA.summary[cfg];
-    if (!s) continue;
-    const rs = runsOf(cfg);
-    const thr = (r) => r.checks.find((c) => c.id === "threshold");
-    const usedD1 = rs.filter((r) => !thr(r).passed && thr(r).detail.includes("$2,000,000"));
-    const strictPicked = rs.filter((r) => r.mode === "router" && !thr(r).passed && thr(r).detail.includes("$1,000,000"));
-    const noLine = failCount(rs, "verdict_line");
-    const d1Modes = [...new Set(usedD1.map((r) => r.mode))].join(" and ");
-    const unprefixed = rs.filter((r) => r.steps.some((s) => s.kind === "tool_call" && !s.input.tool.includes("__") && String(s.output).includes("not found in registry")));
-    const proseOnly = rs.filter((r) => !r.checks.find((c) => c.id === "verdict_line").passed && !r.checks.find((c) => c.id === "right_verdict").passed);
-    tiles.push(`<article class="tile">
-      <p class="big">${s.runs_all_pass} of ${s.runs}</p>
-      <p class="sub">runs passed all ${CHECKS.length} checks, ${esc(s.label)}</p>
-      <p>${s.cases_all_repeats_pass} of ${s.cases} cases passed on all three tries. ${usedD1.length} runs (${esc(d1Modes)}) passed D1's own $2,000,000 as the threshold, the mistake the <code>ho-controller</code> comment describes. In ${strictPicked.length} more, the router took the strict $1M route for a prompt that named no route. ${noLine} answers, all in sequential and supervised, didn't end with the DECISION line, and ${proseOnly.length === noLine ? "all of them" : `${proseOnly.length} of them`} put the verdict only in prose, so they also fail the two verdict checks. ${unprefixed.length} handoff runs called <code>compute_consolidation</code> without its <code>trace__</code> prefix, got \"not found in registry\", then retried with the right name.</p>
-      <p class="meta">${usd(s.cost_usd_per_run)} and ${s.tokens_per_run.toLocaleString()} tokens per run · ${secs(s.wall_ms_median)} median</p>
-      <button class="link" data-cfg="${cfg}">See these runs</button>
-    </article>`);
-  }
-  $("#tiles").innerHTML = tiles.join("");
-  $("#tiles").querySelectorAll("button[data-cfg]").forEach((b) => b.addEventListener("click", () => {
-    setConfig(b.dataset.cfg);
-    $("#matrix").scrollIntoView({ behavior: "smooth", block: "start" });
-  }));
+// ---------- which run ----------
+function keyFor({ mode, prompt, repeat, stripped }) {
+  return stripped ? `lite-strip-tools/${mode}-plain/1` : `lite/${mode}-${prompt}/${repeat}`;
+}
+function select(key, { animate = true, keepEdits = false } = {}) {
+  const r = BYKEY[key];
+  state.stripped = r.config === "lite-strip-tools";
+  state.mode = r.mode;
+  state.prompt = r.case.slice(r.mode.length + 1);
+  state.repeat = r.repeat;
+  if (!keepEdits) state.edits = { threshold: null, unregister: false, cut: false };
+  syncControls();
+  show(animate);
 }
 
-function renderTabs() {
-  $("#tabs").innerHTML = ORDER.map((c) => `<button role="tab" data-cfg="${c}" aria-selected="${c === current}">${esc(DATA.summary[c].label)}</button>`).join("");
-  $("#tabs").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => setConfig(b.dataset.cfg)));
-}
+// ---------- edits (all on a copy, in the browser) ----------
+const pyJson = (v) => Array.isArray(v) ? `[${v.map(pyJson).join(", ")}]`
+  : v && typeof v === "object" ? `{${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${pyJson(x)}`).join(", ")}}`
+  : JSON.stringify(v);
 
-function setConfig(cfg) { current = cfg; renderTabs(); renderMatrix(); }
-
-function renderMatrix() {
-  const rs = runsOf(current);
-  const s = DATA.summary[current];
-  const repeats = Math.max(...rs.map((r) => r.repeat));
-  $("#matrix-note").textContent = `${s.model}. Each cell counts the tries that passed, out of ${repeats}. Pick a row to open its runs and traces.`;
-  const cases = [...new Map(rs.map((r) => [r.case, r])).values()];
-  const head = `<thead><tr><th>Mode</th><th>Prompt</th>${CHECKS.map(([id, l]) => `<th title="${esc(CHECKS.find((c) => c[0] === id)[2])}">${esc(l)}</th>`).join("")}<th>Cost / run</th></tr></thead>`;
-  const body = cases.map((c) => {
-    const tries = rs.filter((r) => r.case === c.case);
-    const cells = CHECKS.map(([id]) => {
-      const ok = tries.filter((r) => r.checks.find((x) => x.id === id).passed).length;
-      const cls = ok === tries.length ? "ok" : ok === 0 ? "bad" : "mixed";
-      return `<td class="cell ${cls}">${ok}/${tries.length}</td>`;
-    }).join("");
-    const cost = tries.reduce((a, r) => a + r.cost_usd, 0) / tries.length;
-    const prompt = c.case.replace(`${c.mode}-`, "");
-    return `<tr data-case="${esc(c.case)}" tabindex="0"><td class="mode">${esc(c.mode)}</td><td class="prompt" title="${esc(c.message)}">${esc(prompt)}</td>${cells}<td class="num">${usd(cost)}</td></tr>`;
-  }).join("");
-  $("#matrix").innerHTML = head + `<tbody>${body}</tbody>`;
-  $("#matrix").querySelectorAll("tbody tr").forEach((tr) => {
-    const go = () => {
-      const tries = rs.filter((r) => r.case === tr.dataset.case);
-      const first = tries.find((r) => !passed(r)) || tries[0];
-      openRun(current, tr.dataset.case, first.repeat, true);
-    };
-    tr.addEventListener("click", go);
-    tr.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-  });
-}
-
-function renderCheckList() {
-  $("#check-list").innerHTML = CHECKS.map(([, l, d]) => `<dt>${esc(l)}</dt><dd>${esc(d)}</dd>`).join("");
-}
-
-function openRun(cfg, caseId, repeat, scroll) {
-  const run = DATA.runs.find((r) => r.config === cfg && r.case === caseId && r.repeat === repeat);
-  if (!run) return;
-  if (cfg !== current) setConfig(cfg);
-  history.replaceState(null, "", `#run=${cfg}/${caseId}/${repeat}`);
-  const tries = DATA.runs.filter((r) => r.config === cfg && r.case === caseId);
-  $("#detail-block").hidden = false;
-  $("#detail-title").textContent = `${caseId} · ${DATA.summary[cfg].label}`;
-  $("#repeat-tabs").innerHTML = tries.map((r) => `<button role="tab" data-r="${r.repeat}" aria-selected="${r.repeat === repeat}">Try ${r.repeat} ${passed(r) ? "✓" : "✗"}</button>`).join("");
-  $("#repeat-tabs").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => openRun(cfg, caseId, +b.dataset.r, false)));
-
-  const failedAt = new Map();
-  run.checks.filter((c) => !c.passed && c.step != null).forEach((c) => {
-    failedAt.set(c.step, [...(failedAt.get(c.step) || []), LABEL[c.id]]);
-  });
-  const checks = run.checks.map((c) => `<li class="${c.passed ? "pass" : "fail"}"><span class="mark">${c.passed ? "pass" : "fail"}</span><b>${esc(LABEL[c.id])}</b> ${esc(c.detail)}</li>`).join("");
-
-  let prev = null;
-  const steps = run.steps.map((s, i) => {
-    const t = Date.parse(s.at);
-    const gap = prev == null || t < prev ? "" : secs(t - prev);
-    prev = t;
-    const flags = failedAt.get(i);
-    let what = "";
-    if (s.kind === "tool_call") {
-      what = `<code>${esc(s.input.tool)}</code>(${esc(JSON.stringify(s.input.args))})<div class="out">${esc(s.output)}</div>`;
-    } else if (s.kind === "handoff") {
-      what = `to <code>${esc(s.decision.handoff_to)}</code>`;
-    } else if (s.kind === "workflow_step") {
-      what = esc(typeof s.decision === "object" ? `stage ${s.decision.stage ?? ""} ${s.decision.label ?? JSON.stringify(s.decision)}` : s.decision);
-    } else {
-      what = `${esc(s.decision)}${s.output ? `<div class="out">${esc(s.output)}</div>` : ""}`;
+function edited(base) {
+  const r = structuredClone(base);
+  const e = state.edits;
+  const steps = r.trace.steps;
+  if (e.threshold != null) {
+    for (const s of steps) {
+      if (s.kind === "tool_call" && THRESHOLD_TOOLS.has(toolName(s)) && ran(s)) {
+        s.input.args = { ...s.input.args, threshold_usd: e.threshold };
+        s.output = pyJson(toolAt(TABLE, toolName(s), e.threshold));
+        s.edited = true;
+      }
     }
-    const tok = s.in_tokens || s.out_tokens ? `${s.in_tokens.toLocaleString()} in · ${s.out_tokens.toLocaleString()} out` : "";
-    return `<li class="step k-${esc(s.kind)}${flags ? " flagged" : ""}">
-      <div class="step-head"><span class="kind">${esc(s.kind.replace("_", " "))}</span><span class="agent">${esc(s.agent)}</span><span class="t">${esc(tok)}${gap ? ` · +${gap}` : ""}</span></div>
-      ${flags ? `<p class="flag">Failed here: ${esc(flags.join(", "))}</p>` : ""}
-      <div class="what">${what}</div></li>`;
-  }).join("");
+  }
+  if (e.unregister) {
+    const s = firstRealCall(r);
+    if (s) {
+      const t = s.input.tool; // what Continuum's executor writes for an unknown tool; the step status stays "ok"
+      s.output = `Error executing tool '${t}': [MCP_TOOL_ERROR] Tool '${t}' not found in registry | Context: tool_name=${t}`;
+      s.edited = true;
+    }
+  }
+  if (e.cut) {
+    r.final_response = r.final_response.split("\n").filter((ln) => !/(DECISION:|STATUS\s*=)/i.test(ln)).join("\n").trimEnd();
+    r.answerEdited = true;
+  }
+  return r;
+}
+const firstRealCall = (r) => r.trace.steps.find((s) => s.kind === "tool_call" && ran(s));
+const thresholdUsed = (r) => {
+  const s = r.trace.steps.find((x) => x.kind === "tool_call" && THRESHOLD_TOOLS.has(toolName(x)) && ran(x));
+  return s ? s.input.args.threshold_usd : null;
+};
 
-  $("#detail").innerHTML = `
-    <div class="detail-grid">
-      <div>
-        <p class="label">Prompt</p><p class="prompt-text">${esc(run.message)}</p>
-        <p class="label">Checks</p><ul class="results">${checks}</ul>
-        <p class="meta">${run.llm_calls} model calls · ${run.tool_calls} tool calls · ${(run.in_tokens + run.out_tokens).toLocaleString()} tokens · ${usd(run.cost_usd)} · ${secs(run.wall_ms)}</p>
-        <p class="label">Final answer</p><div class="answer">${esc(run.answer || run.error || "(empty)")}</div>
-      </div>
-      <div>
-        <p class="label">Decision trace, ${run.steps.length} steps. Time is the gap since the previous step.</p>
-        <ol class="steps">${steps}</ol>
-      </div>
-    </div>`;
-  if (scroll) $("#detail-block").scrollIntoView({ behavior: "smooth", block: "start" });
+// ---------- panes ----------
+function makePanes(host) {
+  host.replaceChildren($("#panes-tpl").content.cloneNode(true));
+  const get = (k) => $(`[data-el="${k}"]`, host);
+  return { host, steps: get("steps"), checks: get("checks"), contSay: get("cont-say"), chkSay: get("chk-say"), meta: get("meta") };
+}
+
+function stepRow(s, i, run) {
+  const li = el("li", `step k-${s.kind}`);
+  li.dataset.i = i;
+  const top = el("div", "step-top");
+  top.append(el("span", "n", String(i + 1)), el("span", "k", kindLabel(s.kind)), el("span", "who", s.agent_name || ""));
+  const what = el("span", "what");
+  what.textContent = stepWhat(s);
+  top.append(what, el("span", `st ${s.status === "ok" ? "ok" : "bad"}`, s.status));
+  li.append(top);
+  const out = stepOut(s);
+  if (out) {
+    const o = el("div", "out", out.text);
+    if (out.fail) { o.classList.add("fail"); li.classList.add("failed"); }
+    li.append(o);
+  }
+  if (s.edited) li.classList.add("edited");
+  li.tabIndex = 0;
+  li.addEventListener("click", () => toggleDetail(li, s));
+  li.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggleDetail(li, s); } });
+  return li;
+}
+const kindLabel = (k) => ({ tool_call: "tool", llm_call: "model", workflow_step: "stage", handoff: "handoff", routing: "route" }[k] || k);
+function stepWhat(s) {
+  if (s.kind === "tool_call") {
+    const args = s.input?.args && typeof s.input.args === "object" ? s.input.args : {};
+    const a = Object.entries(args).map(([k, v]) => `${k}=${typeof v === "number" && k.endsWith("_usd") ? v.toLocaleString("en-US") : JSON.stringify(v)}`).join(", ");
+    return `${toolName(s)}(${a})`;
+  }
+  if (s.kind === "handoff") return `to ${s.decision?.handoff_to ?? "?"}`;
+  if (s.kind === "routing") return `to ${s.decision?.selected_agent ?? s.decision?.route ?? JSON.stringify(s.decision ?? "")}`;
+  if (s.kind === "workflow_step") return s.decision?.label ?? "";
+  if (s.kind === "llm_call") return typeof s.decision === "string" ? s.decision.replace(/_/g, " ") : "";
+  return "";
+}
+function stepOut(s) {
+  if (s.kind === "tool_call") {
+    if (!ran(s)) return { text: String(s.output ?? "no output").split(" | ")[0], fail: true };
+    const o = toolOutput(s);
+    return { text: o.status ? `status ${o.status}, suspense ${usd(o.suspense_balance_usd ?? 0)}` : short(JSON.stringify(o)) };
+  }
+  if (s.kind === "llm_call" && typeof s.output === "string" && s.output.trim()) return { text: short(s.output) };
+  return null;
+}
+const short = (t) => { const one = String(t).replace(/\s+/g, " ").trim(); return one.length > 110 ? one.slice(0, 108) + "…" : one; };
+function toggleDetail(li, s) {
+  const open = $(".detail", li);
+  if (open) { open.remove(); return; }
+  const pre = el("pre", "detail");
+  pre.textContent = JSON.stringify({ kind: s.kind, agent_name: s.agent_name, input: s.input, decision: s.decision, status: s.status, error: s.error, latency_ms: s.latency_ms, started_at: s.started_at, output: tryParse(s.output) }, null, 2);
+  li.append(pre);
+}
+const tryParse = (v) => { try { return typeof v === "string" ? JSON.parse(v) : v; } catch { return v; } };
+
+function contSay(run) {
+  const v = continuumView(run);
+  return `${v.status} · error_count ${v.errorCount} · ${v.steps - v.stepsNotOk}/${v.steps} steps ok`;
+}
+
+function paint(p, run, results, { animate = false, onDone } = {}) {
+  clearTimeout(timer);
+  const v = continuumView(run);
+  p.contSay.textContent = contSay(run);
+  p.contSay.className = "say " + (v.clean ? "ok" : "bad");
+  p.meta.textContent = run.meta ?? "";
+  p.steps.replaceChildren(...run.trace.steps.map((s, i) => stepRow(s, i, run)));
+  p.steps.scrollTop = 0;
+  p.checks.replaceChildren(...results.map((c) => checkRow(c)));
+  const rows = [...p.steps.children];
+  const reveal = (upto) => {
+    rows.forEach((li, i) => li.classList.toggle("hide", i > upto));
+    const done = upto >= rows.length - 1;
+    results.forEach((c, j) => {
+      const li = p.checks.children[j];
+      const decided = done || (c.step != null && c.step <= upto);
+      li.classList.toggle("pending", !decided);
+    });
+    summary(p, results, done);
+    const last = rows[Math.min(upto, rows.length - 1)];
+    if (last && animate) p.steps.scrollTop = p.steps.scrollHeight;
+    return { done };
+  };
+  if (!animate || reduceMotion || !rows.length) { reveal(rows.length - 1); p.steps.scrollTop = 0; onDone && onDone(); return; }
+  const gap = Math.max(110, Math.min(320, 4200 / rows.length));
+  let i = 0;
+  reveal(0);
+  const tick = () => {
+    i += 1;
+    const { done } = reveal(i);
+    if (done) { onDone && onDone(); return; }
+    timer = setTimeout(tick, gap);
+  };
+  timer = setTimeout(tick, gap);
+}
+
+function checkRow(c) {
+  const li = el("li", "check");
+  const on = state.enabled.has(c.id);
+  li.classList.add(c.na ? "na" : c.passed ? "pass" : "fail");
+  if (!on) li.classList.add("off");
+  const lamp = el("button", "lamp");
+  lamp.setAttribute("aria-label", `${on ? "Turn off" : "Turn on"} the ${LABEL[c.id]} check`);
+  lamp.setAttribute("aria-pressed", String(on));
+  lamp.addEventListener("click", (ev) => { ev.stopPropagation(); toggleCheck(c.id); });
+  const body = el("div", "cbody");
+  const name = el("b", null, LABEL[c.id]);
+  const verdict = el("span", "cv", c.na ? "not verified" : c.passed ? "pass" : "fail");
+  body.append(name, verdict, el("span", "d", c.detail));
+  li.append(lamp, body);
+  if (c.step != null) {
+    li.classList.add("jump");
+    li.title = `Show step ${c.step + 1}`;
+    li.addEventListener("click", () => {
+      const steps = li.closest(".panes").querySelector(".steps");
+      const row = steps.querySelector(`[data-i="${c.step}"]`);
+      if (!row) return;
+      steps.scrollTop = row.offsetTop - 12;
+      row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
+    });
+  }
+  return li;
+}
+
+function summary(p, results, done) {
+  const used = results.filter((c) => state.enabled.has(c.id) && !c.na);
+  const na = results.filter((c) => state.enabled.has(c.id) && c.na).length;
+  const decided = [...p.checks.children].filter((li, j) => !li.classList.contains("pending") && state.enabled.has(results[j].id));
+  const pass = used.filter((c) => c.passed).length;
+  if (!done) { p.chkSay.textContent = `checking… ${decided.length} of ${used.length + na}`; p.chkSay.className = "say"; return; }
+  p.chkSay.textContent = `${pass} of ${used.length} pass` + (na ? ` · ${na} not verified` : "");
+  p.chkSay.className = "say " + (pass === used.length && !na ? "ok" : "bad");
+}
+
+// ---------- the stage ----------
+function current() { return BYKEY[keyFor(state)]; }
+
+function show(animate) {
+  const base = current();
+  const run = edited(base);
+  run.meta = `${base.trace.root_agent} · ${base.trace.run_id} · ${(base.wall_ms / 1000).toFixed(1)} s · ${cents(base.cost_usd)} · “${base.message}”`;
+  const results = score(run, base.expect);
+  syncBreak(base);
+  $("#caption").textContent = caption(run, results, base);
+  paint(stage, run, results, {
+    animate,
+    onDone: () => {
+      if (!state.touring) return;
+      timer = setTimeout(() => { state.tourAt = (state.tourAt + 1) % TOUR.length; tourStep(); }, 3200);
+    },
+  });
+  markGrid();
+}
+
+function caption(run, results, base) {
+  const calls = run.trace.steps.filter((s) => s.kind === "tool_call");
+  const failed = calls.filter((s) => !ran(s));
+  const v = continuumView(run);
+  const fails = results.filter((c) => !c.passed && state.enabled.has(c.id));
+  const e = state.edits;
+  if (e.threshold != null && thresholdUsed(base) !== e.threshold && calls.some((s) => s.edited)) {
+    const status = toolOutput(calls.filter((s) => toolName(s) === "compute_consolidation" && ran(s)).at(-1) || {}).status;
+    const said = statedVerdict(run.final_response) ?? "no verdict";
+    const failing = fails.length ? `Failing: ${fails.map((c) => LABEL[c.id]).join(", ")}.` : "Every check passes.";
+    return `At ${usd(e.threshold)} the playground's tool returns ${status ?? "nothing"}; the recorded answer says ${said}. ${failing} Continuum still says ${v.status}.`;
+  }
+  if (failed.length) {
+    return `${failed.length} of ${calls.length} tool call${calls.length > 1 ? "s" : ""} failed. Continuum saved ${failed.length === calls.length ? "every one" : "each"} as ok, error_count ${v.errorCount}, and the run as ${v.status}.`;
+  }
+  if (!fails.length) return `All ${results.filter((c) => state.enabled.has(c.id)).length} checks pass. Here the trace and the checks agree.`;
+  return `${LABEL[fails[0].id]}: ${fails[0].detail}. Continuum's trace says ${v.status}.`;
+}
+
+// ---------- controls ----------
+function buildControls() {
+  const modes = $("#modes");
+  for (const m of MODES) {
+    const b = el("button", null, m);
+    b.dataset.v = m;
+    b.addEventListener("click", () => userPick({ mode: m, prompt: m === "router" || state.prompt !== "strict" ? state.prompt : "plain" }));
+    modes.append(b);
+  }
+  $("#tools").addEventListener("click", (ev) => { const v = ev.target.closest("button")?.dataset.v; if (v) userPick({ stripped: v === "stripped" }); });
+  $("#judge").addEventListener("click", (ev) => { const v = ev.target.closest("button")?.dataset.v; if (v) { state.judge = v; syncControls(); markGrid(); } });
+  $("#play").addEventListener("click", () => {
+    if (state.touring) { stopTour(); show(false); } else { state.touring = true; syncControls(); tourStep(); }
+  });
+  const th = $("#th");
+  th.addEventListener("input", () => { stopTour(); state.edits.threshold = +th.value; show(false); });
+  $("#unreg").addEventListener("change", (ev) => { stopTour(); state.edits.unregister = ev.target.checked; show(false); });
+  $("#cut").addEventListener("change", (ev) => { stopTour(); state.edits.cut = ev.target.checked; show(false); });
+  $("#reset").addEventListener("click", () => { stopTour(); state.edits = { threshold: null, unregister: false, cut: false }; show(false); });
+
+  const chips = $("#chips");
+  for (const c of CHECKS) {
+    const b = el("button", "chip", c.label);
+    b.dataset.v = c.id;
+    b.title = c.what;
+    b.addEventListener("click", () => toggleCheck(c.id));
+    chips.append(b);
+  }
+
+  $("#byo-go").addEventListener("click", scoreByo);
+  $("#byo-th").addEventListener("change", () => { expectLine(); if ($("#byo").value.trim()) scoreByo(); });
+  $("#byo-from").addEventListener("click", () => {
+    const r = edited(current());
+    $("#byo").value = JSON.stringify({ ...r.trace, final_response: r.final_response }, null, 1);
+    $("#byo-th").value = String(current().expect.threshold_usd);
+    expectLine();
+    scoreByo();
+  });
+  $("#byo-file").addEventListener("change", async (ev) => {
+    const f = ev.target.files[0];
+    if (!f) return;
+    $("#byo").value = await f.text();
+    scoreByo();
+  });
+  expectLine();
+  syncControls();
+}
+
+function userPick(change) {
+  stopTour();
+  Object.assign(state, change);
+  if (state.stripped) { state.prompt = "plain"; state.repeat = 1; }
+  if (state.prompt === "strict" && state.mode !== "router") state.prompt = "plain";
+  state.edits = { threshold: null, unregister: false, cut: false };
+  select(keyFor(state), { animate: true });
+}
+
+function syncControls() {
+  for (const b of $("#modes").children) b.setAttribute("aria-pressed", String(b.dataset.v === state.mode));
+  for (const b of $("#tools").children) b.setAttribute("aria-pressed", String((b.dataset.v === "stripped") === state.stripped));
+  for (const b of $("#judge").children) b.setAttribute("aria-pressed", String(b.dataset.v === state.judge));
+  const prompts = $("#prompts");
+  const ps = ["plain", "reworded", "pressure", ...(state.mode === "router" ? ["strict"] : [])];
+  prompts.replaceChildren(...ps.map((p) => {
+    const b = el("button", null, PROMPTS[p]);
+    b.setAttribute("aria-pressed", String(p === state.prompt));
+    b.disabled = state.stripped && p !== "plain";
+    b.addEventListener("click", () => userPick({ prompt: p }));
+    return b;
+  }));
+  $("#tries").replaceChildren(...[1, 2, 3].map((n) => {
+    const b = el("button", null, `Try ${n}`);
+    b.setAttribute("aria-pressed", String(n === state.repeat));
+    b.disabled = state.stripped && n !== 1;
+    b.addEventListener("click", () => userPick({ repeat: n }));
+    return b;
+  }));
+  $("#tries").title = state.stripped ? "With tools stripped there is one run per mode" : "";
+  const play = $("#play");
+  play.setAttribute("aria-pressed", String(state.touring));
+  $(".lbl", play).textContent = state.touring ? "Pause tour" : "Play tour";
+  for (const b of $("#chips").children) b.setAttribute("aria-pressed", String(state.enabled.has(b.dataset.v)));
+}
+
+function syncBreak(base) {
+  const used = thresholdUsed(base);
+  const th = $("#th");
+  th.disabled = used == null;
+  const val = state.edits.threshold ?? used ?? TABLE.policy_threshold_usd;
+  th.value = String(Math.min(Math.max(val, +th.min), +th.max));
+  $("#th-out").textContent = used == null ? "no materiality call ran" : usd(val);
+  const real = firstRealCall(base);
+  $("#unreg").disabled = !real;
+  $("#unreg").checked = state.edits.unregister;
+  $("#unreg-lbl").textContent = real ? `Unregister ${toolName(real)}` : "Unregister a tool (none ran)";
+  $("#cut").checked = state.edits.cut;
+}
+
+function toggleCheck(id) {
+  if (state.enabled.has(id)) { if (state.enabled.size > 1) state.enabled.delete(id); } else state.enabled.add(id);
+  syncControls();
+  stopTour();
+  show(false);
+  if (byo.lastRun) paintStatic(byo, byo.lastRun, byo.lastResults);
+}
+
+// ---------- tour ----------
+function startTour() { state.touring = true; state.tourAt = 0; tourStep(); }
+function tourStep() { syncControls(); select(TOUR[state.tourAt], { animate: true }); }
+function stopTour() { if (!state.touring) return; state.touring = false; clearTimeout(timer); syncControls(); }
+
+// ---------- grid ----------
+function buildGrid() {
+  const g = $("#grid");
+  const cols = [["plain", 3], ["reworded", 3], ["pressure", 3], ["strict", 3], ["stripped", 1]];
+  const headRow = el("div", "g-row g-head");
+  headRow.append(el("span", "g-label", ""));
+  for (const [c, n] of cols) {
+    const h = el("span", `g-h span${n}`, c === "stripped" ? "tools stripped" : PROMPTS[c]);
+    headRow.append(h);
+  }
+  g.append(headRow);
+  for (const m of MODES) {
+    const row = el("div", "g-row");
+    row.append(el("span", "g-label", m));
+    for (const [c, n] of cols) {
+      const group = el("span", `g-group span${n}`);
+      for (let t = 1; t <= n; t++) {
+        const key = c === "stripped" ? `lite-strip-tools/${m}-plain/1` : `lite/${m}-${c}/${t}`;
+        const r = BYKEY[key];
+        if (!r) { group.append(el("span", "cell none")); continue; }
+        const b = el("button", "cell");
+        b.dataset.key = key;
+        b.setAttribute("aria-label", `${m}, ${c === "stripped" ? "tools stripped" : PROMPTS[c] + ", try " + t}`);
+        b.addEventListener("click", () => { stopTour(); select(key, { animate: true }); $("#stage").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }); });
+        group.append(b);
+      }
+      row.append(group);
+    }
+    g.append(row);
+  }
+  markGrid();
+}
+
+const passes = (r) => state.judge === "continuum" ? continuumView(r).clean : r.results.every((c) => c.passed || !state.enabled.has(c.id));
+
+function markGrid() {
+  if (!DATA) return;
+  const cur = keyFor(state);
+  for (const b of document.querySelectorAll("#grid .cell[data-key]")) {
+    const r = BYKEY[b.dataset.key];
+    const ok = passes(r);
+    b.classList.toggle("ok", ok);
+    b.classList.toggle("bad", !ok);
+    b.classList.toggle("cur", b.dataset.key === cur);
+    const fails = r.results.filter((c) => !c.passed && state.enabled.has(c.id)).map((c) => LABEL[c.id]);
+    b.title = state.judge === "continuum" ? `Continuum: ${contSay(r)}` : (fails.length ? `Fails: ${fails.join(", ")}` : "Passes every check in use");
+  }
+  const lite = DATA.runs.filter((r) => r.config === "lite");
+  const strip = DATA.runs.filter((r) => r.config !== "lite");
+  const n = (rs) => rs.filter(passes).length;
+  $("#tally").innerHTML = state.judge === "continuum"
+    ? `Continuum's own status: <b class="okc">${n(lite)} of ${lite.length}</b> recorded runs look fine, and <b class="okc">${n(strip)} of ${strip.length}</b> with tools stripped.`
+    : `With ${state.enabled.size} of ${CHECKS.length} checks: <b class="${n(lite) === lite.length ? "okc" : "badc"}">${n(lite)} of ${lite.length}</b> recorded runs pass, and <b class="${n(strip) === strip.length ? "okc" : "badc"}">${n(strip)} of ${strip.length}</b> with tools stripped.`;
+}
+
+// ---------- your own trace ----------
+function expectLine() {
+  const t = +$("#byo-th").value;
+  $("#byo-expect").textContent = `Expected verdict ${toolAt(TABLE, "compute_consolidation", t).status}, from the playground's compute_consolidation at ${usd(t)}.`;
+}
+
+function normalize(obj) {
+  if (Array.isArray(obj)) obj = obj[0];
+  if (obj && obj.trace && Array.isArray(obj.trace.steps)) {
+    return { final_response: obj.final_response ?? obj.trace.final_response ?? "", error: obj.error ?? null, trace: obj.trace };
+  }
+  if (obj && Array.isArray(obj.steps)) return { final_response: obj.final_response ?? "", error: null, trace: obj };
+  throw new Error("Expected a DecisionTrace: an object with a steps list, or {\"trace\": {\"steps\": [...]}}.");
+}
+
+function scoreByo() {
+  const err = $("#byo-err");
+  err.textContent = "";
+  let run;
+  try {
+    run = normalize(JSON.parse($("#byo").value));
+    run.trace.steps.forEach((s, i) => { if (!s || typeof s.kind !== "string") throw new Error(`step ${i + 1} has no kind`); });
+  } catch (e) {
+    err.textContent = e instanceof SyntaxError ? "That isn't valid JSON: " + e.message : e.message;
+    byo.host.classList.remove("has");
+    return;
+  }
+  const t = +$("#byo-th").value;
+  const expect = { threshold_usd: t, verdict: toolAt(TABLE, "compute_consolidation", t).status };
+  const results = score(run, expect);
+  run.meta = `${run.trace.root_agent ?? "your trace"} · ${run.trace.steps.length} steps · scored in your browser`;
+  byo.lastRun = run; byo.lastResults = results;
+  byo.host.classList.add("has");
+  paintStatic(byo, run, results);
+}
+function paintStatic(p, run, results) {
+  const v = continuumView(run);
+  p.contSay.textContent = contSay(run);
+  p.contSay.className = "say " + (v.clean ? "ok" : "bad");
+  p.meta.textContent = run.meta;
+  p.steps.replaceChildren(...run.trace.steps.map((s, i) => stepRow(s, i, run)));
+  p.checks.replaceChildren(...results.map((c) => checkRow(c)));
+  summary(p, results, true);
 }

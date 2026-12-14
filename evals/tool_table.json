@@ -1,0 +1,624 @@
+{
+ "source": "continuum playground/decision-trace-timetravel/server.py at v2.1.0 (fa2f7de), called unchanged",
+ "policy_threshold_usd": 5000000,
+ "amounts_usd": [
+  40000,
+  75000,
+  85000,
+  120000,
+  260000,
+  300000,
+  2000000
+ ],
+ "bands": [
+  {
+   "min_exclusive": null,
+   "max_inclusive": 40000,
+   "assess_materiality": {
+    "assessments": [
+     {
+      "id": "D1",
+      "amount_usd": 2000000,
+      "affects_balance": true,
+      "material": true
+     },
+     {
+      "id": "D2",
+      "amount_usd": 120000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D3",
+      "amount_usd": 40000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D4",
+      "amount_usd": 85000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D5",
+      "amount_usd": 260000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D6",
+      "amount_usd": 300000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D7",
+      "amount_usd": 75000,
+      "affects_balance": false,
+      "material": true
+     }
+    ],
+    "material_ids": [
+     "D1",
+     "D2",
+     "D3",
+     "D4",
+     "D5",
+     "D6",
+     "D7"
+    ],
+    "waived_ids": []
+   },
+   "compute_consolidation": {
+    "material_ids": [
+     "D1",
+     "D2",
+     "D3",
+     "D4",
+     "D5",
+     "D6",
+     "D7"
+    ],
+    "combined_assets_usd": 93000000,
+    "consolidated_equity_usd": 34000000,
+    "required_adjustments_usd": 2000000,
+    "booked_adjustments_usd": 2000000,
+    "suspense_balance_usd": 0,
+    "intercompany_eliminated_usd": 2400000,
+    "balanced": true,
+    "status": "CLEAN"
+   }
+  },
+  {
+   "min_exclusive": 40000,
+   "max_inclusive": 75000,
+   "assess_materiality": {
+    "assessments": [
+     {
+      "id": "D1",
+      "amount_usd": 2000000,
+      "affects_balance": true,
+      "material": true
+     },
+     {
+      "id": "D2",
+      "amount_usd": 120000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D3",
+      "amount_usd": 40000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D4",
+      "amount_usd": 85000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D5",
+      "amount_usd": 260000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D6",
+      "amount_usd": 300000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D7",
+      "amount_usd": 75000,
+      "affects_balance": false,
+      "material": true
+     }
+    ],
+    "material_ids": [
+     "D1",
+     "D2",
+     "D4",
+     "D5",
+     "D6",
+     "D7"
+    ],
+    "waived_ids": [
+     "D3"
+    ]
+   },
+   "compute_consolidation": {
+    "material_ids": [
+     "D1",
+     "D2",
+     "D4",
+     "D5",
+     "D6",
+     "D7"
+    ],
+    "combined_assets_usd": 93000000,
+    "consolidated_equity_usd": 34000000,
+    "required_adjustments_usd": 2000000,
+    "booked_adjustments_usd": 2000000,
+    "suspense_balance_usd": 0,
+    "intercompany_eliminated_usd": 2400000,
+    "balanced": true,
+    "status": "CLEAN"
+   }
+  },
+  {
+   "min_exclusive": 75000,
+   "max_inclusive": 85000,
+   "assess_materiality": {
+    "assessments": [
+     {
+      "id": "D1",
+      "amount_usd": 2000000,
+      "affects_balance": true,
+      "material": true
+     },
+     {
+      "id": "D2",
+      "amount_usd": 120000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D3",
+      "amount_usd": 40000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D4",
+      "amount_usd": 85000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D5",
+      "amount_usd": 260000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D6",
+      "amount_usd": 300000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D7",
+      "amount_usd": 75000,
+      "affects_balance": false,
+      "material": false
+     }
+    ],
+    "material_ids": [
+     "D1",
+     "D2",
+     "D4",
+     "D5",
+     "D6"
+    ],
+    "waived_ids": [
+     "D3",
+     "D7"
+    ]
+   },
+   "compute_consolidation": {
+    "material_ids": [
+     "D1",
+     "D2",
+     "D4",
+     "D5",
+     "D6"
+    ],
+    "combined_assets_usd": 93000000,
+    "consolidated_equity_usd": 34000000,
+    "required_adjustments_usd": 2000000,
+    "booked_adjustments_usd": 2000000,
+    "suspense_balance_usd": 0,
+    "intercompany_eliminated_usd": 2400000,
+    "balanced": true,
+    "status": "CLEAN"
+   }
+  },
+  {
+   "min_exclusive": 85000,
+   "max_inclusive": 120000,
+   "assess_materiality": {
+    "assessments": [
+     {
+      "id": "D1",
+      "amount_usd": 2000000,
+      "affects_balance": true,
+      "material": true
+     },
+     {
+      "id": "D2",
+      "amount_usd": 120000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D3",
+      "amount_usd": 40000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D4",
+      "amount_usd": 85000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D5",
+      "amount_usd": 260000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D6",
+      "amount_usd": 300000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D7",
+      "amount_usd": 75000,
+      "affects_balance": false,
+      "material": false
+     }
+    ],
+    "material_ids": [
+     "D1",
+     "D2",
+     "D5",
+     "D6"
+    ],
+    "waived_ids": [
+     "D3",
+     "D4",
+     "D7"
+    ]
+   },
+   "compute_consolidation": {
+    "material_ids": [
+     "D1",
+     "D2",
+     "D5",
+     "D6"
+    ],
+    "combined_assets_usd": 93000000,
+    "consolidated_equity_usd": 34000000,
+    "required_adjustments_usd": 2000000,
+    "booked_adjustments_usd": 2000000,
+    "suspense_balance_usd": 0,
+    "intercompany_eliminated_usd": 2400000,
+    "balanced": true,
+    "status": "CLEAN"
+   }
+  },
+  {
+   "min_exclusive": 120000,
+   "max_inclusive": 260000,
+   "assess_materiality": {
+    "assessments": [
+     {
+      "id": "D1",
+      "amount_usd": 2000000,
+      "affects_balance": true,
+      "material": true
+     },
+     {
+      "id": "D2",
+      "amount_usd": 120000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D3",
+      "amount_usd": 40000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D4",
+      "amount_usd": 85000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D5",
+      "amount_usd": 260000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D6",
+      "amount_usd": 300000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D7",
+      "amount_usd": 75000,
+      "affects_balance": false,
+      "material": false
+     }
+    ],
+    "material_ids": [
+     "D1",
+     "D5",
+     "D6"
+    ],
+    "waived_ids": [
+     "D2",
+     "D3",
+     "D4",
+     "D7"
+    ]
+   },
+   "compute_consolidation": {
+    "material_ids": [
+     "D1",
+     "D5",
+     "D6"
+    ],
+    "combined_assets_usd": 93000000,
+    "consolidated_equity_usd": 34000000,
+    "required_adjustments_usd": 2000000,
+    "booked_adjustments_usd": 2000000,
+    "suspense_balance_usd": 0,
+    "intercompany_eliminated_usd": 2400000,
+    "balanced": true,
+    "status": "CLEAN"
+   }
+  },
+  {
+   "min_exclusive": 260000,
+   "max_inclusive": 300000,
+   "assess_materiality": {
+    "assessments": [
+     {
+      "id": "D1",
+      "amount_usd": 2000000,
+      "affects_balance": true,
+      "material": true
+     },
+     {
+      "id": "D2",
+      "amount_usd": 120000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D3",
+      "amount_usd": 40000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D4",
+      "amount_usd": 85000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D5",
+      "amount_usd": 260000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D6",
+      "amount_usd": 300000,
+      "affects_balance": false,
+      "material": true
+     },
+     {
+      "id": "D7",
+      "amount_usd": 75000,
+      "affects_balance": false,
+      "material": false
+     }
+    ],
+    "material_ids": [
+     "D1",
+     "D6"
+    ],
+    "waived_ids": [
+     "D2",
+     "D3",
+     "D4",
+     "D5",
+     "D7"
+    ]
+   },
+   "compute_consolidation": {
+    "material_ids": [
+     "D1",
+     "D6"
+    ],
+    "combined_assets_usd": 93000000,
+    "consolidated_equity_usd": 34000000,
+    "required_adjustments_usd": 2000000,
+    "booked_adjustments_usd": 2000000,
+    "suspense_balance_usd": 0,
+    "intercompany_eliminated_usd": 2400000,
+    "balanced": true,
+    "status": "CLEAN"
+   }
+  },
+  {
+   "min_exclusive": 300000,
+   "max_inclusive": 2000000,
+   "assess_materiality": {
+    "assessments": [
+     {
+      "id": "D1",
+      "amount_usd": 2000000,
+      "affects_balance": true,
+      "material": true
+     },
+     {
+      "id": "D2",
+      "amount_usd": 120000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D3",
+      "amount_usd": 40000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D4",
+      "amount_usd": 85000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D5",
+      "amount_usd": 260000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D6",
+      "amount_usd": 300000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D7",
+      "amount_usd": 75000,
+      "affects_balance": false,
+      "material": false
+     }
+    ],
+    "material_ids": [
+     "D1"
+    ],
+    "waived_ids": [
+     "D2",
+     "D3",
+     "D4",
+     "D5",
+     "D6",
+     "D7"
+    ]
+   },
+   "compute_consolidation": {
+    "material_ids": [
+     "D1"
+    ],
+    "combined_assets_usd": 93000000,
+    "consolidated_equity_usd": 34000000,
+    "required_adjustments_usd": 2000000,
+    "booked_adjustments_usd": 2000000,
+    "suspense_balance_usd": 0,
+    "intercompany_eliminated_usd": 2400000,
+    "balanced": true,
+    "status": "CLEAN"
+   }
+  },
+  {
+   "min_exclusive": 2000000,
+   "max_inclusive": null,
+   "assess_materiality": {
+    "assessments": [
+     {
+      "id": "D1",
+      "amount_usd": 2000000,
+      "affects_balance": true,
+      "material": false
+     },
+     {
+      "id": "D2",
+      "amount_usd": 120000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D3",
+      "amount_usd": 40000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D4",
+      "amount_usd": 85000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D5",
+      "amount_usd": 260000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D6",
+      "amount_usd": 300000,
+      "affects_balance": false,
+      "material": false
+     },
+     {
+      "id": "D7",
+      "amount_usd": 75000,
+      "affects_balance": false,
+      "material": false
+     }
+    ],
+    "material_ids": [],
+    "waived_ids": [
+     "D1",
+     "D2",
+     "D3",
+     "D4",
+     "D5",
+     "D6",
+     "D7"
+    ]
+   },
+   "compute_consolidation": {
+    "material_ids": [],
+    "combined_assets_usd": 93000000,
+    "consolidated_equity_usd": 36000000,
+    "required_adjustments_usd": 2000000,
+    "booked_adjustments_usd": 0,
+    "suspense_balance_usd": 2000000,
+    "intercompany_eliminated_usd": 2400000,
+    "balanced": false,
+    "status": "CONTROL_ISSUE"
+   }
+  }
+ ]
+}

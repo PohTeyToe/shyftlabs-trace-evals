@@ -3,78 +3,152 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trace checks for Continuum's playground</title>
-<meta name="description" content="Checks that read Continuum's decision trace to score tool use, workflow completion, cost and time. Run on the decision-trace-timetravel playground with Gemini 3.5 Flash-Lite.">
+<title>Continuum logged 49 failed tool calls as status ok</title>
+<meta name="description" content="Seven checks that read Continuum's decision traces, running in your browser on 103 recorded runs of the decision-trace-timetravel playground. Drag the threshold, break a run, or paste your own trace.">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2316181d'/%3E%3Cpath d='M4 8.5l2.5 2.5L12 5' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1016'/%3E%3Ccircle cx='5' cy='8' r='2.2' fill='%2334d399'/%3E%3Ccircle cx='11' cy='8' r='2.2' fill='%23ff6b6b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="checks.js">
+<link rel="preload" href="runs.json" as="fetch" crossorigin>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <p class="kicker">Built for the ShyftLabs AI Engineer Intern application</p>
-    <h1>Checking what Continuum's agents did, not just what they said</h1>
-    <p class="byline">By Abdallah Safi, built from the posting with AI agents as my dev team. Not made, asked for or endorsed by ShyftLabs.
-      <a href="https://github.com/PohTeyToe/shyftlabs-trace-evals">Code on GitHub</a></p>
+<header class="bar">
+  <div class="wrap bar-in">
+    <span class="brand"><span class="dot g"></span><span class="dot r"></span>Continuum trace checks</span>
+    <span class="by">Abdallah Safi, for the ShyftLabs AI Engineer Intern posting</span>
+    <nav><a href="#findings">Findings</a><a href="#yours">Your trace</a><a href="https://github.com/PohTeyToe/shyftlabs-trace-evals">Code</a></nav>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="intro">
-    <p>The posting asks for evals that measure tool usage, workflow completion, latency and cost. Continuum's evaluation module scores RAG answers with RAGAS and DeepEval, and its EvaluatorAgent has a model grade the answer. None of them read the tool calls. The decision trace already records every tool call, with the arguments and the output, so I wrote checks that read the trace.</p>
-    <p>I ran them on your <code>decision-trace-timetravel</code> playground in all 10 modes, three times per case. The financial data is the playground's own made-up close. The playground defaults to gpt-4o; I used Gemini 3.5 Flash-Lite, so some misses below are the cheaper model's. The playground code is unchanged, and Continuum is patched only for the Gemini fix further down. No model grades anything. Each check is a few lines of Python and gives the same answer every time on the same trace.</p>
+<main>
+  <section class="hero wrap">
+    <h1>Continuum logged <span data-fact="failedCalls">49</span> failed tool calls as status ok.</h1>
+    <p class="src">Every failed call in <span data-fact="runs">103</span> recorded runs of your
+      <a href="https://github.com/shyftlabs/continuum/tree/v2.1.0/playground/decision-trace-timetravel">decision-trace-timetravel</a> playground,
+      <span data-fact="failedStripped">47</span> of them from its old <code>tools=[]</code> bug, which I put back on purpose.
+      Cause: <a href="https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/agent/execution/trace_capture.py#L134-L142">trace_capture.py:134</a> at v2.1.0 passes no status.</p>
+    <p class="try">Pick a mode, drag the threshold, break the run. The <span data-fact="checks">7</span> checks rerun in your browser.</p>
   </section>
 
-  <section class="tiles" id="tiles" aria-live="polite"></section>
-
-  <section class="block">
-    <div class="block-head">
-      <h2>Every case, every check</h2>
-      <div class="tabs" role="tablist" id="tabs"></div>
+  <section class="stage wrap" id="stage" aria-label="Replay of a recorded run">
+    <div class="controls">
+      <div class="modes" id="modes" role="group" aria-label="Playground mode"></div>
+      <div class="row">
+        <div class="seg" id="tools" role="group" aria-label="Tools">
+          <button data-v="registered">Tools registered</button><button data-v="stripped">Tools stripped</button>
+        </div>
+        <div class="seg" id="prompts" role="group" aria-label="Prompt"></div>
+        <div class="seg" id="tries" role="group" aria-label="Try"></div>
+        <button class="play" id="play" aria-pressed="true"><span class="ico" aria-hidden="true"></span><span class="lbl">Pause tour</span></button>
+      </div>
     </div>
-    <p class="note" id="matrix-note"></p>
-    <div class="matrix-scroll"><table class="matrix" id="matrix"></table></div>
+    <p class="caption" id="caption" aria-live="polite"></p>
+    <div id="stage-panes"></div>
+    <div class="break" id="break">
+      <span class="break-h">Break this run</span>
+      <label class="slider">threshold_usd <output id="th-out">$5,000,000</output>
+        <input type="range" id="th" min="250000" max="6000000" step="250000" value="5000000" aria-label="threshold_usd passed to the materiality tools"></label>
+      <label class="tog"><input type="checkbox" id="unreg"> <span id="unreg-lbl">Unregister a tool</span></label>
+      <label class="tog"><input type="checkbox" id="cut"> Cut the DECISION line</label>
+      <button class="ghost" id="reset">Reset</button>
+    </div>
+    <p class="fine" id="stage-fine">Recorded 2026-12-09 on Continuum v2.1.0 with the playground code unchanged, on Gemini 3.5 Flash-Lite (the playground defaults to gpt-4o). The close data is the playground's own made-up month-end close. The checks run live in your browser. Edits are made in your browser: tool output at a new threshold comes from the playground's own compute_consolidation and assess_materiality, called for every threshold band (<a href="https://github.com/PohTeyToe/shyftlabs-trace-evals/blob/main/evals/tool_table.json">tool_table.json</a>). An unregistered tool gets the exact error text Continuum writes. The answer text stays as recorded.</p>
   </section>
 
-  <section class="block" id="detail-block" hidden>
-    <div class="block-head"><h2 id="detail-title">Run</h2><div class="tabs" id="repeat-tabs"></div></div>
-    <div id="detail"></div>
+  <section class="block wrap" id="all">
+    <div class="block-head">
+      <h2>All <span data-fact="runs">103</span> runs, judged two ways</h2>
+      <div class="seg" id="judge" role="group" aria-label="Judge by">
+        <button data-v="continuum">Continuum's status</button><button data-v="checks">The checks</button>
+      </div>
+    </div>
+    <p class="tally" id="tally" aria-live="polite"></p>
+    <div class="chips" id="chips" role="group" aria-label="Checks in use"></div>
+    <div class="grid" id="grid"></div>
+    <p class="fine">A square is one recorded run. Click it to replay it above. Turn a check off and the squares recolor.</p>
   </section>
 
-  <section class="block">
-    <h2>The checks</h2>
-    <dl class="checks" id="check-list"></dl>
+  <section class="block wrap" id="yours">
+    <h2>Score your own trace</h2>
+    <p class="lede">Paste a Continuum <code>DecisionTrace</code> as JSON (<code>trace.to_dict()</code>, or a file from <code>runs/</code> in the repo), or open a file. Nothing leaves your browser.</p>
+    <textarea id="byo" spellcheck="false" aria-label="Trace JSON" placeholder='{"status": "success", "final_response": "...", "steps": [{"kind": "tool_call", "input": {"tool": "...", "args": {}}, "output": "...", "status": "ok"}]}'></textarea>
+    <div class="byo-row">
+      <button id="byo-go">Score it</button>
+      <button class="ghost" id="byo-from">Start from the run above</button>
+      <label class="ghost file">Open a .json file<input type="file" id="byo-file" accept=".json,application/json"></label>
+      <label class="pol">Policy threshold
+        <select id="byo-th"><option value="5000000">$5,000,000, the seeded policy</option><option value="1000000">$1,000,000, the router's strict route</option></select>
+      </label>
+      <span class="fine" id="byo-expect"></span>
+    </div>
+    <p class="err" id="byo-err" role="alert"></p>
+    <div id="byo-panes"></div>
   </section>
 
-  <section class="block">
-    <h2>Three things I found in Continuum along the way</h2>
+  <section class="block wrap" id="findings">
+    <h2>What I found in Continuum</h2>
     <ol class="found">
-      <li><strong>Gemini 3 tool calls fail on turn 2 with the direct <code>gemini/</code> provider.</strong>
-        Google's OpenAI-compatible endpoint puts the thought signature on the tool call, next to <code>function</code>.
-        PR #95 keeps extras found inside <code>function</code>, where the Smart Gateway puts them, so the direct path still drops it and Google answers 400.
-        I hit it on the first run. The eval runs use a small patch in <code>harness/gemini_fix.py</code>; the same fix against Continuum, with four tests, is in <a href="https://github.com/PohTeyToe/shyftlabs-trace-evals/tree/main/upstream-fix"><code>upstream-fix/</code></a>. Three of the tests fail without it, and the rest of <code>tests/unit/llm</code> still passes.</li>
-      <li><strong><code>DecisionStep.latency_ms</code> is always 0.</strong>
-        The field exists, but <code>trace_capture.py</code> never passes it to the recorder, so time per step isn't in the trace. The times on this page come from gaps between each step's <code>started_at</code>.</li>
-      <li><strong>A failed tool call is recorded with <code>status: "ok"</code>.</strong>
-        "Tool not found in registry" lands in the step's output as text, with <code>status</code> ok and <code>error</code> empty. A dashboard counting errors would show none in the stripped-tools runs above. The "only real tools" check reads the output instead.</li>
+      <li>
+        <h3>A failed tool call is saved with <code>status: "ok"</code>.</h3>
+        <p>The tool executor turns the exception into tool text (<a href="https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/tools/executor.py#L1087">executor.py:1087</a>). <code>record_tool_steps</code> then records the step without a status or error (<a href="https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/agent/execution/trace_capture.py#L134-L142">trace_capture.py:134</a>), so the recorder's default <code>"ok"</code> stands. In the saved runs, <span data-fact="failedCalls">49</span> of <span data-fact="toolCalls">392</span> tool calls failed, all <span data-fact="failedCallsOk">49</span> say ok, and <code>error_count</code> is 0 in <span data-fact="errorCountZero">103</span> of <span data-fact="runs">103</span> traces. Most come from the playground's old <code>tools=[]</code> bug, which I put back on purpose for <span data-fact="strippedRuns">10</span> runs; <span data-fact="failedOutsideStripped">2</span> happened on their own, a handoff agent calling <code>compute_consolidation</code> without its <code>trace__</code> prefix. A model-free repro on Continuum's own executor and recorder: <a href="https://github.com/PohTeyToe/shyftlabs-trace-evals/blob/main/repro/test_failed_tool_status.py">repro/test_failed_tool_status.py</a>. Unchanged on the <code>dev</code> branch as of 2026-12-14.</p>
+      </li>
+      <li>
+        <h3>Gemini 3 tool calls fail on turn 2 through the direct <code>gemini/</code> provider.</h3>
+        <p>Google's OpenAI-compatible endpoint puts the thought signature at <code>tool_calls[].extra_content</code>. PR #95 keeps extras inside <code>function</code>, where the Smart Gateway puts them, so the direct path drops it and Google answers 400. The runs use <code>harness/gemini_fix.py</code>. The same fix against Continuum, with 4 tests, is in <a href="https://github.com/PohTeyToe/shyftlabs-trace-evals/tree/main/upstream-fix">upstream-fix/</a>: 3 of the tests fail without it, and all 344 tests in <code>tests/unit/llm</code> pass with it.</p>
+      </li>
+      <li>
+        <h3><code>DecisionStep.latency_ms</code> is always 0.</h3>
+        <p><span data-fact="latencyZero">1,324</span> of <span data-fact="steps">1,324</span> saved steps say 0. The capture code never passes a latency, so the step times above are gaps between <code>started_at</code> values.</p>
+      </li>
     </ol>
   </section>
 
-  <section class="block">
-    <h2>Run it</h2>
-<pre class="cmd">git clone https://github.com/shyftlabs/continuum          # tested at fa2f7de (v2.1.0)
+  <section class="block wrap" id="numbers">
+    <h2>What the runs showed</h2>
+    <ul class="nums" id="nums"></ul>
+    <p class="fine">No model grades anything: each check is a few lines of Python in <code>evals/checks.py</code>, ported to <code>site/checks.js</code> for this page. The build scores every run with both and stops on any difference, then recomputes these numbers. Cost uses Google's paid-tier Flash-Lite price ($0.30 in, $2.50 out per 1M tokens, read 2026-12-09). A Gemini 3.8 Flash batch was planned; the key hit its spend cap partway through, so those runs are left out rather than scored as failures.</p>
+  </section>
+
+  <section class="block wrap" id="run-it">
+    <h2>Run it yourself</h2>
+<pre class="cmd">git clone https://github.com/shyftlabs/continuum && git -C continuum checkout v2.1.0
 git clone https://github.com/PohTeyToe/shyftlabs-trace-evals
-cd continuum &amp;&amp; python3.13 -m venv .venv &amp;&amp; . .venv/bin/activate &amp;&amp; pip install -e . uvicorn
-(cd playground/decision-trace-timetravel &amp;&amp; python server.py &amp;)    # MCP tools on :8896
+cd continuum && python3.13 -m venv .venv && . .venv/bin/activate && pip install -e . uvicorn pytest pytest-asyncio
+pytest -q ../shyftlabs-trace-evals/repro          # the status "ok" repro, no model needed
+(cd playground/decision-trace-timetravel && python server.py &)   # the playground's MCP tools on :8896
 cd ../shyftlabs-trace-evals
 export GEMINI_API_KEY=...
 CONTINUUM_DIR=../continuum python harness/run.py --model gemini/gemini-3.5-flash-lite --config lite
-python evals/score.py                                      # scores runs/, writes site/data.json</pre>
-    <p class="note">Python 3.13, Continuum installed from the clone. No Redis, Qdrant or Langfuse needed: the runner keeps traces in memory. The checks are in <code>evals/checks.py</code> and the cases in <code>evals/cases.json</code>. Costs use Google's paid-tier prices from <a href="https://aistudio.google.com/docs/pricing">its pricing page</a>, read 2026-12-09.</p>
+python evals/score.py && node build.mjs && python -m http.server -d site 8000</pre>
   </section>
 </main>
 
-<footer class="wrap foot">Abdallah Safi · <a href="https://github.com/PohTeyToe/shyftlabs-trace-evals">github.com/PohTeyToe/shyftlabs-trace-evals</a> · Continuum is Apache-2.0 and belongs to ShyftLabs.</footer>
-<script src="app.js"></script>
+<footer class="foot wrap">
+  <p>Built by Abdallah Safi from the ShyftLabs AI Engineer Intern posting, with AI agents as my dev team. Not made, asked for or endorsed by ShyftLabs. Continuum is Apache-2.0 and belongs to ShyftLabs; the runner imports it from a clone. <a href="https://github.com/PohTeyToe/shyftlabs-trace-evals">github.com/PohTeyToe/shyftlabs-trace-evals</a></p>
+</footer>
+
+<template id="panes-tpl">
+  <div class="panes">
+    <div class="pane cont">
+      <div class="pane-head">
+        <h2><span class="tag">Continuum's trace</span></h2>
+        <span class="say ok" data-el="cont-say"></span>
+      </div>
+      <p class="meta" data-el="meta"></p>
+      <ol class="steps" data-el="steps"></ol>
+    </div>
+    <div class="pane chk">
+      <div class="pane-head">
+        <h2><span class="tag">The checks</span></h2>
+        <span class="say" data-el="chk-say"></span>
+      </div>
+      <ul class="checks" data-el="checks"></ul>
+    </div>
+  </div>
+</template>
+<script type="module" src="app.js"></script>
 </body>
 </html>

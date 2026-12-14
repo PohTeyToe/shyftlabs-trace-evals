@@ -3,3 +3,11 @@ __pycache__/
 .venv/
 .env*
 .vercel
+node_modules/
+site/runs.json
+# internal notes, not published
+PRODUCT.md
+ISSUE_DRAFT.md
+REVIEW.md
+BRIEF.md
+*.png
