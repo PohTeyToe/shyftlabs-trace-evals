@@ -1,4 +1,4 @@
-"""Score every saved run and write site/data.json for the page.
+"""Score every saved run and write dist/data.json for the page.
 
     python evals/score.py
 
@@ -17,7 +17,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "evals"))
+sys.path.insert(0, str(ROOT / "runtime"))
 from checks import score  # noqa: E402
+from lab import audit  # noqa: E402
 
 PRICES = {  # USD per 1M tokens: (input, output)
     "gemini/gemini-3.5-flash-lite": (0.30, 2.50),
@@ -26,43 +28,9 @@ CONFIGS = {
     "lite": "Gemini 3.5 Flash-Lite",
     "lite-strip-tools": "Flash-Lite, tools stripped (the old bug)",
 }
-TEXT_LIMIT = 1500  # trim long tool outputs and answers on the page
 
 
-def trim(v):
-    if isinstance(v, str) and len(v) > TEXT_LIMIT:
-        return v[:TEXT_LIMIT] + f" ... [{len(v) - TEXT_LIMIT} more characters]"
-    return v
-
-
-def tail(v: str) -> str:
-    """Answers are judged on their last line, so keep the end."""
-    if len(v) > TEXT_LIMIT:
-        return f"[{len(v) - TEXT_LIMIT} earlier characters cut] ... " + v[-TEXT_LIMIT:]
-    return v
-
-
-def slim_trace(trace: dict | None) -> list[dict]:
-    if not trace:
-        return []
-    steps = []
-    for s in trace["steps"]:
-        steps.append({
-            "kind": s["kind"],
-            "agent": s["agent_name"],
-            "decision": s["decision"],
-            "input": trim(s["input"]) if not isinstance(s["input"], dict) else
-            {k: trim(v) for k, v in s["input"].items()},
-            "output": trim(s["output"]),
-            "in_tokens": s["prompt_tokens"],
-            "out_tokens": s["completion_tokens"],
-            "at": s["started_at"],
-            "status": s["status"],
-        })
-    return steps
-
-
-def main() -> None:
+def datasets() -> dict:
     cases = {c["id"]: c for c in json.loads((ROOT / "evals" / "cases.json").read_text())["cases"]}
     runs = []
     for path in sorted((ROOT / "runs").glob("*/*.json")):
@@ -80,7 +48,10 @@ def main() -> None:
             "repeat": run["repeat"],
             "message": case["message"],
             "expect": case["expect"],
-            "answer": tail(run.get("final_response") or ""),
+            "answer": run.get("final_response") or "",
+            "source": path.relative_to(ROOT).as_posix(),
+            "fault": run["fault"],
+            "trace_status": run["trace"]["status"],
             "error": run.get("error"),
             "wall_ms": run["wall_ms"],
             "in_tokens": tin,
@@ -89,7 +60,8 @@ def main() -> None:
             "llm_calls": sum(1 for s in steps if s["kind"] == "llm_call"),
             "tool_calls": sum(1 for s in steps if s["kind"] == "tool_call"),
             "checks": score(run, case),
-            "steps": slim_trace(run.get("trace")),
+            "steps": steps,
+            "audit": [audit(s) for s in steps if s["kind"] == "tool_call"],
         })
 
     summary = {}
@@ -120,16 +92,20 @@ def main() -> None:
             "tokens_per_run": int(statistics.mean(r["in_tokens"] + r["out_tokens"] for r in rs)),
         }
 
-    out = {
+    return {
         "generated": "2026-12-09",
         "continuum_commit": "fa2f7de",
         "summary": summary,
         "runs": runs,
     }
-    (ROOT / "site").mkdir(exist_ok=True)
-    (ROOT / "site" / "data.json").write_text(json.dumps(out, separators=(",", ":")))
-    for cfg, s in summary.items():
-        print(cfg, json.dumps({k: v for k, v in s.items() if k != "label"}))
+
+
+def main() -> None:
+    data = datasets()
+    (ROOT / "dist").mkdir(exist_ok=True)
+    (ROOT / "dist" / "data.json").write_text(json.dumps(data, separators=(",", ":")))
+    for cfg, s in data["summary"].items():
+        print(cfg, json.dumps(s))
 
 
 if __name__ == "__main__":

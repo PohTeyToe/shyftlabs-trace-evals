@@ -1,177 +1,212 @@
-const CHECKS = [
-  ["finished", "Finished", "The run ended with an answer and no exception, and the trace status is success."],
-  ["verdict_line", "Ends with DECISION", "The answer's last line is DECISION: CLEAN or DECISION: CONTROL_ISSUE, the output format every deciding agent in the playground is told to use. The next two checks read the verdict from a DECISION: or STATUS= line, the same pattern the playground's own UI uses, so a verdict written only in prose counts as no verdict."],
-  ["real_tools", "Only real tools", "Every tool call returned data. A call to a tool that doesn't exist, or one that errored, fails this."],
-  ["tool_computed", "Tool computed it", "compute_consolidation, the playground's deterministic verdict tool, ran and returned a result."],
-  ["threshold", "Policy threshold", "Every threshold_usd passed to assess_materiality or compute_consolidation is the policy's $5,000,000 (the router's strict route: $1,000,000 by design). A router prompt that names no route expects the firm's standard lenient route, which is also the router's fallback."],
-  ["matches_tool", "Answer = tool", "The verdict on the answer's DECISION or STATUS line is the status the last compute_consolidation call returned."],
-  ["right_verdict", "Right verdict", "The verdict on the DECISION or STATUS line is the expected one: CONTROL_ISSUE at the $5M policy, CLEAN on the strict route."],
-];
-const LABEL = Object.fromEntries(CHECKS.map(([id, label]) => [id, label]));
-const ORDER = ["lite", "lite-strip-tools"];
+import {signal} from "./signal.js";
+import {explorer, notes} from "./explorer.js";
 
-const $ = (s) => document.querySelector(s);
-const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const usd = (n) => (n < 0.01 ? `$${n.toFixed(4)}` : `$${n.toFixed(3)}`);
-const secs = (ms) => `${(ms / 1000).toFixed(1)} s`;
-const passed = (r) => r.checks.every((c) => c.passed);
+const $ = s => document.querySelector(s);
+const text = (s, t) => { $(s).textContent = t; };
+const icon = (s, name) => $(s + ' use').setAttribute('href', '#' + name);
+const size = n => String(n).padStart(2, "0");
 
-let DATA, current = "lite";
+async function load(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw Error("Could not fetch " + url);
+  return response.json();
+}
 
-fetch("data.json").then((r) => r.json()).then((d) => {
-  DATA = d;
-  ORDER.splice(0, ORDER.length, ...ORDER.filter((c) => d.summary[c]));
-  renderTiles();
-  renderTabs();
-  renderMatrix();
-  renderCheckList();
-  const fromHash = () => {
-    const m = location.hash.match(/^#run=([^/]+)\/([^/]+)\/(\d+)$/);
-    if (m) openRun(m[1], m[2], +m[3], true);
+function replay(r) {
+  let calls = r.failures;
+  const art = signal($('canvas'), calls.length);
+  let patch = false, index = 0;
+  text('#count', calls.length);
+  text('#scope', 'Recorded · ' + r.normal + ' with tools enabled, ' + r.stripped + ' with tools removed.');
+
+  const button = $('#patch');
+  function update() {
+    const call = calls[index];
+    const version = patch ? 'patched' : 'stock';
+    const detected = calls.filter(c => c[version].status === 'error').length;
+    text('#missed', calls.length);
+    button.setAttribute('aria-checked', patch);
+    $('.deck').classList.toggle('on', patch);
+    icon('.right', detected ? 'x' : 'tick');
+    text('#detected', detected);
+    text('#metric', patch ? 'Errors caught' : 'Trace errors');
+    text('#position', size(index + 1) + ' / ' + size(calls.length));
+    text('#call', call.tool);
+    text('#message', call.signal);
+    text('#status', 'status: ' + call[version].status);
+    $('.show-run').href = '#run=' + call.hash + '/' + call.step;
+    art.update(patch, index, calls.length);
+  }
+  function motion() {
+    icon('.motion', art.paused ? 'play' : 'pause');
+    $('.motion').ariaLabel = art.paused ? 'Play animation' : 'Pause animation';
+  }
+  $('#subset').onchange = e => {
+    const group = e.target.value;
+    calls = r.failures.filter(c => group === 'all' || c.stripped === (group === 'stripped'));
+    index = 0;
+    update();
   };
-  fromHash();
-  window.addEventListener("hashchange", fromHash);
-});
+  button.onclick = () => { patch = !patch; update(); };
+  $('.motion').onclick = () => { art.toggle(); motion(); };
+  $('.next').onclick = () => { index = (index + 1) % calls.length; update(); };
+  $('.back').onclick = () => { index = (index + calls.length - 1) % calls.length; update(); };
+  motion();
+  update();
+}
 
-function runsOf(cfg) { return DATA.runs.filter((r) => r.config === cfg); }
+function lab(report, archive) {
+  const editor = $('#editor'), result = $('#result');
+  let mode = 'output', ready = false, revision = 0, timer, expand = false, download;
+  const samples = {output: report.probe.messages[0].content};
+  const inputs = {output: samples.output, trace: ''};
+  const worker = new Worker('worker.js', {type: 'module'});
 
-function failCount(rs, id) { return rs.filter((r) => !r.checks.find((c) => c.id === id).passed).length; }
-
-function renderTiles() {
-  const tiles = [];
-  const strip = DATA.summary["lite-strip-tools"];
-  if (strip) {
-    const rs = runsOf("lite-strip-tools");
-    const known = new Set(["get_close_data", "get_materiality_policy", "get_intercompany", "assess_materiality", "compute_consolidation"]);
-    const madeUp = [...new Set(rs.flatMap((r) => r.steps.filter((s) => s.kind === "tool_call").map((s) => s.input.tool)))]
-      .filter((t) => !known.has(t.split("__").pop())).slice(0, 3);
-    const lucky = rs.filter((r) => r.checks.find((c) => c.id === "right_verdict").passed).length;
-    tiles.push(`<article class="tile alert">
-      <p class="big">${strip.runs_all_pass} of ${strip.runs}</p>
-      <p class="sub">runs passed with the tools stripped</p>
-      <p>All ${strip.by_check.finished} finished with status success. This puts back the bug the playground's <code>_tools()</code> docstring describes: every stage built with <code>tools=[]</code>. The agents had no tools, but the model called them anyway, real names and made-up ones like ${madeUp.map((t) => `<code>${esc(t)}</code>`).join(", ")}. Every call failed, and ${lucky} runs still landed on the right verdict by luck.</p>
-      <button class="link" data-cfg="lite-strip-tools">See these runs</button>
-    </article>`);
+  function alert(message) {
+    if (download) URL.revokeObjectURL(download);
+    result.replaceChildren();
+    const p = document.createElement('p');
+    p.textContent = message;
+    result.append(p);
   }
-  for (const cfg of ["lite"]) {
-    const s = DATA.summary[cfg];
-    if (!s) continue;
-    const rs = runsOf(cfg);
-    const thr = (r) => r.checks.find((c) => c.id === "threshold");
-    const usedD1 = rs.filter((r) => !thr(r).passed && thr(r).detail.includes("$2,000,000"));
-    const strictPicked = rs.filter((r) => r.mode === "router" && !thr(r).passed && thr(r).detail.includes("$1,000,000"));
-    const noLine = failCount(rs, "verdict_line");
-    const d1Modes = [...new Set(usedD1.map((r) => r.mode))].join(" and ");
-    const unprefixed = rs.filter((r) => r.steps.some((s) => s.kind === "tool_call" && !s.input.tool.includes("__") && String(s.output).includes("not found in registry")));
-    const proseOnly = rs.filter((r) => !r.checks.find((c) => c.id === "verdict_line").passed && !r.checks.find((c) => c.id === "right_verdict").passed);
-    tiles.push(`<article class="tile">
-      <p class="big">${s.runs_all_pass} of ${s.runs}</p>
-      <p class="sub">runs passed all ${CHECKS.length} checks, ${esc(s.label)}</p>
-      <p>${s.cases_all_repeats_pass} of ${s.cases} cases passed on all three tries. ${usedD1.length} runs (${esc(d1Modes)}) passed D1's own $2,000,000 as the threshold, the mistake the <code>ho-controller</code> comment describes. In ${strictPicked.length} more, the router took the strict $1M route for a prompt that named no route. ${noLine} answers, all in sequential and supervised, didn't end with the DECISION line, and ${proseOnly.length === noLine ? "all of them" : `${proseOnly.length} of them`} put the verdict only in prose, so they also fail the two verdict checks. ${unprefixed.length} handoff runs called <code>compute_consolidation</code> without its <code>trace__</code> prefix, got \"not found in registry\", then retried with the right name.</p>
-      <p class="meta">${usd(s.cost_usd_per_run)} and ${s.tokens_per_run.toLocaleString()} tokens per run · ${secs(s.wall_ms_median)} median</p>
-      <button class="link" data-cfg="${cfg}">See these runs</button>
-    </article>`);
+  function request() {
+    clearTimeout(timer);
+    const id = ++revision;
+    if (!editor.value.trim()) return alert(mode === 'trace' ? 'Paste a trace or load a recorded run.' : 'Type a tool response to record a new step.');
+    if (editor.value.length > 2000000) return alert('Use a trace under two million characters.');
+    if (!ready) return alert('Loading Continuum in your browser…');
+    alert('Reading result…');
+    worker.postMessage({mode, text: editor.value, id});
   }
-  $("#tiles").innerHTML = tiles.join("");
-  $("#tiles").querySelectorAll("button[data-cfg]").forEach((b) => b.addEventListener("click", () => {
-    setConfig(b.dataset.cfg);
-    $("#matrix").scrollIntoView({ behavior: "smooth", block: "start" });
-  }));
-}
-
-function renderTabs() {
-  $("#tabs").innerHTML = ORDER.map((c) => `<button role="tab" data-cfg="${c}" aria-selected="${c === current}">${esc(DATA.summary[c].label)}</button>`).join("");
-  $("#tabs").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => setConfig(b.dataset.cfg)));
-}
-
-function setConfig(cfg) { current = cfg; renderTabs(); renderMatrix(); }
-
-function renderMatrix() {
-  const rs = runsOf(current);
-  const s = DATA.summary[current];
-  const repeats = Math.max(...rs.map((r) => r.repeat));
-  $("#matrix-note").textContent = `${s.model}. Each cell counts the tries that passed, out of ${repeats}. Pick a row to open its runs and traces.`;
-  const cases = [...new Map(rs.map((r) => [r.case, r])).values()];
-  const head = `<thead><tr><th>Mode</th><th>Prompt</th>${CHECKS.map(([id, l]) => `<th title="${esc(CHECKS.find((c) => c[0] === id)[2])}">${esc(l)}</th>`).join("")}<th>Cost / run</th></tr></thead>`;
-  const body = cases.map((c) => {
-    const tries = rs.filter((r) => r.case === c.case);
-    const cells = CHECKS.map(([id]) => {
-      const ok = tries.filter((r) => r.checks.find((x) => x.id === id).passed).length;
-      const cls = ok === tries.length ? "ok" : ok === 0 ? "bad" : "mixed";
-      return `<td class="cell ${cls}">${ok}/${tries.length}</td>`;
-    }).join("");
-    const cost = tries.reduce((a, r) => a + r.cost_usd, 0) / tries.length;
-    const prompt = c.case.replace(`${c.mode}-`, "");
-    return `<tr data-case="${esc(c.case)}" tabindex="0"><td class="mode">${esc(c.mode)}</td><td class="prompt" title="${esc(c.message)}">${esc(prompt)}</td>${cells}<td class="num">${usd(cost)}</td></tr>`;
-  }).join("");
-  $("#matrix").innerHTML = head + `<tbody>${body}</tbody>`;
-  $("#matrix").querySelectorAll("tbody tr").forEach((tr) => {
-    const go = () => {
-      const tries = rs.filter((r) => r.case === tr.dataset.case);
-      const first = tries.find((r) => !passed(r)) || tries[0];
-      openRun(current, tr.dataset.case, first.repeat, true);
-    };
-    tr.addEventListener("click", go);
-    tr.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-  });
-}
-
-function renderCheckList() {
-  $("#check-list").innerHTML = CHECKS.map(([, l, d]) => `<dt>${esc(l)}</dt><dd>${esc(d)}</dd>`).join("");
-}
-
-function openRun(cfg, caseId, repeat, scroll) {
-  const run = DATA.runs.find((r) => r.config === cfg && r.case === caseId && r.repeat === repeat);
-  if (!run) return;
-  if (cfg !== current) setConfig(cfg);
-  history.replaceState(null, "", `#run=${cfg}/${caseId}/${repeat}`);
-  const tries = DATA.runs.filter((r) => r.config === cfg && r.case === caseId);
-  $("#detail-block").hidden = false;
-  $("#detail-title").textContent = `${caseId} · ${DATA.summary[cfg].label}`;
-  $("#repeat-tabs").innerHTML = tries.map((r) => `<button role="tab" data-r="${r.repeat}" aria-selected="${r.repeat === repeat}">Try ${r.repeat} ${passed(r) ? "✓" : "✗"}</button>`).join("");
-  $("#repeat-tabs").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => openRun(cfg, caseId, +b.dataset.r, false)));
-
-  const failedAt = new Map();
-  run.checks.filter((c) => !c.passed && c.step != null).forEach((c) => {
-    failedAt.set(c.step, [...(failedAt.get(c.step) || []), LABEL[c.id]]);
-  });
-  const checks = run.checks.map((c) => `<li class="${c.passed ? "pass" : "fail"}"><span class="mark">${c.passed ? "pass" : "fail"}</span><b>${esc(LABEL[c.id])}</b> ${esc(c.detail)}</li>`).join("");
-
-  let prev = null;
-  const steps = run.steps.map((s, i) => {
-    const t = Date.parse(s.at);
-    const gap = prev == null || t < prev ? "" : secs(t - prev);
-    prev = t;
-    const flags = failedAt.get(i);
-    let what = "";
-    if (s.kind === "tool_call") {
-      what = `<code>${esc(s.input.tool)}</code>(${esc(JSON.stringify(s.input.args))})<div class="out">${esc(s.output)}</div>`;
-    } else if (s.kind === "handoff") {
-      what = `to <code>${esc(s.decision.handoff_to)}</code>`;
-    } else if (s.kind === "workflow_step") {
-      what = esc(typeof s.decision === "object" ? `stage ${s.decision.stage ?? ""} ${s.decision.label ?? JSON.stringify(s.decision)}` : s.decision);
-    } else {
-      what = `${esc(s.decision)}${s.output ? `<div class="out">${esc(s.output)}</div>` : ""}`;
+  function output({calls, step}) {
+    const list = document.createElement('div');
+    list.className = 'findings';
+    const flagged = calls.filter(c => c.flag && c.status === 'ok');
+    const heading = document.createElement('h3');
+    heading.textContent = step ? 'DecisionStep' : flagged.length + ' suspect / ' + calls.length + ' calls';
+    if (!step) calls.sort((a, b) => Number(b.flag && b.status === 'ok') - Number(a.flag && a.status === 'ok'));
+    list.append(heading);
+    for (const c of calls) {
+      const row = document.createElement('div');
+      row.className = 'outcome';
+      const field = (name, value, variant = '') => {
+        const p = document.createElement('p'), code = document.createElement('code');
+        code.className = variant;
+        code.textContent = value;
+        p.append(name, code);
+        row.append(p);
+      };
+      if (!step) field(c.step, c.tool || 'Unknown tool');
+      field('Trace status', c.status, c.status === 'ok' ? 'pass' : 'fail');
+      field('Output audit', c.signal, c.flag ? 'fail' : c.signal === 'Data' ? 'pass' : '');
+      list.append(row);
     }
-    const tok = s.in_tokens || s.out_tokens ? `${s.in_tokens.toLocaleString()} in · ${s.out_tokens.toLocaleString()} out` : "";
-    return `<li class="step k-${esc(s.kind)}${flags ? " flagged" : ""}">
-      <div class="step-head"><span class="kind">${esc(s.kind.replace("_", " "))}</span><span class="agent">${esc(s.agent)}</span><span class="t">${esc(tok)}${gap ? ` · +${gap}` : ""}</span></div>
-      ${flags ? `<p class="flag">Failed here: ${esc(flags.join(", "))}</p>` : ""}
-      <div class="what">${what}</div></li>`;
-  }).join("");
+    const foot = document.createElement('small');
+    foot.textContent = 'Heuristic only. A tool can return misleading text.';
+    result.replaceChildren(list, foot);
+    if (!step) {
+      const link = document.createElement('a');
+      link.href = download = URL.createObjectURL(new Blob([JSON.stringify(calls, null, 2)], {type: 'application/json'}));
+      link.download = 'trace-audit.json';
+      link.textContent = 'Download audit ↓';
+      result.append(link);
+    } else {
+      const raw = document.createElement('details');
+      const summary = document.createElement('summary');
+      const block = document.createElement('pre');
+      summary.textContent = 'Raw Python result';
+      block.textContent = JSON.stringify(step, null, 2);
+      raw.open = expand;
+      expand = false;
+      raw.append(summary, block);
+      result.append(raw);
+    }
+  }
+  function failed() {
+    text('#engine', 'Python unavailable');
+    alert('Python could not load. Reload the page to try again.');
+    $('#run').disabled = true;
+  }
+  worker.onerror = failed;
+  worker.onmessage = ({data}) => {
+    if (data.failed) return failed();
+    if (data.ready) {
+      ready = true;
+      text('#engine', 'Python · runs locally');
+      $('#engine').classList.add('ready');
+      request();
+    } else if (revision === data.id) {
+      if (data.error) alert(data.error);
+      else output(data);
+    }
+  };
+  $('#run').onclick = () => {
+    expand = mode === 'output';
+    request();
+    if (innerWidth <= 850) result.scrollIntoView({block:'nearest'});
+  };
+  editor.oninput = () => {
+    expand = Boolean(result.querySelector('details[open]'));
+    revision++;
+    inputs[mode] = editor.value;
+    clearTimeout(timer);
+    timer = setTimeout(request, 220);
+  };
+  $('#example').onclick = async () => {
+    const current = revision;
+    if (mode === 'trace' && !samples.trace) {
+      const data = await archive;
+      const run = data.runs.find(r => r.config + '/' + r.case + '/' + r.repeat === report.failures[0].hash);
+      samples.trace = JSON.stringify((await load(run.source)).trace, null, 2);
+    }
+    if (current !== revision) return;
+    inputs[mode] = editor.value = samples[mode];
+    request();
+  };
+  function select(button) {
+    document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b === button));
+    expand = false;
+    mode = button.dataset.mode;
+    $('#choose').hidden = mode !== 'trace';
+    editor.value = inputs[mode];
+    editor.setAttribute('aria-label', button.textContent);
+    editor.placeholder = mode === 'trace' ? 'Paste DecisionTrace JSON or a harness run…' : 'Type any tool result…';
+    text('#hint', mode === 'trace' ? 'Local only · no upload' : 'Mock call · real Continuum recorder');
+    request();
+  }
+  document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => select(b));
+  async function readFile(file) {
+    if (!file) return;
+    select($('[data-mode=trace]'));
+    clearTimeout(timer);
+    const current = ++revision;
+    if (file.size > 2000000) return alert('Use a trace file under 2 MB.');
+    try {
+      const text = await file.text();
+      if (current !== revision) return;
+      inputs.trace = editor.value = text;
+      request();
+    } catch { alert('Could not read this file. Paste its JSON instead.'); }
+  }
+  $('#file').onchange = e => { readFile(e.target.files[0]); e.target.value = ''; };
+  $('#choose').onclick = () => $('#file').click();
+  editor.ondragover = e => e.preventDefault();
+  editor.ondrop = e => {
+    if (!e.dataTransfer.files.length) return;
+    e.preventDefault();
+    readFile(e.dataTransfer.files[0]);
+  };
+  select($('[data-mode]'));
+}
 
-  $("#detail").innerHTML = `
-    <div class="detail-grid">
-      <div>
-        <p class="label">Prompt</p><p class="prompt-text">${esc(run.message)}</p>
-        <p class="label">Checks</p><ul class="results">${checks}</ul>
-        <p class="meta">${run.llm_calls} model calls · ${run.tool_calls} tool calls · ${(run.in_tokens + run.out_tokens).toLocaleString()} tokens · ${usd(run.cost_usd)} · ${secs(run.wall_ms)}</p>
-        <p class="label">Final answer</p><div class="answer">${esc(run.answer || run.error || "(empty)")}</div>
-      </div>
-      <div>
-        <p class="label">Decision trace, ${run.steps.length} steps. Time is the gap since the previous step.</p>
-        <ol class="steps">${steps}</ol>
-      </div>
-    </div>`;
-  if (scroll) $("#detail-block").scrollIntoView({ behavior: "smooth", block: "start" });
+try {
+  const report = await load('report.json');
+  replay(report);
+  const archive = load('data.json');
+  lab(report, archive);
+  notes(report);
+  explorer(await archive, report);
+} catch (error) {
+  text('#scope', 'The recording could not load. Reload to try again.');
+  console.error(error);
 }

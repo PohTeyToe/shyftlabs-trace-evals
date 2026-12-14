@@ -1,0 +1,5 @@
+=========================== short test summary info ============================
+FAILED tests/unit/llm/test_gemini_direct_thought_signature.py::test_signature_on_the_tool_call_is_replayed
+FAILED tests/unit/llm/test_gemini_direct_thought_signature.py::test_stream_chunk_keeps_the_signature
+FAILED tests/unit/llm/test_gemini_direct_thought_signature.py::test_gemini_stream_accumulator_keeps_the_signature
+3 failed, 1 passed in 3.45s

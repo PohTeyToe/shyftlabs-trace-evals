@@ -1,0 +1,36 @@
+{
+  "messages": [
+    {
+      "role": "tool",
+      "content": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+      "tool_call_id": "a"
+    }
+  ],
+  "success_count": 1,
+  "error_count": 0,
+  "step": {
+    "step_id": "s1",
+    "kind": "tool_call",
+    "agent_name": "probe",
+    "turn": 1,
+    "parent_id": null,
+    "agent_stack": [],
+    "input": {
+      "tool": "compute_consolidation",
+      "args": {}
+    },
+    "decision": "call compute_consolidation",
+    "rationale": null,
+    "output": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latency_ms": 0,
+    "status": "ok",
+    "error": null,
+    "span_id": null,
+    "started_at": "2026-12-14T05:37:19.671040+00:00",
+    "messages_snapshot": null,
+    "data_labels": []
+  }
+}

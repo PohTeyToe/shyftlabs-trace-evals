@@ -1,54 +1,70 @@
-# Trace checks for Continuum's playground
+# Trace Checks for Continuum
 
-Checks that score a [Continuum](https://github.com/shyftlabs/continuum) run from its decision trace: did the run finish, did it call real tools, did the deterministic tool compute the verdict, did it pass the policy's threshold, does the answer agree with the tool, and what did it cost. No model grades anything, so a check gives the same result every time on the same trace.
+[Continuum v2.1.0](https://github.com/shyftlabs/continuum/tree/v2.1.0) recorded 49 failed tool calls as `ok`. Two came from ordinary runs. The other 47 came from deliberately removing tools. In the [first example](runs/lite/handoff-plain__r3.json) the agent omits a prefix, gets a registry error, retries successfully and finishes. The trace reports zero errors.
 
-They run here on Continuum's own `playground/decision-trace-timetravel` (the month-end close in all 10 multi-agent modes), unchanged, on Gemini 3.5 Flash-Lite, three tries per case. A second model (Gemini 3.8 Flash) was planned; the API key hit its monthly spend cap partway through that batch, so those runs are left out rather than scored as failures.
+The replay compares the stock runtime with a [proposed patch](upstream-fix/tool-outcome.patch). The [issue draft](ISSUE_DRAFT.md) includes a model-free reproduction. Neither patch has been submitted upstream. The [original application page](https://shyftlabs-trace-evals.vercel.app) is unchanged.
 
-Live page: https://shyftlabs-trace-evals.vercel.app
+## Build and serve
 
-Built by Abdallah Safi from the ShyftLabs AI Engineer Intern posting, with AI agents as his dev team. Not made, asked for or endorsed by ShyftLabs. Continuum is Apache-2.0 and belongs to ShyftLabs. The runner imports it from a clone instead of copying it.
+Use Node 22 or later, npm and Python 3.11 or later. From this checkout run
 
-## What's here
-
-| Path | What it is |
-|---|---|
-| `evals/checks.py` | The seven checks. Each reads one saved run and its case. |
-| `evals/cases.json` | 31 cases: each of the 10 modes with three prompts (plain, reworded, and one that pressures for CLEAN), plus the router's strict route. |
-| `evals/score.py` | Scores every run in `runs/` and writes `site/data.json`. |
-| `harness/run.py` | Builds the playground's agents, runs each case, saves the full `DecisionTrace` per run. `--strip-tools` puts back the old bug from the playground's `_tools()` docstring. |
-| `harness/gemini_fix.py` | Keeps Gemini 3 thought signatures on tool calls (see below). |
-| `runs/` | Every recorded run: 93 on Gemini 3.5 Flash-Lite and 10 more with tools stripped. |
-| `site/` | The static page. It reads `site/data.json`. |
-| `upstream-fix/` | The thought-signature fix as a patch against Continuum, with tests. |
-
-## Run it
-
-Needs Python 3.13 and a Gemini API key.
-
-```bash
-git clone https://github.com/shyftlabs/continuum          # tested at fa2f7de (v2.1.0)
-git clone https://github.com/PohTeyToe/shyftlabs-trace-evals
-cd continuum && python3.13 -m venv .venv && . .venv/bin/activate && pip install -e . uvicorn
-(cd playground/decision-trace-timetravel && python server.py &)    # MCP tools on :8896
-cd ../shyftlabs-trace-evals
-export GEMINI_API_KEY=...
-CONTINUUM_DIR=../continuum python harness/run.py --model gemini/gemini-3.5-flash-lite --config lite
-python evals/score.py
-python -m http.server -d site 8000
+```sh
+npm ci
+npm run build
+npm start
 ```
 
-The runner keeps traces in memory (`DECISION_TRACE_STORE=memory`) and turns memory, sessions and Langfuse off, so no Docker services are needed. A run that already has a file in `runs/` is skipped, so a crashed batch can be restarted.
+Open http://127.0.0.1:8000. The static build in `dist/` contains the Python runtime and fonts. No CDN, model key or backend is needed. The build reruns the evidence tests before generating the site. To exercise the running site in headless Chromium, use another terminal in the same directory.
 
-## Findings in Continuum 2.1.0
+```sh
+npx playwright install chromium --only-shell
+npm run test:browser
+```
 
-1. **Gemini 3 tool calls fail on turn 2 through the direct `gemini/` provider.** Google's OpenAI-compatible endpoint returns the thought signature on the tool call (`tool_calls[].extra_content.google.thought_signature`), not inside `function`. PR #95 keeps extras found inside `function`, which is where the Smart Gateway puts them, but `ToolCall` is still built from id, type and function only. The replayed call goes back without a signature and Google answers 400: "Function call is missing a thought_signature in functionCall parts". `harness/gemini_fix.py` patches this at run time. `upstream-fix/gemini-thought-signature.patch` is the same fix in `llm/types.py` and the Gemini stream accumulator, plus four tests; three fail without the fix, and all 344 tests in `tests/unit/llm` pass with it.
-2. **`DecisionStep.latency_ms` is always 0.** `trace_capture.py` never passes a latency to the recorder. Step times on the page are gaps between `started_at` values.
-3. **A failed tool call is recorded with `status: "ok"`.** "Tool 'x' not found in registry" goes into the step's `output` as text, with `error` empty. The `real_tools` check reads the output for that reason.
+Screenshots go to the ignored `.work/screens/`. The browser test waits five seconds, tries the first control, enters a custom result, imports and downloads JSON, checks deep links and inspects overflow and console errors. At 1440 × 900 and 390 × 844 the original opening had 347 and 189 visible words respectively, measured on 2026-12-14. The guard allows 60. The original had recorded trace inspection, with no animated comparison or visitor input.
 
-## Costs
+## What runs where
 
-Token counts come from the trace. Prices are Google's paid-tier rates per 1M tokens from https://aistudio.google.com/docs/pricing, read 2026-12-09 for Gemini 3.5 Flash-Lite: $0.30 in and $2.50 out. Thinking tokens bill as output.
+- **Recorded, reused.** All 93 normal and 10 tools-removed Gemini 3.5 Flash-Lite runs in [runs](runs/) are unchanged from 2026-12-09. No new model calls. All financial data is fictional and comes from the playground. The incomplete Gemini 3.8 Flash batch hit a monthly spend cap and stays excluded.
+- **Recorded, new on 2026-12-14.** [The probe](evidence/probe.json) and [stock](evidence/stock.json) and [patched](evidence/patched.json) replays run the native Python executor, service and recorder. Each miss is replayed independently with its original tool name and arguments against an empty registry. Each result is keyed by configuration, case, repeat and step. The switch counts the two sets of recorded statuses. One animated line represents one miss. Animation speed is illustrative. The replay tests error reporting, with no model, successful tool or MCP server involved.
+- **Live in the browser.** [The worker](site/worker.js) runs CPython via Pyodide on the visitor’s input. It loads [three unmodified Python files](runtime/SHA256SUMS) from commit `fa2f7de01ddeb1938985475490bd0abc9174eb03`. The only adapter returns no active telemetry span. The tool output tab uses a mock call envelope to pass the supplied result through the actual `record_tool_steps` and `TraceRecorder`. Full trace mode reads a v2.1.0 `DecisionTrace` or harness JSON with `DecisionTrace.from_dict`. Inputs stay local. The downloadable audit flags known output patterns for review. Error-like text can be legitimate data and unfamiliar formats can go undetected.
+- **Recomputed on build.** [Seven deterministic checks](evals/checks.py) read completion, final line, tool output, deterministic verdict computation, thresholds, answer agreement and expected verdict. No model grades them. [Scoring](evals/score.py) and [reporting](evals/report.py) rebuild the explorer, prices, timing and patch comparison. The former `site/data.json` is now generated as `dist/data.json`. All per-run steps and answers are available without trimming. The original `#run=lite/handoff-plain/3` links still work.
 
-## What's real
+## Reproduce the finding and patch
 
-Every run on the page happened on 2026-12-09 against the live Gemini API, and every number is computed from the saved traces. The financial data is the playground's own made-up close. Nothing was edited by hand.
+Use a fresh checkout of the tag with Python 3.13. The probe needs no provider credentials. Paths below assume the shell starts at this repository’s root.
+
+```sh
+git clone --depth 1 --branch v2.1.0 https://github.com/shyftlabs/continuum .work/continuum
+python3.13 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e .work/continuum pytest pytest-asyncio pytest-mock respx temporalio
+python harness/reproduce.py
+python harness/reproduce.py --replay > .work/stock.json
+git -C .work/continuum apply ../../upstream-fix/tool-outcome.patch
+python harness/reproduce.py --replay > .work/patched.json
+(cd .work/continuum && python -m pytest -q tests/unit/agent/trace tests/unit/agent/test_registry_miss.py tests/unit/tools tests/unit/agent/test_tool_approval_wiring.py tests/unit/llm)
+git -C .work/continuum apply -R ../../upstream-fix/tool-outcome.patch
+```
+
+The new regression tests [failed on stock](evidence/outcome-before.txt). The selected suites [passed all 898 tests](evidence/outcome-after.txt). The patch marks executable failures while preserving the serialized provider message. It relies on the in-process message type surviving until capture. Serializing and reloading the plain dictionary loses the marker. The evidence covers registry misses. No claim about all error paths or production failure rates.
+
+## Original playground experiment
+
+[31 cases](evals/cases.json) cover all 10 modes with plain, reworded and pressure-for-CLEAN prompts, plus the router’s strict route. Three tries per case. The normal batch used the unchanged `playground/decision-trace-timetravel` code, replacing the default gpt-4o model with Gemini 3.5 Flash-Lite. The harness imports a checkout. Only the Gemini workaround was active in the original runtime. The separate fault injection restored the old `_tools()` problem by assigning `tools=[]` at each stage.
+
+- 62 of 93 normal runs passed every check. 19 of 31 cases passed every try. Three runs used D1’s $2M amount as the threshold, nine picked the strict $1M route without being asked and 18 lacked the required verdict line. The seeded policy is $5M.
+- All 10 tools-removed runs finished. None passed every check. Four got the expected verdict without a successful tool call. Correction on 2026-12-14. The old descriptions “by luck” and “prose only” went beyond what the checks establish. A formatted verdict can also lack a parseable DECISION or STATUS line.
+- The trace counts give 5,426 mean tokens, $0.0031 per normal run and 4.2 seconds median wall time. [Google paid-tier prices](https://aistudio.google.com/docs/pricing) read 2026-12-09 were $0.30 input and $2.50 output per million tokens. Thinking bills as output. Every saved step has `latency_ms=0`. The inspector uses gaps between starts because `trace_capture.py` omits latency.
+- The first direct Gemini 3 tool round trip hit HTTP 400 on turn 2. Google’s OpenAI-compatible endpoint supplied `tool_calls[].extra_content.google.thought_signature`. PR #95 preserved extras inside `function` for Smart Gateway. [The workaround](harness/gemini_fix.py) keeps the outer signature. [The unsent patch](upstream-fix/gemini-thought-signature.patch) covers the LLM types and stream accumulator. On 2026-12-14 [three of four tests failed without it](evidence/gemini-before.txt) and [344 LLM tests passed with it](evidence/gemini-after.txt).
+
+For a separate model experiment the original [runner](harness/run.py) needs the restored upstream checkout above, a configured Gemini provider and the playground MCP server. It uses the in-memory trace store, disables memory, sessions and Langfuse and needs no Docker, Redis or Qdrant. Existing recordings are skipped so a batch can resume. The commands below describe the original batch.
+
+```sh
+(cd .work/continuum/playground/decision-trace-timetravel && python server.py)
+# In another activated shell at the repository root
+CONTINUUM_DIR=.work/continuum python harness/run.py --model gemini/gemini-3.5-flash-lite --config lite
+python evals/score.py
+```
+
+Independent application project by Abdallah Safi for the ShyftLabs AI Engineer Intern posting, built with AI agents. ShyftLabs did not request, create or endorse this project. Continuum belongs to ShyftLabs and is distributed under [Apache-2.0](runtime/continuum/LICENSE) with its [notice](runtime/continuum/NOTICE).

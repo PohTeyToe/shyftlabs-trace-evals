@@ -3,78 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trace checks for Continuum's playground</title>
-<meta name="description" content="Checks that read Continuum's decision trace to score tool use, workflow completion, cost and time. Run on the decision-trace-timetravel playground with Gemini 3.5 Flash-Lite.">
+<title>Trace Checks · Continuum v2.1.0</title>
+<meta name="description" content="Replay missing-tool errors in ShyftLabs’ Continuum, run the Python recorder locally and audit a DecisionTrace.">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2316181d'/%3E%3Cpath d='M4 8.5l2.5 2.5L12 5' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="mark.svg">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="inter.woff2">
+<link rel="preload" as="fetch" crossorigin href="report.json">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <p class="kicker">Built for the ShyftLabs AI Engineer Intern application</p>
-    <h1>Checking what Continuum's agents did, not just what they said</h1>
-    <p class="byline">By Abdallah Safi, built from the posting with AI agents as my dev team. Not made, asked for or endorsed by ShyftLabs.
-      <a href="https://github.com/PohTeyToe/shyftlabs-trace-evals">Code on GitHub</a></p>
-  </div>
-</header>
+<svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="wave" viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-9h5"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.2.8-.5v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.3 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v2.9c0 .3.2.6.8.5A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+</svg>
+<header><div class="wrap bar">
+  <div class="brand"><img src="mark.svg" alt="">Trace Checks</div>
+  <span class="version">Continuum v2.1.0</span>
+  <nav><a href="#explorer">Runs</a><a href="#method">Method</a><a class="repo" aria-label="GitHub repository" href="https://github.com/PohTeyToe/shyftlabs-trace-evals/tree/astra-moonshot"><svg><use href="#github"/></svg><span>GitHub</span></a></nav>
+</div></header>
 
 <main class="wrap">
-  <section class="intro">
-    <p>The posting asks for evals that measure tool usage, workflow completion, latency and cost. Continuum's evaluation module scores RAG answers with RAGAS and DeepEval, and its EvaluatorAgent has a model grade the answer. None of them read the tool calls. The decision trace already records every tool call, with the arguments and the output, so I wrote checks that read the trace.</p>
-    <p>I ran them on your <code>decision-trace-timetravel</code> playground in all 10 modes, three times per case. The financial data is the playground's own made-up close. The playground defaults to gpt-4o; I used Gemini 3.5 Flash-Lite, so some misses below are the cheaper model's. The playground code is unchanged, and Continuum is patched only for the Gemini fix further down. No model grades anything. Each check is a few lines of Python and gives the same answer every time on the same trace.</p>
+  <section class="hero">
+    <h1>Continuum marked <span id="count"></span> failed tool calls as <code>ok</code></h1>
+    <p id="scope"></p>
   </section>
-
-  <section class="tiles" id="tiles" aria-live="polite"></section>
-
-  <section class="block">
-    <div class="block-head">
-      <h2>Every case, every check</h2>
-      <div class="tabs" role="tablist" id="tabs"></div>
+  <section class="deck" aria-label="Recorded tool call replay">
+    <div class="deck-top">
+      <button id="patch" role="switch" aria-checked="false"><span class="rail"></span>Replay patch</button>
+      <div class="scenario"><select id="subset" aria-label="Failure group">
+        <option value="all">All failures</option>
+        <option value="normal">Tools enabled</option>
+        <option value="stripped">Tools removed</option>
+      </select><svg><use href="#right"/></svg></div>
+      <button class="motion square" aria-label="Pause animation"><svg><use href="#pause"/></svg></button>
     </div>
-    <p class="note" id="matrix-note"></p>
-    <div class="matrix-scroll"><table class="matrix" id="matrix"></table></div>
+    <div class="plot">
+      <canvas aria-hidden="true"></canvas>
+      <div class="counter left"><div><svg><use href="#x"/></svg><strong id="missed"></strong></div>Tool failures</div>
+      <div class="counter right" aria-live="polite"><div><svg><use href="#tick"/></svg><strong id="detected"></strong></div><span id="metric">Trace errors</span></div>
+    </div>
+    <div class="ticket">
+      <div class="seek">
+        <button aria-label="Previous failure" class="square back"><svg><use href="#right"/></svg></button>
+        <span id="position"></span>
+        <button aria-label="Next failure" class="square next"><svg><use href="#right"/></svg></button>
+      </div>
+      <div class="excerpt" aria-live="polite"><code id="call"></code><span id="message"></span><code id="status"></code></div>
+      <a class="show-run" href="#explorer">Inspect trace <svg><use href="#arrow"/></svg></a>
+    </div>
   </section>
 
-  <section class="block" id="detail-block" hidden>
-    <div class="block-head"><h2 id="detail-title">Run</h2><div class="tabs" id="repeat-tabs"></div></div>
-    <div id="detail"></div>
+  <section id="lab">
+    <div class="heading"><h2>Reproduce it</h2><span class="engine" id="engine">Starting Python…</span></div>
+    <div class="bench">
+      <div class="input">
+        <div class="row">
+          <div class="tabs"><button aria-pressed="true" data-mode="output">Tool output</button><button aria-pressed="false" data-mode="trace">Full trace</button></div>
+          <button id="example">Load sample</button>
+        </div>
+        <textarea id="editor" aria-label="Tool output" spellcheck="false" autocapitalize="off" placeholder="Type any tool result"></textarea>
+        <div class="row run-row">
+          <div><small id="hint">Mock call · real Continuum recorder</small>
+            <input id="file" type="file" accept=".json,application/json" hidden>
+            <button id="choose" hidden>Open JSON file</button>
+          </div>
+          <button class="primary" id="run"><svg><use href="#play"/></svg>Run Python</button>
+        </div>
+      </div>
+      <div id="result" aria-live="polite"></div>
+    </div>
   </section>
 
-  <section class="block">
-    <h2>The checks</h2>
-    <dl class="checks" id="check-list"></dl>
+  <section class="section" id="explorer">
+    <div class="heading"><h2>Run explorer</h2><span id="model"></span></div>
+    <div class="filters">
+      <div class="tabs" id="configs"></div>
+      <label class="filter"><input type="checkbox" id="failed"> Failed runs only</label>
+    </div>
+    <div id="metrics"></div>
+    <p class="caption" id="how"></p>
+    <div id="matrix"></div>
+    <details class="notes"><summary>How the checks work</summary><dl id="rules"></dl></details>
   </section>
 
-  <section class="block">
-    <h2>Three things I found in Continuum along the way</h2>
-    <ol class="found">
-      <li><strong>Gemini 3 tool calls fail on turn 2 with the direct <code>gemini/</code> provider.</strong>
-        Google's OpenAI-compatible endpoint puts the thought signature on the tool call, next to <code>function</code>.
-        PR #95 keeps extras found inside <code>function</code>, where the Smart Gateway puts them, so the direct path still drops it and Google answers 400.
-        I hit it on the first run. The eval runs use a small patch in <code>harness/gemini_fix.py</code>; the same fix against Continuum, with four tests, is in <a href="https://github.com/PohTeyToe/shyftlabs-trace-evals/tree/main/upstream-fix"><code>upstream-fix/</code></a>. Three of the tests fail without it, and the rest of <code>tests/unit/llm</code> still passes.</li>
-      <li><strong><code>DecisionStep.latency_ms</code> is always 0.</strong>
-        The field exists, but <code>trace_capture.py</code> never passes it to the recorder, so time per step isn't in the trace. The times on this page come from gaps between each step's <code>started_at</code>.</li>
-      <li><strong>A failed tool call is recorded with <code>status: "ok"</code>.</strong>
-        "Tool not found in registry" lands in the step's output as text, with <code>status</code> ok and <code>error</code> empty. A dashboard counting errors would show none in the stripped-tools runs above. The "only real tools" check reads the output instead.</li>
-    </ol>
-  </section>
-
-  <section class="block">
-    <h2>Run it</h2>
-<pre class="cmd">git clone https://github.com/shyftlabs/continuum          # tested at fa2f7de (v2.1.0)
-git clone https://github.com/PohTeyToe/shyftlabs-trace-evals
-cd continuum &amp;&amp; python3.13 -m venv .venv &amp;&amp; . .venv/bin/activate &amp;&amp; pip install -e . uvicorn
-(cd playground/decision-trace-timetravel &amp;&amp; python server.py &amp;)    # MCP tools on :8896
-cd ../shyftlabs-trace-evals
-export GEMINI_API_KEY=...
-CONTINUUM_DIR=../continuum python harness/run.py --model gemini/gemini-3.5-flash-lite --config lite
-python evals/score.py                                      # scores runs/, writes site/data.json</pre>
-    <p class="note">Python 3.13, Continuum installed from the clone. No Redis, Qdrant or Langfuse needed: the runner keeps traces in memory. The checks are in <code>evals/checks.py</code> and the cases in <code>evals/cases.json</code>. Costs use Google's paid-tier prices from <a href="https://aistudio.google.com/docs/pricing">its pricing page</a>, read 2026-12-09.</p>
+  <section id="method" class="section">
+    <h2>What the trace missed</h2>
+    <div id="notes"></div>
   </section>
 </main>
-
-<footer class="wrap foot">Abdallah Safi · <a href="https://github.com/PohTeyToe/shyftlabs-trace-evals">github.com/PohTeyToe/shyftlabs-trace-evals</a> · Continuum is Apache-2.0 and belongs to ShyftLabs.</footer>
-<script src="app.js"></script>
+<dialog aria-label="Run inspection" id="inspector">
+  <div class="modal-bar"><h2 id="run-title"></h2><button aria-label="Close trace" class="square close"><svg><use href="#x"/></svg></button></div>
+  <div id="detail"></div>
+</dialog>
+<footer class="wrap">
+  <span>Abdallah Safi · ShyftLabs AI Engineer Intern application</span>
+  <span>Independent project made with AI agents. No ShyftLabs sponsorship or endorsement.</span>
+</footer>
+<script type="module" src="app.js"></script>
 </body>
 </html>

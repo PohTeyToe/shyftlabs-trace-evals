@@ -1,0 +1,274 @@
+diff --git a/src/continuum/agent/execution/trace_capture.py b/src/continuum/agent/execution/trace_capture.py
+index 28385cd..e067778 100644
+--- a/src/continuum/agent/execution/trace_capture.py
++++ b/src/continuum/agent/execution/trace_capture.py
+@@ -112,11 +112,13 @@ def record_tool_steps(
+     with its result by ``tool_call_id`` (best-effort)."""
+     import json as _json
+
++    from continuum.llm.types import FailedToolResult
++
+     results_by_id: dict[str, Any] = {}
+     for r in tool_results:
+         rid = r.get("tool_call_id") if isinstance(r, dict) else None
+         if rid:
+-            results_by_id[rid] = r.get("content")
++            results_by_id[rid] = r
+     for tc in tool_calls:
+         name = (
+             tc.function.name if hasattr(tc, "function") else tc.get("function", {}).get("name", "")
+@@ -131,12 +133,16 @@ def record_tool_steps(
+         except Exception:
+             args = raw_args
+         tc_id = tc.id if hasattr(tc, "id") else tc.get("id", "")
++        result = results_by_id.get(tc_id, {})
++        failed = isinstance(result, FailedToolResult)
+         recorder.record_tool_call(
+             agent_name,
+             turn,
+             name,
+             args,
+-            results_by_id.get(tc_id),
++            result.get("content"),
++            status="error" if failed else "ok",
++            error="tool_execution_failed" if failed else None,
+             parent_id=parent_id,
+             agent_stack=agent_stack,
+         )
+diff --git a/src/continuum/agent/services/tool_service.py b/src/continuum/agent/services/tool_service.py
+index d2ab9b3..0341371 100644
+--- a/src/continuum/agent/services/tool_service.py
++++ b/src/continuum/agent/services/tool_service.py
+@@ -15,6 +15,7 @@ from continuum.agent.approval import build_approval_settings
+ from continuum.agent.exceptions import AgentToolError
+ from continuum.agent.interfaces.service_interface import IToolService
+ from continuum.agent.types import ToolExecutionSummary
++from continuum.llm.types import FailedToolResult
+ from continuum.logging import get_logger, log_content
+ from continuum.observability.metrics import get_metrics_collector
+ from continuum.observability.trace_context import SpanScope, truncate_data
+@@ -315,6 +316,7 @@ class ToolService(IToolService):
+                     )
+                     if results:
+                         result = self._message_to_dict(results[0])
++                        success = not isinstance(result, FailedToolResult)
+                         # Tool provenance: a declared tool's result taints the run.
+                         if agent.config:
+                             labels = resolve_tool_data_labels(
+@@ -325,7 +327,7 @@ class ToolService(IToolService):
+                         latency_ms = (time.time() - start_time) * 1000
+
+                         logger.info(
+-                            "✅ TOOL RESULT: %s -> %s",
++                            "TOOL RESULT: %s -> %s",
+                             tool_name,
+                             log_content(result.get("content", "")),
+                         )
+@@ -333,18 +335,20 @@ class ToolService(IToolService):
+                         # Update span with result
+                         span.set_output(truncate_data(result))
+                         span.add_metadata("latency_ms", round(latency_ms, 2))
+-                        span.add_metadata("success", True)
++                        span.add_metadata("success", success)
+
+                         # Record tool latency in metrics
+                         metrics.record_latency(
+                             f"tool_{tool_name}",
+                             latency_ms,
+-                            metadata={"agent_name": agent.name, "success": True},
++                            metadata={"agent_name": agent.name, "success": success},
+                         )
+
+                         # Update execution metadata
+                         exec_metadata["latency_ms"] = latency_ms
+-                        exec_metadata["success"] = True
++                        exec_metadata["success"] = success
++                        if not success:
++                            exec_metadata["error"] = "tool_execution_failed"
+
+                         return result, exec_metadata
+                 except Exception as e:
+@@ -387,6 +391,7 @@ class ToolService(IToolService):
+                     )
+                     if results:
+                         result = self._message_to_dict(results[0])
++                        success = not isinstance(result, FailedToolResult)
+                         # Tool provenance: a declared tool's result taints the run.
+                         if agent.config:
+                             labels = resolve_tool_data_labels(
+@@ -397,7 +402,7 @@ class ToolService(IToolService):
+                         latency_ms = (time.time() - start_time) * 1000
+
+                         logger.info(
+-                            "✅ TOOL RESULT: %s -> %s",
++                            "TOOL RESULT: %s -> %s",
+                             tool_name,
+                             log_content(result.get("content", "")),
+                         )
+@@ -405,18 +410,20 @@ class ToolService(IToolService):
+                         # Update span with result
+                         span.set_output(truncate_data(result))
+                         span.add_metadata("latency_ms", round(latency_ms, 2))
+-                        span.add_metadata("success", True)
++                        span.add_metadata("success", success)
+
+                         # Record tool latency in metrics
+                         metrics.record_latency(
+                             f"tool_{tool_name}",
+                             latency_ms,
+-                            metadata={"agent_name": agent.name, "success": True},
++                            metadata={"agent_name": agent.name, "success": success},
+                         )
+
+                         # Update execution metadata
+                         exec_metadata["latency_ms"] = latency_ms
+-                        exec_metadata["success"] = True
++                        exec_metadata["success"] = success
++                        if not success:
++                            exec_metadata["error"] = "tool_execution_failed"
+
+                         return result, exec_metadata
+                 except Exception as e:
+diff --git a/src/continuum/llm/types.py b/src/continuum/llm/types.py
+index 969c46c..be7769b 100644
+--- a/src/continuum/llm/types.py
++++ b/src/continuum/llm/types.py
+@@ -105,6 +105,17 @@ class ChatMessage(BaseModel):
+         return result
+
+
++class FailedToolResult(dict[str, Any]):
++    """In-process failure marker. No extra keys go to providers or history."""
++
++
++class FailedToolMessage(ChatMessage):
++    """A model-readable message carrying a failed execution, not a refusal."""
++
++    def to_dict(self) -> FailedToolResult:
++        return FailedToolResult(super().to_dict())
++
++
+ class FunctionDefinition(BaseModel):
+     """Defines a function that can be called by the model."""
+
+diff --git a/src/continuum/tools/executor.py b/src/continuum/tools/executor.py
+index c3f41d2..e1e8d64 100644
+--- a/src/continuum/tools/executor.py
++++ b/src/continuum/tools/executor.py
+@@ -14,7 +14,7 @@ import asyncio
+ import json
+ from typing import TYPE_CHECKING, Any
+
+-from continuum.llm.types import ChatMessage, ToolCall
++from continuum.llm.types import ChatMessage, FailedToolMessage, ToolCall
+ from continuum.logging import get_logger, log_content
+ from continuum.observability.decorators import trace_tool
+ from continuum.tools.exceptions import MCPError, MCPServerUnreviewedError, MCPToolError
+@@ -885,7 +885,8 @@ class ToolExecutor:
+                     content = result
+
+                 # Return as ChatMessage with tool role
+-                return ChatMessage(
++                message_type = FailedToolMessage if artifact.is_error else ChatMessage
++                return message_type(
+                     role="tool",
+                     content=content,
+                     tool_call_id=tool_call.id,
+@@ -909,7 +910,7 @@ class ToolExecutor:
+                 )
+                 self._run_artifacts.add_artifact(error_artifact)
+
+-                return ChatMessage(
++                return FailedToolMessage(
+                     role="tool",
+                     content=error_result,
+                     tool_call_id=tool_call.id,
+@@ -964,7 +965,7 @@ class ToolExecutor:
+                 )
+                 self._run_artifacts.add_artifact(error_artifact)
+
+-                return ChatMessage(
++                return FailedToolMessage(
+                     role="tool",
+                     content=error_result,
+                     tool_call_id=tool_call.id,
+@@ -1036,6 +1037,7 @@ class ToolExecutor:
+         for i, result in enumerate(results):
+             if isinstance(result, BaseException):
+                 tc = tool_calls[i]
++                message_type = ChatMessage
+                 if isinstance(result, ToolApprovalDeniedError):
+                     # A person said no, nobody answered, or it was handed to
+                     # someone who will answer later. All expected.
+@@ -1084,9 +1086,10 @@ class ToolExecutor:
+                     logger.error(
+                         "Tool call '%s' failed: %s", tc.function.name, result, exc_info=result
+                     )
++                    message_type = FailedToolMessage
+                     content = f"Error executing tool '{tc.function.name}': {result}"
+                 processed.append(
+-                    ChatMessage(
++                    message_type(
+                         role="tool",
+                         content=content,
+                         tool_call_id=tc.id,
+diff --git a/tests/unit/agent/test_registry_miss.py b/tests/unit/agent/test_registry_miss.py
+new file mode 100644
+index 0000000..34b45da
+--- /dev/null
++++ b/tests/unit/agent/test_registry_miss.py
+@@ -0,0 +1,54 @@
++"""A tool result can be delivered to the model even when execution failed."""
++import json
++
++import pytest
++
++from continuum import BaseAgent, ToolExecutor
++from continuum.agent.execution.trace_capture import record_tool_steps
++from continuum.agent.services.tool_service import ToolService
++from continuum.agent.trace.recorder import TraceRecorder
++from continuum.agent.types import ToolExecutionSummary
++from continuum.agent.utils.context_utils import create_run_context
++from continuum.llm.types import ChatMessage
++
++
++def call(key):
++    return {"id": key, "function": {"name": "missing", "arguments": "{}"}}
++
++
++@pytest.mark.parametrize("global_executor", [True, False])
++async def test_missing_tool_counts_as_failure(global_executor):
++    executor = ToolExecutor()
++    await executor.initialize()
++    service = ToolService(tool_executor=executor if global_executor else None)
++    agent = BaseAgent(name="test", tool_executor=None if global_executor else executor)
++    context = create_run_context()
++    summary = ToolExecutionSummary()
++    results = await service.execute_tools_batch(agent, [call("a")], context, tool_summary=summary)
++    assert "not found in registry" in results[0]["content"]
++    assert set(json.loads(json.dumps(results[0]))) == {"role", "content", "tool_call_id"}
++    assert (summary.success_count, summary.error_count) == (0, 1)
++    recorder = TraceRecorder(context.run_id, agent.name)
++    record_tool_steps(recorder, agent.name, 1, [call("a")], results, None)
++    step = recorder.trace.steps[0]
++    assert step.status == "error"
++    assert step.error == "tool_execution_failed"
++    assert step.output == results[0]["content"]
++    assert recorder.trace.metrics()["error_count"] == 1
++
++
++async def test_pair_by_id_and_ignore_error_looking_content():
++    executor = ToolExecutor()
++    await executor.initialize()
++    agent = BaseAgent(name="test")
++    failure, meta = await ToolService(executor).execute_tool_call(
++        agent, call("a"), create_run_context()
++    )
++    assert not meta["success"]
++    # A successful tool can quote exactly the same text, even under the same name.
++    quote = ChatMessage(role="tool", content=failure["content"], tool_call_id="b").to_dict()
++    recorder = TraceRecorder("test", "test")
++    record_tool_steps(recorder, "test", 1, [call("a"), call("b")], [quote, failure], None)
++    assert [(s.status, s.error) for s in recorder.trace.steps] == [
++        ("error", "tool_execution_failed"), ("ok", None)
++    ]
