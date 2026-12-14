@@ -36,6 +36,12 @@ def close_examples(data):
         cases[label] = {
             "control": "standard" if run["fault"] else None,
             "trace": f'{key}/{first["step_id"]}',
+            "record": {
+                "number": run["steps"].index(first) + 1,
+                "started": first["started_at"],
+                "status": first["status"],
+                "tool": tool_name(first),
+            },
             "calculation": calculation,
             "limit": final["input"]["args"]["threshold_usd"],
             "books": books,

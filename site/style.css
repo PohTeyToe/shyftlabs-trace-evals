@@ -69,7 +69,15 @@ h2{font-size:clamp(39px,5.2vw,68px);letter-spacing:-.058em;line-height:1}
 .sorter{background:#ffb337;border:3px solid var(--ink);border-radius:38px;box-shadow:inset 0 7px #ffe58c,0 9px #db7227,0 12px var(--ink);padding:32px;gap:32px}
 .tray,.input{background:var(--cream);border-radius:20px;border:2.5px solid var(--ink);padding:24px;box-shadow:0 4px var(--ink);min-width:0}
 .tray .row{font-weight:700}
-select{background:white;padding:8px 9px;border:1.5px solid var(--ink);border-radius:8px;font-weight:550;font-size:14px;cursor:pointer}
+#subset{margin:28px auto 38px;display:flex;justify-content:center;gap:12px}
+#subset button{padding:8px 18px;display:flex;gap:12px;align-items:center;border:2px solid var(--ink);border-radius:12px;background:var(--cream);font:800 19px/1.2 var(--display);text-align:left}
+#subset svg:not(.mill){width:26px;height:26px;stroke-width:2.5}
+#subset button:hover{transform:translateY(-2px)}
+#subset button[aria-pressed=true]{background:var(--ink);color:var(--cream);box-shadow:0 4px #f4a91d}
+#subset small{display:block;white-space:nowrap;color:inherit;font:520 13px/1.55 Inter,sans-serif}
+textarea[aria-invalid=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.bench:has([aria-invalid=true]) #result{background:#fff1e8}
+.bench:has([aria-invalid=true]) #result h3{color:var(--red)}
 #tickets{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 9px;margin:20px 0}
 #tickets button{position:relative;background:#acedd1;border:1.5px solid var(--ink);border-radius:5px;display:grid;place-items:center;height:34px;box-shadow:inset 0 -3px #0001;animation:flip .38s ease-out var(--delay) backwards}
 #tickets button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink);background:white}
@@ -119,6 +127,10 @@ textarea{display:block;font-size:13px;line-height:1.6;border:1.5px solid var(--i
 @keyframes unroll{from{transform:translateY(-65%);opacity:.4}}
 @media(max-width:820px){
  .scene{padding:58px 0}
+ #subset{display:grid;grid-template-columns:.8fr 1fr 1fr;gap:6px;margin:22px auto 24px;max-width:510px}
+ #subset button{padding:8px 1px;gap:3px;font-size:15px;text-align:center;flex-direction:column;justify-content:center}
+ #subset small{font-size:clamp(10px,2.85vw,13px)}
+ #subset svg:not(.mill){width:20px;height:20px}
  .scene .wrap{width:91%}
  .kicker{font-size:11px}
  .lede{font-size:16px;margin:14px auto 26px}
@@ -155,6 +167,11 @@ textarea{display:block;font-size:13px;line-height:1.6;border:1.5px solid var(--i
 #folders button:disabled{opacity:.4;cursor:default}
 #folders b,#dossier h3{text-transform:capitalize;font:800 20px var(--display);letter-spacing:-.04em}
 #folders small{color:var(--ink);display:block}
+.marks{display:flex;justify-content:center;gap:3px;margin:9px auto 0;width:84%;min-height:9px}
+.marks i{flex:1;max-width:10px;border:1px solid var(--ink)}
+.marks .hit{background:#087c58;border-radius:8px}
+.marks .miss{background:#fff6e4;position:relative}
+.marks .miss:after{content:'';position:absolute;inset:0 36%;background:var(--red);transform:skew(-22deg)}
 #dossier{border-radius:18px;background:var(--folder);padding:22px;border:2px solid var(--ink);margin-bottom:32px}
 #dossier h3{font-size:29px}
 #dossier small{color:var(--ink)}
@@ -174,7 +191,13 @@ h4{margin:0 0 8px;font-size:16px;text-transform:capitalize}
 .notes>div{padding:0 0 20px;animation:pop .26s}
 .notes .notes>summary{font:650 16px Inter;letter-spacing:-.025em;padding:12px 0}
 .notes ul{margin:0;padding:0;list-style:none}
-.notes li{padding:9px 15px;border-left:3px solid #79a8e2;margin-bottom:6px;max-width:85ch}
+.notes li{padding:9px 0;max-width:74ch}
+.notes li+li{border-top:1px dashed var(--rule)}
+.verdicts{display:grid;gap:12px;grid-template-columns:repeat(3,1fr);margin:14px 0}
+.verdicts>div{background:#fffdf3;border:1.5px solid var(--ink);border-radius:6px;padding:12px 16px;box-shadow:0 3px var(--ink)}
+.verdicts strong{display:block;margin-bottom:5px;font:700 15px var(--mono)}
+.verdicts a{display:inline-block;padding:6px 12px 6px 0;text-transform:capitalize}
+.verdicts a:hover{transform:translateY(-2px)}
 #metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center}
 #metrics label{display:grid;grid-column:1/-1;grid-template-columns:1fr 3fr 1fr;gap:20px;align-items:center}
 meter{width:100%;height:26px}
@@ -186,7 +209,7 @@ meter{width:100%;height:26px}
 #stations svg{display:block;width:68px;height:68px;padding:15px;border:2.5px solid var(--ink);border-radius:50%;background:white;margin:0 auto 12px;box-shadow:0 4px var(--ink)}
 #stations button[aria-pressed=true] svg{background:var(--yellow);transform:scale(1.1)}
 #stations:before,#stations:after{position:absolute;content:'';top:32px;left:12.5%;width:75%;height:7px;background:var(--ink);z-index:-1}
-#stations:after{width:calc(var(--stop) * 25%);transition:width .4s;background:#ffa324}
+#stations:after{transform:scaleX(calc(var(--stop) / 3));transform-origin:left;transition:transform .45s;background:#ffa324}
 #explain{margin:30px auto 24px}
 #explain h3{font-size:29px;margin-bottom:7px;animation:pop .34s}
 #explain p{font-size:16px;margin:0 auto 8px}
@@ -228,6 +251,8 @@ dialog::backdrop{background:#0a233d96;backdrop-filter:blur(5px)}
 .answer{font-size:14px;white-space:pre-wrap}
 @media(max-width:820px){
  #folders{grid-template-columns:repeat(3,1fr);gap:22px 9px}
+ .marks{gap:2px;min-height:7px;width:90%}
+ .verdicts{grid-template-columns:1fr}
  #folders b{font-size:16px}
  #folders small{font-size:11px}
  #folders button{border-radius:0 9px 9px 9px;padding:20px 0 9px}
@@ -267,7 +292,7 @@ dialog::backdrop{background:#0a233d96;backdrop-filter:blur(5px)}
  .gauge:not(.mill){width:110px}
  .score{font-size:48px}
 }
-.delivery{position:relative;width:25%;left:calc(25% * var(--stop));transition:left .6s cubic-bezier(.22,.75,.41,1.13);margin-bottom:14px}
+.delivery{width:25%;transform:translateX(calc(100% * var(--stop)));transition:transform .55s cubic-bezier(.22,1,.36,1);margin-bottom:14px}
 .delivery svg:not(.mill){width:88%;height:auto;stroke-width:3.5;overflow:visible}
 .delivery .seal,.delivery .tagged{transform-box:fill-box;transform-origin:center;transition:transform .32s .25s,opacity .2s .15s}
 [data-station="0"] .seal,[data-station="1"] .seal,[data-station="3"] .tagged{transform:scale(.05) rotate(-22deg);opacity:0}
@@ -323,7 +348,14 @@ dialog::backdrop{background:#0a233d96;backdrop-filter:blur(5px)}
 @media(prefers-reduced-motion:no-preference){
  html:not(.paused) .printer.arrived #result{animation:unroll .5s ease-out}
  html:not(.paused) .walk.arrived .delivery svg{animation:pop .4s ease-out}
- html:not(.paused) #folders.arrived button{animation:rise .36s ease-out}
+ html:not(.paused) #folders.arrived button{animation:rise .34s ease-out var(--delay) backwards}
+ html:not(.paused) #policy.arrived .unbalanced{animation:warn .7s ease-out;transform-origin:300px 202px}
+ html:not(.paused) .verdicts>div{animation:rise .34s ease-out backwards}
+ html:not(.paused) .verdicts>div:nth-child(2){animation-delay:.06s}
+ html:not(.paused) .verdicts>div:nth-child(3){animation-delay:.12s}
+ html:not(.paused) .housing:has(+ .printout .findings):after{animation:scan .54s ease-out}
  .sorter:not(.arrived) #tickets button{animation-play-state:paused}
 }
 @keyframes rise{from{translate:0 14px;opacity:.6}}
+@keyframes warn{0%,60%{transform:rotate(-16deg)}30%{transform:rotate(14deg)}}
+@keyframes scan{50%{box-shadow:0 4px 0 #6bf8b2}}

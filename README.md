@@ -2,13 +2,15 @@
 
 [Continuum v2.1.0](https://github.com/shyftlabs/continuum/tree/v2.1.0) recorded 49 failed tool calls as `ok`. Two came from ordinary handoffs. Both recovered and reported CONTROL_ISSUE. The other 47 came from deliberately removing tools. In the [handoff example](runs/lite/handoff-plain__r3.json) the agent omits a prefix, gets a registry error, retries successfully and finishes. The trace reports zero errors.
 
-The replay compares the stock runtime with a [proposed patch](upstream-fix/tool-outcome.patch). [Continuum issue #27](https://github.com/shyftlabs/continuum/issues/27) asks whether error counts match what happened. Neither patch has been submitted upstream. The [original application page](https://shyftlabs-trace-evals.vercel.app) is unchanged.
+The replay compares the stock runtime with a [proposed patch](upstream-fix/tool-outcome.patch). [Continuum issue #27](https://github.com/shyftlabs/continuum/issues/27) asks whether error counts match what happened. Neither patch has been submitted upstream. [Open the live application page](https://shyftlabs-trace-evals.vercel.app).
 
 ## The April report
 
 In the [tools-off example](runs/lite-strip-tools/debate-plain__r1.json), the calculator failed at step s9. The agent still said CLEAN. The $2 million figure comes from [the same task with tools](runs/lite/debate-plain__r1.json), where step s7 found that much unresolved under the same $5 million cutoff. This is a simulated close. No money was lost.
 
-Restore tools switches between these two recordings. The [comparison](evals/close.py) leaves the failed calculation and balance empty. The press opens a replay of the patch. The calculator opens the selected step, and the report opens the agent’s answer. The scale compares the control with a [strict router run](runs/lite/router-strict__r1.json) that books the adjustment at a $1 million cutoff. The prompts and modes differ. The [retry](runs/lite/handoff-plain__r3.json) is in the tools-enabled group.
+The receipt shows the selected step, its UTC time, the calculator result and the status Continuum saved. **View record** opens that step’s complete JSON. **Replay** restarts the illustration. Pause and reduced motion leave the outcome in view.
+
+**Restore tools** switches between the two recordings. The [comparison](evals/close.py) leaves the failed calculation and balance empty. The press opens a replay of the patch. The calculator opens the selected step, and the report opens the agent’s answer. The scale compares the control with a [strict router run](runs/lite/router-strict__r1.json) that books the adjustment at a $1 million cutoff. The prompts and modes differ. The [retry](runs/lite/handoff-plain__r3.json) is in the tools-enabled group.
 
 ## Revisions on 2026-12-14
 

@@ -53,9 +53,15 @@
    <a class="hot machine-link" href="#replay" aria-label="Replay the fix"></a>
    <a class="hot paper-link" aria-label="Read final answer"></a>
   </div>
+  <a id="trace-link" href="#explorer">
+    <span class="stub"><b id="step-number"></b> <time id="record-time"></time></span>
+    <strong class="actual"><svg><use href="#x"/></svg><span id="step-result"></span></strong>
+    <span class="imprint">Marked <b id="record-status"></b></span>
+    <span class="inspect">View record <svg><use href="#external"/></svg></span>
+  </a>
   <div class="controls">
     <button id="restore" class="primary"><span id="action"></span> <svg><use href="#retry"/></svg></button>
-    <a id="trace-link" href="#explorer">Open trace <svg><use href="#external"/></svg></a>
+    <button id="again"><svg><use href="#play"/></svg>Replay</button>
   </div>
   <p id="compare" aria-live="polite"><span id="comparison"></span> <a id="math-link"></a></p>
   <a class="down" href="#replay" aria-label="Go to the patch replay"><svg><use href="#down"/></svg></a>
@@ -67,17 +73,20 @@
  <div class="wrap">
   <div class="kicker"><svg><use href="#off"/></svg> Error sorting</div>
   <h2>How many failures did it catch?</h2>
-  <p id="scope-count" class="lede"></p>
+  <div id="subset" role="group" aria-label="Which failures to replay">
+    <button data-subset="all"><svg><use href="#file-icon"/></svg><span>All failures</span></button>
+    <button data-subset="stripped"><svg><use href="#off"/></svg><span><b id="stripped-total"></b> forced<small>Tools removed</small></span></button>
+    <button data-subset="normal"><svg><use href="#retry"/></svg><span><b id="normal-total"></b> ordinary<small>Worked on retry</small></span></button>
+  </div>
   <div class="sorter">
    <div class="tray">
     <div class="row">
-     <label for="subset">Failed calls</label>
-     <select id="subset"><option value="all">All calls</option><option value="normal">Tools enabled</option><option value="stripped">Tools removed</option></select>
+     <span>Failed calls</span>
+     <span id="position"></span>
     </div>
     <div id="tickets" role="group" aria-label="Select a failed call"></div>
     <div class="seek">
       <button aria-label="Previous failure" class="square back"><svg><use href="#right"/></svg></button>
-      <span id="position"></span>
       <button aria-label="Next failure" class="square next"><svg><use href="#right"/></svg></button>
       <a class="show-run" href="#explorer"><span id="call"></span><svg><use href="#external"/></svg></a>
     </div>
@@ -115,7 +124,7 @@
      <div class="tabs"><button aria-pressed="true" data-mode="output">Tool output</button><button aria-pressed="false" data-mode="trace">Full trace</button></div>
      <button id="example">Load sample</button>
     </div>
-    <textarea id="editor" aria-label="Tool output" spellcheck="false" autocapitalize="off" placeholder="Type any tool result"></textarea>
+    <textarea id="editor" aria-label="Tool output" aria-errormessage="result" spellcheck="false" autocapitalize="off" placeholder="Type any tool result"></textarea>
     <div class="row run-row">
       <div><small id="hint">Mock call · Real recorder</small>
         <input id="file" type="file" accept=".json,application/json" hidden>

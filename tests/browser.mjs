@@ -60,8 +60,32 @@ async function check(width, height) {
   assert.deepEqual(duplicate, []);
   assert.equal((await page.locator('h1').textContent()).trim(), 'Continuum logged a failed calculation as a success.');
   await visible(page, '#scope', 'Tools removed');
-  await visible(page, '#math-link', 'Separate control run with tools · $2M unresolved');
-  assert.equal(await page.locator('#trace-link').getAttribute('href'), '#run=lite-strip-tools/debate-plain/1/s9');
+  const slip = page.locator('#trace-link');
+  const recording = config => JSON.parse(readFileSync('runs/'+config+'/debate-plain__r1.json')).trace;
+  const missed = recording('lite-strip-tools').steps[8];
+  assert.equal(await slip.getAttribute('href'), '#run=lite-strip-tools/debate-plain/1/s9/raw');
+  assert.equal(await page.locator('#record-time').getAttribute('datetime'),missed.started_at);
+  assert.equal(await page.locator('#record-status').innerText(),missed.status.toUpperCase());
+  await visible(page,'#step-result','Calculator not found');
+  assert.doesNotMatch(await page.locator('#april').innerText(),/\$|compute_consolidation|status:|MCP_TOOL_ERROR/);
+  assert((await slip.boundingBox()).y + (await slip.boundingBox()).height < height);
+  await page.click('#again');
+  const beats = await scene.evaluate(el => {
+    const animations = document.getAnimations();
+    const sample = fraction => {
+      for (const a of animations) {
+        a.pause();
+        a.currentTime = fraction * a.effect.getTiming().duration;
+      }
+      const opacity = s => Number(getComputedStyle(el.querySelector(s)).opacity);
+      return [opacity('.before-press'),opacity('.after-press'),opacity('.sign'),opacity('.stamp')];
+    };
+    const states = [.14,.34,.51].map(sample);
+    animations.forEach(a=>a.play());
+    return states;
+  });
+  assert.deepEqual(beats,[[1,0,0,0],[0,1,1,0],[0,1,1,1]]);
+  await visible(page, '#math-link', 'See the separate control');
   assert.equal(await page.locator('#math-link').getAttribute('href'), '#run=lite/debate-plain/1/s7');
   const first = page.locator('button').first();
   assert.equal(await first.getAttribute('id'), 'restore');
@@ -69,6 +93,11 @@ async function check(width, height) {
   await visible(page,'#computed','Calculation done');
   await visible(page,'#verdict','REVIEW');
   await visible(page,'#scope','Control run with tools');
+  await visible(page,'#step-result','Calculator finished');
+  assert.equal(await slip.getAttribute('href'),'#run=lite/debate-plain/1/s7/raw');
+  await slip.click();
+  assert.deepEqual(JSON.parse(await page.locator('#detail details[open] pre').textContent()),recording('lite').steps[6]);
+  await close();
   await page.waitForTimeout(880);
   await capture('control');
   await page.click('.calc-link');
@@ -90,6 +119,9 @@ async function check(width, height) {
   assert(await page.locator('.answer').isVisible());
   await close();
   await page.click('#trace-link');
+  const raw = page.locator('#detail details[open] pre');
+  assert.deepEqual(JSON.parse(await raw.textContent()),missed);
+  assert((await raw.boundingBox()).y < height/2);
   await visible(page,'#inspector','Tools removed');
   await visible(page,'.evidence','not found in registry');
   await visible(page,'.receipt','Separate control with tools · $2,000,000 unresolved');
@@ -125,7 +157,9 @@ async function check(width, height) {
   await capture('patched');
   await page.locator('#tickets button').nth(6).click();
   await visible(page,'#position','07 / 49');
-  await page.selectOption('#subset','normal');
+  await visible(page,'#subset','47 forced');
+  await visible(page,'#subset','2 ordinary');
+  await page.click('[data-subset=normal]');
   await visible(page,'#position','01 / 02');
   await visible(page,'#detected','2');
   await visible(page,'#outcome','Retry succeeded');
@@ -142,7 +176,7 @@ async function check(width, height) {
   await page.locator('.tries a').first().click();
   await visible(page,'.tries [aria-current=true]','Try 1');
   await page.keyboard.press('Escape');
-  await page.selectOption('#subset','stripped');
+  await page.click('[data-subset=stripped]');
   await visible(page,'#detected','47');
   await visible(page,'#outcome','Tools removed');
   await capture('stripped');
@@ -150,6 +184,8 @@ async function check(width, height) {
   await page.click('.show-run');
   await visible(page,'#inspector','Tools removed');
   await close();
+  await page.click('[data-subset=all]');
+  assert.equal(await page.locator('#tickets button').count(),49);
   await visible(page, '#engine', 'runs locally');
   const editor = page.locator('#editor');
   await editor.fill('');
@@ -166,11 +202,18 @@ async function check(width, height) {
   await visible(page,'#result','MCP_TOOL_ERROR');
   await page.click('[data-mode=trace]');
   await editor.fill('invalid');
-  await visible(page, '#result', 'Paste a full');
+  await visible(page, '#result', 'Check the JSON at line');
+  await editor.fill('{"steps":[]}');
+  await visible(page, '#result', 'Add run_id and root_agent');
+  assert.equal(await editor.getAttribute('aria-invalid'),'true');
+  await editor.fill('{"trace":{"run_id":"mine","root_agent":"bot","steps":[{"kind":"tool_call"}]}}');
+  await visible(page, '#result', 'Step 1 needs step_id, agent_name and status');
+  await capture('missing-fields');
   const trace = JSON.parse(readFileSync('runs/lite-strip-tools/parallel-plain__r1.json')).trace;
   await editor.fill(JSON.stringify(trace));
   await page.click('#run');
   await visible(page, '#result', '9 suspect / 9 calls');
+  assert.equal(await editor.getAttribute('aria-invalid'),'false');
   await page.click('#example');
   await visible(page, '#result', '1 suspect / 4 calls');
   await page.setInputFiles('#file','runs/lite-strip-tools/parallel-plain__r1.json');
@@ -204,6 +247,9 @@ async function check(width, height) {
   await close();
 
   const folders = page.locator('#folders button');
+  await visible(page,'#how','62 of 93 runs passed all 7 checks');
+  assert.equal(await folders.locator('.marks .hit').count(),62);
+  assert.equal(await folders.locator('.marks .miss').count(),31);
   assert.equal(await folders.count(),10);
   const runs = new Set();
   for (const cfg of ['lite','lite-strip-tools']) {
@@ -281,6 +327,19 @@ async function check(width, height) {
   for (const term of ['Gemini 3', 'gemini/', 'turn 2']) assert(title.includes(term), term);
   for (const summary of await page.locator('#notes summary').all()) await summary.click();
   const proof = await gemini.innerText();
+  await visible(page,'#notes','tools=[]');
+  await visible(page,'#notes','ho-controller');
+  await visible(page,'#notes','3 of 4 new tests failed');
+  await visible(page,'#notes','All 344 LLM tests passed');
+  const verdicts = await page.locator('.verdicts a').all();
+  assert.equal(verdicts.length,10);
+  for (const link of verdicts) {
+    await link.click();
+    await page.locator('#inspector[open] .answer').waitFor({state:'visible'});
+    await visible(page,'#run-title', (await link.textContent()).split(' ')[0]+'-plain');
+    assert.equal(new URL(page.url()).hash,await link.getAttribute('href'));
+    await close();
+  }
   assert(proof.includes('Source code and Google’s docs · No live recording'));
   assert(!/HTTP 400|prepayment|RESOURCE_EXHAUSTED/.test(proof));
   assert.equal(await gemini.locator('a[href*="llm/types.py#L163-L176"]').count(), 1);
@@ -324,6 +383,8 @@ try {
   await page.goto(base);
   await page.waitForSelector('.visual.running');
   assert.equal(await page.evaluate(()=> document.getAnimations().length),0);
+  assert(!await page.locator('#again').isVisible());
+  await visible(page,'#record-status','OK');
   for (const width of [320,360,375,390,412,540,660,661,760,768,820,900,1024,1280,1440]) {
     await page.setViewportSize({width,height:800});
     for (let i=0;i<2;i++) {
@@ -331,6 +392,9 @@ try {
       const problems = await page.evaluate(() => {
         const problems = [];
         if (document.documentElement.scrollWidth > innerWidth) problems.push('overflow');
+        for (const item of document.querySelectorAll('#trace-link,#trace-link > *,#subset button,#folders button')) {
+          if(item.scrollWidth > item.clientWidth + 1) problems.push('wide '+item.innerText);
+        }
         const bounds = sel => document.querySelector(sel).getBoundingClientRect();
         const scene = bounds('.visual');
         const labels = ['#logged','#verdict','#computed','.maker'];

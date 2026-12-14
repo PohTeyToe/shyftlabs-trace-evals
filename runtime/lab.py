@@ -4,7 +4,7 @@ import re
 
 from continuum.agent.execution.trace_capture import record_tool_steps
 from continuum.agent.trace.recorder import TraceRecorder
-from continuum.agent.trace.types import DecisionTrace
+from continuum.agent.trace.types import DecisionTrace, StepKind
 
 
 def inspect_output(output):
@@ -46,20 +46,57 @@ def replay(output):
     return recorder.trace.steps[0].to_dict()
 
 
+def trace_problem(trace):
+    """Identify missing fields before the recorder fills in defaults."""
+    if not isinstance(trace, dict):
+        return "Paste a JSON object with run_id, root_agent and steps."
+
+    def missing_fields(obj, fields):
+        return [key for key in fields if not isinstance(obj.get(key), str) or not obj[key].strip()]
+
+    def names(items):
+        return ", ".join(items[:-1]) + " and " + items[-1] if len(items) > 1 else items[0]
+
+    missing = missing_fields(trace, ["run_id", "root_agent"])
+    if "steps" not in trace:
+        missing.append("steps")
+    trace_error = f"Add {names(missing)} to the trace. " if missing else ""
+    if "steps" not in trace:
+        return trace_error + "Load a sample to see the format."
+    if not isinstance(trace["steps"], list):
+        return trace_error + "Put the steps in a JSON list, with one object per step."
+    for position, step in enumerate(trace["steps"], 1):
+        if not isinstance(step, dict):
+            return trace_error + f"Step {position} needs to be a JSON object."
+        fields = ["step_id", "kind", "agent_name"]
+        # DecisionStep would silently supply 'ok' for a missing status.
+        if step.get("kind") == "tool_call":
+            fields.append("status")
+        missing = missing_fields(step, fields)
+        if missing:
+            return trace_error + f"Step {position} needs {names(missing)}. Check the original trace."
+        try:
+            StepKind(step["kind"])
+        except ValueError:
+            return trace_error + f"Step {position} has an unknown kind. Use the kind from the original trace."
+    return trace_error.strip()
+
+
 def run_lab(mode, text):
     if mode == "output":
         step = replay(text)
         return json.dumps({"calls": [audit(step)], "step": step})
     try:
         raw = json.loads(text)
-        trace = raw.get("trace", raw)
-        # DecisionStep supplies defaults. Never attribute a missing status to the runtime.
-        if any(not isinstance(s.get("status"), str) for s in trace["steps"] if s["kind"] == "tool_call"):
-            return json.dumps({"error": "A tool call has no status. Export a full trace."})
+        trace = raw.get("trace", raw) if isinstance(raw, dict) else raw
+        if problem := trace_problem(trace):
+            return json.dumps({"error": problem})
         steps = DecisionTrace.from_dict(trace).to_dict()["steps"]
         calls = [audit(s) for s in steps if s["kind"] == "tool_call"]
         if not calls:
             return json.dumps({"error": "This trace has no tool calls."})
         return json.dumps({"calls": calls})
+    except json.JSONDecodeError as error:
+        return json.dumps({"error": f"Check the JSON at line {error.lineno}, column {error.colno}."})
     except (AttributeError, TypeError, ValueError, KeyError, RecursionError, OverflowError):
         return json.dumps({"error": "Paste a full Continuum v2.1.0 DecisionTrace or a harness run as JSON."})

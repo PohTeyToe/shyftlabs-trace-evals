@@ -15,13 +15,18 @@ export function finance({period, cases}) {
   $('.rollers').innerHTML = Array.from({length: 21}, (_, i) =>
     '<g transform="translate(' + (160 + i * 39) + ' 284)"><use href="#wheel"/></g>').join('');
 
-  function render(key) {
-    const c = cases[key];
-    const disabled = c.disabled;
-    scene.dataset.view = key;
+  function replay() {
     scene.classList.remove('running');
     void scene.offsetWidth;
     scene.classList.add('running');
+  }
+
+  function render(key) {
+    const c = cases[key];
+    const disabled = c.disabled;
+    const {record} = c;
+    scene.dataset.view = key;
+    replay();
     put('#scope', 'Recorded test · Mock books · ' + (disabled ? 'Tools removed' : 'Control run with tools'));
     put('.mill .title', period.split(' ')[0] + ' books');
     put('#computed', c.firstFailed ? 'Calculation failed' : 'Calculation done');
@@ -31,15 +36,26 @@ export function finance({period, cases}) {
     $('#headline').innerHTML = disabled
       ? 'Continuum logged a <em>failed<br class="desktop"> calculation</em> as a <span>success.</span>'
       : 'With tools, the agent<br class="desktop"> <span>flagged the gap.</span>';
-    $('.calc-link').href = $('#trace-link').href = '#run=' + c.trace;
+    $('.calc-link').href = '#run=' + c.trace;
+    $('#trace-link').href = '#run=' + c.trace + '/raw';
+    put('#step-number', 'Step ' + record.number);
+    $('#record-time').dateTime = record.started;
+    const instant = new Date(record.started);
+    const day = instant.toLocaleDateString('en-US', {month:'short', day:'numeric', timeZone:'UTC'});
+    put('#record-time', day + ', ' + instant.toISOString().slice(11,19) + ' UTC');
+    const tool = record.tool === 'compute_consolidation' ? 'Calculator' : 'Tool';
+    put('#step-result', tool + (c.firstFailed ? ' not found' : ' finished'));
+    $('.actual use').setAttribute('href', c.firstFailed ? '#x' : '#tick');
+    put('#record-status', record.status.toUpperCase());
     $('.paper-link').href = '#run=' + c.trace + '/answer';
     $('#math-link').href = '#run=' + (disabled ? control.calculation : cases.off.trace);
     const gap = millions(control.books.suspense_balance_usd);
     put('#comparison', disabled ? 'The agent called the books clean.' : 'The control found ' + gap + ' unresolved.');
-    put('#math-link', disabled ? 'Separate control run with tools · ' + gap + ' unresolved ↗' : 'See the failed calculation ↗');
+    put('#math-link', disabled ? 'See the separate control ↗' : 'See the failed calculation ↗');
     scene.setAttribute('aria-label', [$('#scope'), $('#computed'), $('#logged'), $('#verdict')].map(el => el.textContent).join('. '));
   }
   $('#restore').onclick = () => render(scene.dataset.view === 'off' ? 'standard' : 'off');
+  $('#again').onclick = replay;
   render('off');
 }
 

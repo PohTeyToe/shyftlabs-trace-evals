@@ -146,6 +146,25 @@ class Evidence(unittest.TestCase):
         for bad in ("garbage", "[]", '{"steps":[null]}', '{"steps":[{"kind":"tool_call"}]}'):
             self.assertIn("error", json.loads(run_lab("trace", bad)))
 
+    def test_paste_names_missing_trace_and_step_fields(self):
+        def problem(raw):
+            return json.loads(run_lab("trace", json.dumps(raw)))["error"]
+
+        self.assertIn("run_id, root_agent and steps", problem({}))
+        self.assertIn("Add run_id and root_agent to the trace. Step 1 needs step_id, kind and agent_name", problem({"steps": [{}]}))
+        self.assertIn("root_agent", problem({"trace": {"run_id": "a", "steps": []}}))
+        trace = {"run_id": "a", "root_agent": "bot", "steps": []}
+        self.assertIn("no tool calls", problem(trace))
+        self.assertIn("JSON list", problem({**trace, "steps": None}))
+        trace["steps"].append({"step_id": "one", "kind": "llm_call", "agent_name": "bot"})
+        trace["steps"].append({"kind": "tool_call"})
+        self.assertIn("Step 2 needs step_id, agent_name and status", problem(trace))
+        trace["steps"][1].update(step_id="two", agent_name="bot", status=" ")
+        self.assertIn("Step 2 needs status", problem({"trace": trace}))
+        trace["steps"][1].update(status="ok", kind="bad")
+        self.assertIn("Step 2 has an unknown kind", problem(trace))
+        self.assertIn("line 2", json.loads(run_lab("trace", "{\n!"))["error"])
+
     def test_output_is_data_and_ambiguous_text_stays_unknown(self):
         for text, signal in [('{"error":"oops"}', "Error object"), ("Timeout", "Error text"),
                              ('{"ok":true}', "Data"), ("{}", "Unknown"),

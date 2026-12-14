@@ -10,7 +10,11 @@
   <g id="key"><rect width="34" height="26" rx="7" fill="#93aecb" y="4"/><rect width="34" height="24" rx="7" fill="#fffbee"/></g>
   <g id="spark"><path d="M0 -17Q1 -1 13 0Q1 2 0 17Q-1 2 -13 0Q-1 -1 0 -17" fill="#ffcc32" stroke-width="2.5"/></g>
   <g id="coin"><rect x="-30" y="-2" width="60" height="12" rx="6" fill="#f58c22" stroke-width="2.8"/><path d="M0 3v5m8-5v5m8-5v5m7-6v5" stroke-width="2"/><ellipse rx="30" ry="6" cy="-2" fill="#ffdc58" stroke-width="2.6"/></g>
-  <g id="slip"><path fill="#fffbec" d="m0 -40 9 4 8-4 9 4 10-4V0H0z"/><path d="M8-27h19M8-20h13" stroke="#7596b4" stroke-width="2.4"/><path d="M8-10h20" stroke="var(--slip)" stroke-width="5"/></g>
+  <g id="slip">
+   <path fill="#fffbec" d="M-33 0v-65l11 5 11-5 11 5 11-5 11 5 11-5V0Z"/>
+   <path d="M-19-14h38M-19-7H6" stroke="#7596b4" stroke-width="3"/>
+   <circle cy="-38" r="16" fill="var(--slip)" stroke-width="3"/>
+  </g>
   <g id="foot"><rect width="55" height="51" rx="6" fill="#6683ac"/><path d="M12 0v40M30 0v40" stroke="#132b49" stroke-width="6"/><rect x="-9" y="34" width="73" height="17" rx="6" fill="#354d71"/></g>
 </defs>
 <g class="ground">
@@ -25,8 +29,19 @@
  <rect x="142" y="268" width="819" height="33" rx="16" fill="#dcecfe"/>
  <path d="M164 260H940" class="belt" stroke-dasharray="13 13" stroke-width="6"/>
  <g class="rollers"></g>
- <g class="infeed"><use href="#slip" x="304" y="258"/><use href="#slip" x="394" y="258"/></g>
- <g class="outfeed" style="--slip:#15b784"><use href="#slip" x="587" y="258"/><use href="#slip" x="677" y="258"/></g>
+ <g transform="translate(550 258)">
+   <g class="parcel">
+    <g class="before-press">
+     <use href="#slip"/>
+     <path class="wrong" d="m-6-44 12 12m0-12-12 12" stroke-width="5"/>
+     <path class="right" d="m-8-38 6 6 11-12" stroke-width="5"/>
+    </g>
+    <g class="after-press" style="--slip:#52e6af">
+     <use href="#slip"/>
+     <path d="m-8-38 6 6 11-12" stroke-width="5"/>
+    </g>
+   </g>
+ </g>
 </g>
 <!-- The disconnected calculator -->
 <g id="adding-machine" class="calculator">
@@ -35,7 +50,7 @@
    <g transform="translate(24 289) rotate(-116)"><path d="M0 0v-8m0 16V0m25-7h19m-19 14h19" stroke-width="7"/><path fill="#ffc043" d="M0-10q0-5 7-5h18v30H7q-7 0-7-6z"/><path d="M17-14v28" stroke-width="3"/></g>
    <path d="m26 222-8 13m33 0-14 9m-32-23 1 11" stroke="#ec5136" stroke-width="4"/>
   </g>
-  <g transform="translate(105 95) rotate(-8 112 117)">
+  <g transform="translate(105 95) rotate(-8 112 117)"><g class="housing-calc">
    <path d="M18 11h191q23 0 23 25v184q0 29-21 29H25Q0 249 0 222V37q0-26 18-26" fill="#ba4737"/>
    <rect y="-1" width="224" height="236" rx="25" fill="url(#coral)"/>
    <path d="M6 32Q6 6 28 6h153" stroke="#ffcfaa" stroke-width="6"/>
@@ -55,17 +70,17 @@
     <path d="M158 48h18m-9-9v18" stroke-width="5"/>
     <path d="M12 12h10m40 0h10m39 0h10M12 49h10m40 0h10m39 0h10M12 86h10m40 0h10m39 0h10" stroke-width="3" stroke="#577994"/>
    </g>
-  </g>
+  </g></g>
   <g class="wrong alarm">
    <path d="m60 83 16 15m-34 17 23 3m26-54 5 20" stroke-width="5"/>
    <path d="M332 88q-4 28 4 31c19 8 20-11-4-31" fill="#7fc6ff"/>
   </g>
   <g class="right"><use href="#spark" x="70" y="107"/><use href="#spark" x="340" y="68"/></g>
-  <g transform="translate(178 46)" class="tag">
+  <g transform="translate(178 46)" class="tag"><g class="bubble">
    <rect x="-127" y="-26" width="254" height="48" rx="24" fill="var(--tag)"/>
    <path d="m-12 22 16 13 7-13" fill="var(--tag)"/>
    <text id="computed" y="5">Calculation failed</text>
-  </g>
+  </g></g>
 </g>
 <!-- Recorder press -->
 <g id="press-machine" class="press">
@@ -80,7 +95,7 @@
   <rect x="473" y="189" width="163" height="34" rx="7" fill="url(#case)"/>
   <rect x="482" y="197" width="145" height="17" rx="3" fill="url(#stripe)" stroke-width="2"/>
  </g>
- <path class="impact" d="m-19-13 7 11m-22-2 13 7m212-16-7 11m22-2-13 7" transform="translate(468 244)" stroke-width="4"/>
+ <path class="impact" d="m-19-21 7 11m-27 0 16 5m-13 13 13-3m212-26-7 11m27 0-16 5m13 13-13-3" transform="translate(468 244)" stroke-width="5"/>
  <g class="beacon">
   <path d="M521 65V38a33 33 0 0 1 66 0v27" fill="#ffb429"/>
   <path d="M530 42q-2-25 22-27" stroke="#fff0b6" stroke-width="7"/>
@@ -94,6 +109,9 @@
  <rect x="427" y="85" width="239" height="66" rx="12" fill="#122e49" stroke="#0e223e" stroke-width="3"/>
  <use href="#screw" x="410" y="159"/><use href="#screw" x="684" y="159"/>
  <use href="#screw" x="410" y="82"/><use href="#screw" x="684" y="82"/>
+ <g class="waiting" fill="#b0d6ed" stroke="none">
+  <circle cx="520" cy="117" r="6"/><circle cx="546" cy="117" r="6"/><circle cx="572" cy="117" r="6"/>
+ </g>
  <g class="sign">
   <path d="M450 120l10 10 18-22" stroke="#69efb8" stroke-width="6"/>
   <text id="logged" x="565" y="126" fill="#7cffcd">Success</text>

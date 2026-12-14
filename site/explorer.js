@@ -46,8 +46,10 @@ export function explorer(data, report) {
     $('#configs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cfg === cfg));
     $('#folders').innerHTML = modes.map((name,i) => {
       const group = rows.filter(r => r.mode === name);
-      return `<button data-folder="${name}" style="--folder:${palette[i%palette.length]}" ${group.length ? '' : 'disabled'}>
-        <b>${name}</b><small>${$("#failed").checked ? group.length + " failed" : group.filter(passed).length + "/" + group.length + " passed"}</small></button>`;
+      const marks = group.map(t => `<i class="${passed(t) ? 'hit' : 'miss'}"></i>`).join('');
+      return `<button data-folder="${name}" style="--folder:${palette[i%palette.length]};--delay:${i*35}ms" ${group.length ? '' : 'disabled'}>
+        <b>${name}</b><small>${$("#failed").checked ? group.length + " failed" : group.filter(passed).length + "/" + group.length + " passed"}</small>
+        <span class="marks" aria-hidden="true">${marks}</span></button>`;
     }).join('');
     $('#folders').querySelectorAll('button').forEach(button => button.onclick = () => {
       mode = button.dataset.folder;
@@ -107,7 +109,7 @@ export function explorer(data, report) {
   }
 
   function open() {
-    const match = location.hash.match(/^#run=([^/]+)\/([^/]+)\/(\d+)(?:\/(s\d+))?(\/answer)?$/);
+    const match = location.hash.match(/^#run=([^/]+)\/([^/]+)\/(\d+)(?:\/(s\d+))?(?:\/(answer|raw))?$/);
     const run = match && data.runs.find(r => r.config === match[1] && r.case === match[2] && r.repeat === +match[3]);
     if (!run) {
       if (dialog.open) dialog.close();
@@ -141,9 +143,15 @@ export function explorer(data, report) {
     const title = focus.input?.tool || focus.decision?.handoff_to || focus.decision?.label || focus.kind.replaceAll('_',' ');
     const gap = current ? secs(Date.parse(focus.started_at) - Date.parse(run.steps[current-1].started_at)) : '';
     const failures = run.checks.filter(c => !c.passed && c.step === current).map(c => LABEL[c.id]);
+    // Put the original outcome first. Preserve every field and value in the step.
+    const raw = toggles('Raw step · '+focus.step_id, '<pre>'+fmt({
+      step_id:focus.step_id, status:focus.status, error:focus.error, output:focus.output, ...focus
+    })+'</pre>');
+    const showRaw = match[5] === 'raw';
     $("#detail").innerHTML = `<div class="context"><span>${run.fault ? 'Tools removed' : 'Tools enabled'} · ${esc(run.mode)}</span>
       <a href="${run.source}" target="_blank" rel="noopener">Raw JSON ↗</a></div>
       <div class="row run-line"><div class="tries">${tabs}</div><span class="decision">Agent · ${esc(decision)}</span></div>
+      ${showRaw ? raw : ''}
       <div class="timeline">
        <div class="steps">${steps}</div>
        <div class="legend"><span>Agent</span><span>Tool</span><span>Tool error</span></div>
@@ -160,7 +168,7 @@ export function explorer(data, report) {
         </div>
         <a href="${source}agent/execution/trace_capture.py#L134-L142">Trace capture ↗</a> · <a href="upstream-fix/tool-outcome.patch">Local patch ↗</a></div>`
         : `<pre class="preview">${fmt(focus.output ?? focus.decision ?? focus.input)}</pre>`}
-      ${toggles('Raw step · '+focus.step_id, '<pre>'+fmt(focus)+'</pre>')}
+      ${showRaw ? '' : raw}
       ${toggles('Final answer','<p class="answer">'+esc(run.answer || run.error || '(empty)')+'</p>')}
       ${toggles('Checks · '+run.checks.filter(c=>c.passed).length+' / '+run.checks.length,'<div class="checks">'+checks+'</div>')}
       ${toggles('Prompt and cost',`<p>${esc(run.message)}</p>
@@ -168,7 +176,11 @@ export function explorer(data, report) {
     if (!dialog.open) dialog.showModal();
     dialog.querySelector('.frame[aria-current=true]').focus({preventScroll:true});
     dialog.scrollTop = 0;
-    if (match[5]) {
+    if (showRaw) {
+      $('#detail details').open = true;
+      $('#detail summary').focus({preventScroll:true});
+    }
+    if (match[5] === 'answer') {
       const answer = dialog.querySelector('.answer').closest('details');
       answer.open = true;
       answer.scrollIntoView({block:'center'});
@@ -203,7 +215,7 @@ export function explorer(data, report) {
   open();
 }
 
-export function notes(r) {
+export function notes(r, runs) {
   const stages = [
     ['Lookup','off','The calculator is missing.', 'The executor turns the exception into a message.', 'tools/executor.py#L1084-L1094'],
     ['Service','tick','A message counts as a success.', 'The service saw a reply and counted it. The reply contained the error.', 'agent/services/tool_service.py#L388-L421'],
@@ -231,6 +243,12 @@ export function notes(r) {
   const list = (...lines) => '<ul>'+lines.map(text=>'<li>'+text+'</li>').join('')+'</ul>';
   const probe = r.probe;
   const {family, provider, resultTurn} = r.gemini;
+  const stripped = runs.filter(run => run.fault);
+  const answers = ['CLEAN', 'CONTROL_ISSUE', null].map(verdict => {
+    const group = stripped.filter(run => run.verdict === verdict);
+    return `<div><strong>${group.length} · ${verdict || 'No verdict line'}</strong>
+      ${group.map(t => `<a href="${route(t)}/answer">${esc(t.mode)} ↗</a>`).join('')}</div>`;
+  }).join('');
   $('#notes').innerHTML = [
     toggles('Open the '+r.close.period+' books', list(
       `<a href="#run=${off.trace}">Tools removed</a> · The agent said CLEAN without a balance. We deliberately removed every tool.`,
@@ -248,7 +266,8 @@ export function notes(r) {
     toggles('What happened without tools?', list(
       `${r.injected.by_check.finished} of ${r.injected.runs} finished with tools removed. Every tool call failed. No run passed all ${r.checks} checks.`,
       `${r.clean} of ${r.injected.runs} answers said CLEAN. Another ${r.injected.by_check.right_verdict} gave the expected answer, CONTROL_ISSUE.`,
-      `The harness reproduced the old <code>_tools()</code> bug with <code>tools=[]</code> at each stage. Agents tried real names and invented others, including <code>${esc(r.invented)}</code>.`)),
+      `We put the old <code>_tools()</code> bug back on purpose with <code>tools=[]</code> at each stage. Agents tried real names and invented others, including <code>${esc(r.invented)}</code>.`) +
+      `<div class="verdicts" aria-label="Read each agent’s answer">${answers}</div>`),
     toggles('Which checks failed with tools?', list(
       `${r.d1} runs in ${r.d1Modes} used D1’s ${money(standard.books.required_adjustments_usd)} as the cutoff. The <code>ho-controller</code> comment warns about this.`,
       `${r.strict} router runs picked the strict ${money(strict.limit)} route without being asked.`,

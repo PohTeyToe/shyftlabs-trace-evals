@@ -16,6 +16,12 @@ class CloseComparison(unittest.TestCase):
             self.assertEqual(run["final_response"].splitlines()[-1],
                              "DECISION: CLEAN" if case["clean"] else "DECISION: CONTROL_ISSUE")
             step = next(s for s in run["trace"]["steps"] if s["step_id"] == step_id)
+            self.assertEqual(case["record"], {
+                "number": run["trace"]["steps"].index(step) + 1,
+                "started": step["started_at"],
+                "tool": step["input"]["tool"].removeprefix("trace__"),
+                "status": step["status"],
+            })
             self.assertEqual(step["status"], "ok")
             self.assertTrue(case["loggedOk"])
             self.assertEqual(case["disabled"], name == "off")

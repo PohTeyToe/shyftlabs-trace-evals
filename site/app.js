@@ -23,9 +23,10 @@ function motion() {
       }
     }
   });
-  document.querySelectorAll('.visual,.sorter,.printer,#folders,.walk').forEach(el => arrivals.observe(el));
+  document.querySelectorAll('.visual,.sorter,.printer,#folders,.walk,#policy').forEach(el => arrivals.observe(el));
   button.onclick = () => {
     const paused = document.documentElement.classList.toggle('paused');
+    $('#again').disabled = paused;
     button.title = paused ? 'Resume motion' : 'Pause motion';
     button.setAttribute('aria-label', button.title);
     button.querySelector('use').setAttribute('href', paused ? '#play' : '#pause');
@@ -35,7 +36,8 @@ function motion() {
 function replay(r) {
   let calls = r.failures;
   let patch = false, index = 0;
-  text('#scope-count', 'We removed the tools to force ' + r.stripped + ' failures. With tools enabled, ' + r.normal + ' calls failed, then succeeded on retry.');
+  text('#stripped-total', r.stripped);
+  text('#normal-total', r.normal);
   const button = $('#patch');
   const tray = $('#tickets');
   function choose(n) {
@@ -63,16 +65,18 @@ function replay(r) {
     tray.querySelectorAll('button').forEach((btn,i) => btn.onclick = () => choose(i));
     choose(index);
   }
-  $('#subset').onchange = e => {
-    const group = e.target.value;
+  const groups = document.querySelectorAll('[data-subset]');
+  function select(group) {
+    groups.forEach(b => b.setAttribute('aria-pressed', b.dataset.subset === group));
     calls = r.failures.filter(c => group === 'all' || c.stripped === (group === 'stripped'));
     index = 0;
     update();
-  };
+  }
+  groups.forEach(b => b.onclick = () => select(b.dataset.subset));
   button.onclick = () => { patch = !patch; update(); };
   $('.next').onclick = () => choose(index + 1);
   $('.back').onclick = () => choose(index - 1);
-  update();
+  select('all');
 }
 
 function lab(report, archive) {
@@ -82,9 +86,15 @@ function lab(report, archive) {
   const inputs = {output: 'Error: calculator unavailable', trace: ''};
   const worker = new Worker('worker.js', {type: 'module'});
 
-  function alert(message) {
+  function alert(message, invalid = false) {
     if (download) URL.revokeObjectURL(download);
+    editor.setAttribute('aria-invalid', invalid);
     result.replaceChildren();
+    if (invalid) {
+      const heading = document.createElement('h3');
+      heading.textContent = 'Check the trace';
+      result.append(heading);
+    }
     const p = document.createElement('p');
     p.textContent = message;
     result.append(p);
@@ -93,7 +103,7 @@ function lab(report, archive) {
     clearTimeout(timer);
     const id = ++revision;
     if (!editor.value.trim()) return alert(mode === 'trace' ? 'Paste a trace or load a recorded run.' : 'Type a tool response to record a new step.');
-    if (editor.value.length > 2000000) return alert('Use a trace under two million characters.');
+    if (editor.value.length > 2000000) return alert('Use a trace under two million characters.', true);
     if (!ready) return alert('Loading Continuum in your browser…');
     alert('Reading result…');
     worker.postMessage({mode, text: editor.value, id});
@@ -156,7 +166,7 @@ function lab(report, archive) {
       $('#engine').classList.add('ready');
       request();
     } else if (revision === data.id) {
-      if (data.error) alert(data.error);
+      if (data.error) alert(data.error, true);
       else output(data);
     }
   };
@@ -200,13 +210,13 @@ function lab(report, archive) {
     select($('[data-mode=trace]'));
     clearTimeout(timer);
     const current = ++revision;
-    if (file.size > 2000000) return alert('Use a trace file under 2 MB.');
+    if (file.size > 2000000) return alert('Use a trace file under 2 MB.', true);
     try {
       const text = await file.text();
       if (current !== revision) return;
       inputs.trace = editor.value = text;
       request();
-    } catch { alert('Could not read this file. Paste its JSON instead.'); }
+    } catch { if (current === revision) alert('Could not read this file. Paste its JSON instead.', true); }
   }
   $('#file').onchange = e => { readFile(e.target.files[0]); e.target.value = ''; };
   $('#choose').onclick = () => $('#file').click();
@@ -229,8 +239,9 @@ try {
   replay(report);
   const archive = load('data.json');
   lab(report, archive);
-  notes(report);
-  explorer(await archive, report);
+  const data = await archive;
+  notes(report, data.runs);
+  explorer(data, report);
 } catch (error) {
   text('#scope', 'The recording could not load. Reload to try again.');
   console.error(error);
