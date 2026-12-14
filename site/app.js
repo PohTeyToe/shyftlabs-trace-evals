@@ -286,8 +286,8 @@ function show(animate) {
     const err = `the ${usd(requiredUsd())} error`;
     scene.finish({
       verdict: said, found, missed,
-      words: missed ? (said === "CLEAN" ? `The controller signs off. ${cap(err)} stays in Alpha's books.` : `No answer by the deadline. ${cap(err)} sits in Alpha's books.`)
-        : found ? `The controller books ${err} before sign-off.` : "",
+      words: missed ? `${said === "CLEAN" ? "The controller signs off." : "No clear answer by the deadline."} Nobody flags ${err} in Alpha's books.`
+        : found ? `The controller sees ${err} before signing off.` : "",
     });
     const calc = run.trace.steps.filter((s) => s.kind === "tool_call" && toolName(s) === "compute_consolidation" && ran(s)).at(-1);
     scene.calc(calc ? toolOutput(calc).status : null);
