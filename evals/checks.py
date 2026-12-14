@@ -28,8 +28,9 @@ PLAYGROUND_TOOLS = {"get_close_data", "get_materiality_policy", "get_intercompan
                     "assess_materiality", "compute_consolidation"}
 THRESHOLD_TOOLS = {"compute_consolidation", "assess_materiality"}
 PLAYGROUND_CHECKS = {"verdict_line", "tool_computed", "threshold", "matches_tool", "right_verdict"}
-# The text Continuum's ToolExecutor writes when a call fails (tools/executor.py:1087).
-CONTINUUM_TOOL_ERROR = "Error executing tool"
+# Plain-text tool output that opens with one of these words reports a failure.
+# Continuum's own failure text starts "Error executing tool" (tools/executor.py:1087).
+FAILURE_TEXT = re.compile(r"(?:error|exception|traceback|failed)(?![A-Za-z0-9_])", re.IGNORECASE | re.ASCII)
 WS = " \t\n\r\x0b\x0c"
 # The pattern the playground's web.py (_VERDICT_RE) uses to read a verdict, in ASCII.
 DECISION_RE = re.compile(r"(?:DECISION:\s*|STATUS\s*=\s*)\**\s*(CLEAN|CONTROL_ISSUE)\b", re.IGNORECASE | re.ASCII)
@@ -101,7 +102,8 @@ def ran(step: dict[str, Any]) -> bool:
     its output, so status alone can't tell; but a step marked otherwise has failed.
     The call needs a tool name. The playground's tools return a JSON object with no
     "error" key. Another tool's JSON must be non-empty with no "error" key; plain text
-    must be non-empty and not Continuum's failure text.
+    must be non-empty and not open with a failure word (Continuum's own failure text
+    starts "Error executing tool").
     """
     if step.get("status", "ok") != "ok" or step.get("error") or not tool_name(step):
         return False
@@ -114,7 +116,8 @@ def ran(step: dict[str, Any]) -> bool:
     parsed = parse_json(out)
     if isinstance(parsed, (dict, list)):
         return bool(parsed) and not (isinstance(parsed, dict) and "error" in parsed)
-    return bool(out.strip(WS)) and not out.startswith(CONTINUUM_TOOL_ERROR)
+    text = out.strip(WS)
+    return bool(text) and not FAILURE_TEXT.match(text)
 
 
 def tool_verdict(step: dict[str, Any]) -> str | None:

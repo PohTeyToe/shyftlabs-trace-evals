@@ -10,13 +10,15 @@ export const PLAYGROUND_TOOLS = new Set([
 ]);
 export const THRESHOLD_TOOLS = new Set(["compute_consolidation", "assess_materiality"]);
 // The text Continuum's ToolExecutor writes when a call fails (tools/executor.py:1087).
-const CONTINUUM_TOOL_ERROR = "Error executing tool";
 const WS = " \t\n\r\v\f";
 // The pattern the playground's web.py (_VERDICT_RE) uses to read a verdict, in ASCII.
 // No "u" or "i" flag: letter case is spelled out so folding stays ASCII.
 const ci = (w) => [...w].map((c) => (/[A-Za-z]/.test(c) ? `[${c.toUpperCase()}${c.toLowerCase()}]` : c)).join("");
 const S = "[ \\t\\n\\r\\v\\f]";
 const DECISION_RE = new RegExp(`(?:${ci("DECISION")}:${S}*|${ci("STATUS")}${S}*=${S}*)\\**${S}*(${ci("CLEAN")}|${ci("CONTROL_ISSUE")})(?![A-Za-z0-9_])`, "g");
+// Plain-text tool output that opens with one of these words reports a failure.
+// Continuum's own failure text starts "Error executing tool" (tools/executor.py:1087).
+const FAILURE_TEXT = new RegExp(`^(?:${ci("error")}|${ci("exception")}|${ci("traceback")}|${ci("failed")})(?![A-Za-z0-9_])`);
 const VERDICT_LINE_RE = new RegExp(`^DECISION:${S}*(CLEAN|CONTROL_ISSUE)$`);
 const LINE_BREAK = /\r\n|\r|\n/;
 
@@ -75,7 +77,8 @@ export function ran(s) {
   const parsed = parseJson(s.output);
   if (Array.isArray(parsed)) return parsed.length > 0;
   if (isObj(parsed)) return noError(parsed);
-  return strip(s.output, WS) !== "" && !s.output.startsWith(CONTINUUM_TOOL_ERROR);
+  const text = strip(s.output, WS);
+  return text !== "" && !FAILURE_TEXT.test(text);
 }
 const toolVerdict = (s) => { const v = toolOutput(s).status; return typeof v === "string" && VERDICTS.has(v) ? v : null; };
 const verdictCalls = (run) => toolSteps(run).filter(([, s]) => toolName(s) === VERDICT_TOOL && ran(s) && toolVerdict(s));

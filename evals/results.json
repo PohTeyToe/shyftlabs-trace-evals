@@ -509,6 +509,57 @@
 "step": null
 }
 ],
+"edge/other_tool_error_colon": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "verdict_line",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "get_ledger: Error: tool get_ledger not found",
+"id": "real_tools",
+"na": false,
+"passed": false,
+"step": 0
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "tool_computed",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "threshold",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "matches_tool",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "right_verdict",
+"na": true,
+"passed": false,
+"step": null
+}
+],
 "edge/other_tool_error_object": [
 {
 "detail": "ran to the end with an answer",
@@ -526,6 +577,159 @@
 },
 {
 "detail": "get: {\"error\": \"rate limited\"}",
+"id": "real_tools",
+"na": false,
+"passed": false,
+"step": 0
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "tool_computed",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "threshold",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "matches_tool",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "right_verdict",
+"na": true,
+"passed": false,
+"step": null
+}
+],
+"edge/other_tool_errorless_word": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "verdict_line",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "tool_computed",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "threshold",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "matches_tool",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "right_verdict",
+"na": true,
+"passed": false,
+"step": null
+}
+],
+"edge/other_tool_exception_cased": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "verdict_line",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "all 1 tool call(s) returned data",
+"id": "real_tools",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "tool_computed",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "threshold",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "matches_tool",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "right_verdict",
+"na": true,
+"passed": false,
+"step": null
+}
+],
+"edge/other_tool_failed_word": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "verdict_line",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "get_ledger:   failed to connect to ledger",
 "id": "real_tools",
 "na": false,
 "passed": false,
@@ -632,6 +836,57 @@
 "na": false,
 "passed": true,
 "step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "tool_computed",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "threshold",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "matches_tool",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "right_verdict",
+"na": true,
+"passed": false,
+"step": null
+}
+],
+"edge/other_tool_traceback": [
+{
+"detail": "ran to the end with an answer",
+"id": "finished",
+"na": false,
+"passed": true,
+"step": null
+},
+{
+"detail": "not verified: needs the playground's tools",
+"id": "verdict_line",
+"na": true,
+"passed": false,
+"step": null
+},
+{
+"detail": "get_ledger: Traceback (most recent call last):",
+"id": "real_tools",
+"na": false,
+"passed": false,
+"step": 0
 },
 {
 "detail": "not verified: needs the playground's tools",

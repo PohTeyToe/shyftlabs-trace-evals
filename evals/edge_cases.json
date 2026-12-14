@@ -929,6 +929,101 @@
      }
     ]
    }
+  },
+  "other_tool_error_colon": {
+   "final_response": "Done.",
+   "error": null,
+   "trace": {
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "input": {
+       "tool": "crm__get_ledger",
+       "args": {}
+      },
+      "output": "Error: tool get_ledger not found"
+     }
+    ]
+   }
+  },
+  "other_tool_failed_word": {
+   "final_response": "Done.",
+   "error": null,
+   "trace": {
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "input": {
+       "tool": "crm__get_ledger",
+       "args": {}
+      },
+      "output": "  failed to connect to ledger"
+     }
+    ]
+   }
+  },
+  "other_tool_traceback": {
+   "final_response": "Done.",
+   "error": null,
+   "trace": {
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "input": {
+       "tool": "crm__get_ledger",
+       "args": {}
+      },
+      "output": "Traceback (most recent call last):"
+     }
+    ]
+   }
+  },
+  "other_tool_errorless_word": {
+   "final_response": "Done.",
+   "error": null,
+   "trace": {
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "input": {
+       "tool": "crm__get_ledger",
+       "args": {}
+      },
+      "output": "errorless ledger, 4 rows"
+     }
+    ]
+   }
+  },
+  "other_tool_exception_cased": {
+   "final_response": "Done.",
+   "error": null,
+   "trace": {
+    "status": "success",
+    "steps": [
+     {
+      "kind": "tool_call",
+      "agent_name": "a",
+      "status": "ok",
+      "input": {
+       "tool": "crm__get_ledger",
+       "args": {}
+      },
+      "output": "EXCEPTION_RAISED"
+     }
+    ]
+   }
   }
  }
 }

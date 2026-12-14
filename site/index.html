@@ -26,7 +26,7 @@
 <main>
   <section class="hero wrap">
     <h1>A <span data-fact="requiredUsd">$2M</span> error came back clean. Continuum's log said all fine.</h1>
-    <p class="src">In <span data-fact="strippedClean">4</span> of <span data-fact="strippedRuns">10</span> runs where the assistant's tools were broken (an old bug I put back on purpose), it never opened the books and still called them clean. Continuum logged every step as done. Why: <a href="https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/agent/execution/trace_capture.py#L134-L142">one line in Continuum</a>.</p>
+    <p class="src">I broke the assistant's tools in <span data-fact="strippedRuns">10</span> runs (an old bug, put back on purpose). Continuum logged all <span data-fact="strippedSuccess">10</span> as a success. In <span data-fact="strippedClean">4</span>, the assistant never got the numbers and still called the books clean. Why: <a href="https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/agent/execution/trace_capture.py#L134-L142">one line in Continuum</a>.</p>
   </section>
 
   <section class="stage wrap" id="stage" aria-label="A recorded month-end close, replayed">
@@ -63,7 +63,7 @@
     </div>
 
     <div class="limit">
-      <label for="th">The assistant ignores errors smaller than <output id="th-out">$5,000,000</output></label>
+      <label for="th">The assistant books errors of at least <output id="th-out">$5,000,000</output></label>
       <input type="range" id="th" min="250000" max="6000000" step="250000" value="5000000">
       <span class="fine" id="th-note"></span>
     </div>
@@ -97,7 +97,7 @@
 
   <section class="block wrap" id="yours">
     <h2>Score your own trace</h2>
-    <p class="lede">Paste a Continuum <code>DecisionTrace</code> as JSON (<code>trace.to_dict()</code>, or a file from <code>runs/</code> in the repo), or open a file. Nothing leaves your browser. Finished and Only real tools work on any trace; the other five need the playground's tools and say "not verified" elsewhere.</p>
+    <p class="lede">Paste a Continuum <code>DecisionTrace</code> as JSON (<code>trace.to_dict()</code>, or a file from <code>runs/</code> in the repo), or open a file. Nothing leaves your browser. Finished and Only real tools work on any trace (a tool output counts as failed if it is empty, JSON with an "error" key, or text that opens with Error, Exception, Traceback or Failed); the other five need the playground's tools and say "not verified" elsewhere.</p>
     <textarea id="byo" spellcheck="false" aria-label="Trace JSON" placeholder='{"status": "success", "final_response": "...", "steps": [{"kind": "tool_call", "input": {"tool": "...", "args": {}}, "output": "...", "status": "ok"}]}'></textarea>
     <div class="byo-row">
       <button id="byo-go">Score it</button>

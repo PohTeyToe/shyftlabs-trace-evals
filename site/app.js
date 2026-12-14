@@ -46,7 +46,7 @@ function fillFacts(f) {
   const items = [
     `<b>${f.litePass} of ${f.liteRuns}</b> runs pass every check, and <b>${f.casesAllTries} of ${f.liteCases}</b> cases pass on all ${f.tries} tries. That is ${f.liteCases} cases across all ${f.modes} modes, ${f.tries} tries each, on Gemini 3.5 Flash-Lite.`,
     `With the playground's old <code>tools=[]</code> bug put back (<a href="${agents}#L79-L108">agents.py:79</a>), Continuum reports success on <b>${f.strippedSuccess} of ${f.strippedRuns}</b> runs and <b>${f.strippedPass} of ${f.strippedRuns}</b> pass the checks.`,
-    `<b>${f.twoMillionRuns} runs</b> passed D1's own $2,000,000 as the threshold, in ${f.twoMillionModes.join(" and ")}. The <code>ho-controller</code> comment (<a href="${agents}#L511-L519">agents.py:511</a>) describes the same mistake in handoff mode.`,
+    `<b>${f.twoMillionRuns} runs</b> passed $2,000,000, the size of the error itself, as the threshold, in ${f.twoMillionModes.join(" and ")}. A comment on the playground's handoff controller agent (<a href="${agents}#L511-L519">agents.py:511</a>) warns about the same mistake.`,
     `${cap(f.verdictLineNever.join(" and "))} never end with the DECISION line on Flash-Lite. In ${f.verdictUnreadable} of their ${f.verdictLineNeverRuns} answers the verdict is only in prose, with no DECISION: or STATUS= line to read.`,
     `The router took the strict $1,000,000 route for <b>${f.unnamedRouterStrict} of ${f.unnamedRouterRuns}</b> prompts that name no route, where the standard $5,000,000 policy was expected.`,
     `All of this is on Gemini 3.5 Flash-Lite; on gpt-4o, the playground's default, the per-mode results may differ. Each run cost <b>${cents(f.costPerRun)}</b> on average; all ${f.liteRuns} cost ${cents(f.costTotal)}.`,
@@ -134,7 +134,7 @@ function stepRow(s, i, run) {
     if (out.fail) { o.classList.add("fail"); li.classList.add("failed"); }
     li.append(o);
   }
-  if (s.edited) li.classList.add("edited");
+  if (s.edited) { li.classList.add("edited"); top.append(el("span", "mine", "changed by you")); }
   li.tabIndex = 0;
   li.addEventListener("click", () => toggleDetail(li, s));
   li.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggleDetail(li, s); } });
@@ -157,6 +157,7 @@ function stepOut(s) {
   if (s.kind === "tool_call") {
     if (!ran(s)) return { text: String(s.output ?? "no output").split(" | ")[0], fail: true };
     const o = toolOutput(s);
+    if (!Object.keys(o).length) return { text: short(typeof s.output === "string" ? s.output : JSON.stringify(s.output)) };
     return { text: o.status ? `status ${o.status}, suspense ${usd(o.suspense_balance_usd ?? 0)}` : short(JSON.stringify(o)) };
   }
   if (s.kind === "llm_call" && typeof s.output === "string" && s.output.trim()) return { text: short(s.output) };
@@ -246,12 +247,17 @@ function truthLines(run, results, base) {
   else if (failed.length) out.push(`${failed.length} of ${calls.length} tool uses failed.`);
   if (!r.tool_computed.passed) out.push("It never ran the close calculator.");
   if (!r.threshold.passed && !r.threshold.na && r.tool_computed.passed) {
-    const used = thresholdUsed(run);
-    out.push(`It booked errors from ${used != null ? usd(used) : "a made-up limit"}, not the policy's ${usd(base.expect.threshold_usd)}.`);
+    const policy = usd(base.expect.threshold_usd);
+    const used = thresholdUsed(base);
+    out.push(state.edits.threshold != null && used != null && state.edits.threshold !== used
+      ? `You moved its limit to ${usd(state.edits.threshold)}; the policy says ${policy}.`
+      : `It used a limit of ${used != null ? usd(used) : "its own"}, not the policy's ${policy}.`);
   }
-  if (!r.matches_tool.passed && r.tool_computed.passed && said) out.push("Its answer doesn't match its own calculation.");
+  if (!r.matches_tool.passed && r.tool_computed.passed && said) out.push(state.edits.threshold != null ? "Its recorded answer doesn't match what the calculator now says." : "Its answer doesn't match its own calculation.");
   out.push(said ? `It told the controller ${VERDICT_WORDS[said]}.` : "It never gave the controller a clear answer.");
-  if (said !== want) out.push(`The right answer: ${VERDICT_WORDS[want]}${want === "CONTROL_ISSUE" ? `, a ${usd(requiredUsd())} error left unbooked` : ""}.`);
+  if (said !== want) out.push(want === "CONTROL_ISSUE"
+    ? `The right answer: there's a problem. The ${usd(requiredUsd())} error is under the policy's ${usd(base.expect.threshold_usd)} limit, so it stays unbooked and the books don't balance.`
+    : `The right answer: ${VERDICT_WORDS[want]}.`);
   return out;
 }
 const requiredUsd = () => toolAt(TABLE, "compute_consolidation", TABLE.policy_threshold_usd).required_adjustments_usd;
@@ -261,6 +267,7 @@ function show(animate) {
   const base = current();
   const run = edited(base);
   run.meta = `${base.trace.root_agent} · ${base.trace.run_id} · ${(base.wall_ms / 1000).toFixed(1)} s · ${cents(base.cost_usd)} · “${base.message}”`;
+  if (run.answerEdited || run.trace.steps.some((s) => s.edited)) run.meta = "Edited by you in this browser, not as recorded · " + run.meta;
   const results = score(run, base.expect);
   syncBreak(base);
   $("#caption").textContent = caption(run, results, base);
