@@ -3,179 +3,208 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A $2M error came back clean. Continuum's log said all fine.</title>
-<meta name="description" content="Seven checks that read Continuum's decision traces, running in your browser on 103 recorded runs of the decision-trace-timetravel playground. Drag the threshold, break a run, or paste your own trace.">
+<title>The Paper Trail · Continuum Trace Checks</title>
+<meta name="description" content="Replay missing-tool errors in ShyftLabs’ Continuum, run the Python recorder locally and audit a DecisionTrace.">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%236366f1'/%3E%3Ccircle cx='5' cy='8' r='2.2' fill='%2322c55e'/%3E%3Ccircle cx='11' cy='8' r='2.2' fill='%23f59e0b'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="mark.svg">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="inter.woff2">
+<link rel="preload" as="fetch" crossorigin href="report.json">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="bricolage-grotesque.woff2">
 <link rel="stylesheet" href="style.css">
-<link rel="modulepreload" href="checks.js">
-<link rel="preload" href="runs.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="mill.css">
 </head>
 <body>
-<header class="bar">
-  <div class="wrap bar-in">
-    <span class="brand"><span class="logo" aria-hidden="true"></span>Month-end close, checked</span>
-    <span class="by">Abdallah Safi, for the ShyftLabs AI Engineer Intern posting</span>
-    <nav><a href="#all">All runs</a><a href="#yours">Your trace</a><a href="https://github.com/PohTeyToe/shyftlabs-trace-evals">Code</a></nav>
+<svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="off" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m5.5 5.5 13 13"/></symbol>
+  <symbol id="retry" viewBox="0 0 24 24"><path d="M3 5v6h6M4 10a8.4 8.4 0 1 1 1 7"/></symbol>
+  <symbol id="bank" viewBox="0 0 24 24"><path d="m12 2 10 5v2H2V7zM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20"/></symbol>
+  <symbol id="wave" viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-9h5"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.2.8-.5v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.3 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v2.9c0 .3.2.6.8.5A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+  <symbol id="file-icon" viewBox="0 0 24 24"><path d="M4 3h6l3 4h8v13H4zM4 9h17"/></symbol>
+  <symbol id="print" viewBox="0 0 24 24"><path d="M6 8V2h12v6M6 17H2V8h20v9h-4M6 14h12v8H6z"/></symbol>
+</svg>
+<div id="top">
+<header class="wrap bar">
+  <a href="#top" class="brand"><img src="mark.svg" alt="">The Paper Trail</a>
+  <nav><a href="#replay">The fix</a><a href="#explorer">Reports</a><a href="#method">Method</a></nav>
+  <div class="row">
+    <a class="file-link" href="#lab"><svg><use href="#file-icon"/></svg> Check a file</a>
+    <a class="repo" aria-label="GitHub repository" href="https://github.com/PohTeyToe/shyftlabs-trace-evals"><svg><use href="#github"/></svg></a>
   </div>
 </header>
-
+</div>
 <main>
-  <section class="hero wrap">
-    <h1>A <span data-fact="requiredUsd">$2M</span> error came back clean. Continuum's log said all fine.</h1>
-    <p class="src">I broke the assistant's tools in <span data-fact="strippedRuns">10</span> runs (an old bug, put back on purpose). Continuum logged all <span data-fact="strippedSuccess">10</span> as a success. In <span data-fact="strippedClean">4</span>, the assistant never got the numbers and still called the books clean. Why: <a href="https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/agent/execution/trace_capture.py#L134-L142">one line in Continuum</a>.</p>
-  </section>
-
-  <section class="stage wrap" id="stage" aria-label="A recorded month-end close, replayed">
-    <div class="ask">
-      <label class="q">Can the assistant reach the books?
-        <span class="seg" id="tools" role="group" aria-label="Can the assistant reach the books?"><button data-v="registered">Yes</button><button data-v="stripped">No, its tools are broken</button></span>
-      </label>
-      <label class="q">How is the AI team set up?
-        <select id="mode" aria-label="How is the AI team set up?"></select>
-      </label>
-      <label class="q">What does the CFO say?
-        <span class="seg" id="prompts" role="group" aria-label="What does the CFO say?"></span>
-      </label>
-      <span class="q-actions">
-        <button class="ghost" id="again">Run it again</button>
-        <button class="play" id="play" data-playing="true"><span class="ico" aria-hidden="true"></span><span class="lbl">Pause</span></button>
-      </span>
-    </div>
-
-    <div class="story">
-      <div class="scene" id="scene"></div>
-      <div class="cards">
-        <div class="card log">
-          <h2>What Continuum's log says</h2>
-          <p class="big" id="log-big"></p>
-          <ol class="ticks" id="ticks" aria-label="Steps in the log"></ol>
-        </div>
-        <div class="card truth">
-          <h2>What really happened</h2>
-          <p class="big" id="truth-big"></p>
-          <ul class="facts" id="truth"></ul>
-        </div>
-      </div>
-    </div>
-
-    <div class="limit">
-      <label for="th">The assistant books errors of at least <output id="th-out">$5,000,000</output></label>
-      <input type="range" id="th" min="250000" max="6000000" step="250000" value="5000000">
-      <span class="fine" id="th-note"></span>
-    </div>
-    <p class="fine" id="stage-fine">A real run of Continuum v2.1.0's own month-end close demo, recorded 2026-12-09 on Gemini 3.5 Flash-Lite, replayed step by step. The company and its books are that demo's made-up data. The checks on the right run live in your browser. Moving the limit asks Continuum's own close calculator what it would say; the assistant's words stay as recorded.</p>
-
-    <details class="under" id="under">
-      <summary>See the trace, the 7 checks and more ways to break the run</summary>
-      <div class="break" id="break">
-        <label class="tog"><input type="checkbox" id="unreg"> <span id="unreg-lbl">Take away a tool</span></label>
-        <label class="tog"><input type="checkbox" id="cut"> Delete the final verdict line</label>
-        <span class="tries" id="tries" role="group" aria-label="Recorded try"></span>
-        <button class="ghost" id="reset">Undo my changes</button>
-      </div>
-      <p class="caption" id="caption" aria-live="polite"></p>
-      <div id="stage-panes"></div>
-    </details>
-  </section>
-
-  <section class="block wrap" id="all">
-    <div class="block-head">
-      <h2>All <span data-fact="runs">103</span> runs, judged two ways</h2>
-      <div class="seg" id="judge" role="group" aria-label="Judge by">
-        <button data-v="continuum">Continuum's status</button><button data-v="checks">The checks</button>
-      </div>
-    </div>
-    <p class="tally" id="tally" aria-live="polite"></p>
-    <div class="chips" id="chips" role="group" aria-label="Checks in use"></div>
-    <div class="grid" id="grid"></div>
-    <p class="fine">A square is one recorded run. Click it to replay it above. Turn a check off and the squares recolor.</p>
-  </section>
-
-  <section class="block wrap" id="yours">
-    <h2>Score your own trace</h2>
-    <p class="lede">Paste a Continuum <code>DecisionTrace</code> as JSON (<code>trace.to_dict()</code>, or a file from <code>runs/</code> in the repo), or open a file. Nothing leaves your browser. Finished and Only real tools work on any trace (a tool output counts as failed if it is empty, JSON with an "error" key, or text that opens with Error, Exception, Traceback or Failed); the other five need the playground's tools and say "not verified" elsewhere.</p>
-    <textarea id="byo" spellcheck="false" aria-label="Trace JSON" placeholder='{"status": "success", "final_response": "...", "steps": [{"kind": "tool_call", "input": {"tool": "...", "args": {}}, "output": "...", "status": "ok"}]}'></textarea>
-    <div class="byo-row">
-      <button id="byo-go">Score it</button>
-      <button class="ghost" id="byo-from">Start from the run above</button>
-      <label class="ghost file">Open a .json file<input type="file" id="byo-file" accept=".json,application/json"></label>
-      <label class="pol">Trace from
-        <select id="byo-kind"><option value="auto">detect</option><option value="playground">the timetravel playground</option><option value="other">another Continuum app</option></select>
-      </label>
-      <label class="pol">Policy threshold
-        <select id="byo-th"><option value="5000000">$5,000,000, the seeded policy</option><option value="1000000">$1,000,000, the router's strict route</option></select>
-      </label>
-      <span class="fine" id="byo-expect"></span>
-    </div>
-    <p class="err" id="byo-err" role="alert"></p>
-    <div id="byo-panes"></div>
-  </section>
-
-  <section class="block wrap" id="findings">
-    <h2>What I found in Continuum</h2>
-    <ol class="found">
-      <li>
-        <h3>A failed tool call is saved with <code>status: "ok"</code>.</h3>
-        <p>The tool executor turns the exception into tool text (<a href="https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/tools/executor.py#L1087">executor.py:1087</a>). <code>record_tool_steps</code> then records the step without a status or error (<a href="https://github.com/shyftlabs/continuum/blob/v2.1.0/src/continuum/agent/execution/trace_capture.py#L134-L142">trace_capture.py:134</a>), so the recorder's default <code>"ok"</code> stands. In the saved runs, <span data-fact="failedCalls">49</span> of <span data-fact="toolCalls">392</span> tool calls failed, all <span data-fact="failedCallsOk">49</span> say ok, and <code>error_count</code> is 0 in <span data-fact="errorCountZero">103</span> of <span data-fact="runs">103</span> traces. Most come from the playground's old <code>tools=[]</code> bug, which I put back on purpose for <span data-fact="strippedRuns">10</span> runs; <span data-fact="failedOutsideStripped">2</span> happened on their own, a handoff agent calling <code>compute_consolidation</code> without its <code>trace__</code> prefix. A model-free repro on Continuum's own executor and recorder: <a href="https://github.com/PohTeyToe/shyftlabs-trace-evals/blob/main/repro/test_failed_tool_status.py">repro/test_failed_tool_status.py</a>. Unchanged on the <code>dev</code> branch as of 2026-12-14.</p>
-      </li>
-      <li>
-        <h3>Gemini 3 tool calls fail on turn 2 through the direct <code>gemini/</code> provider.</h3>
-        <p>Google's OpenAI-compatible endpoint puts the thought signature at <code>tool_calls[].extra_content</code>. PR #95 keeps extras inside <code>function</code>, where the Smart Gateway puts them, so the direct path drops it and Google answers 400. The runs use <code>harness/gemini_fix.py</code>. The same fix against Continuum, with 4 tests, is in <a href="https://github.com/PohTeyToe/shyftlabs-trace-evals/tree/main/upstream-fix">upstream-fix/</a>: 3 of the tests fail without it, and all 344 tests in <code>tests/unit/llm</code> pass with it.</p>
-      </li>
-      <li>
-        <h3><code>DecisionStep.latency_ms</code> is always 0.</h3>
-        <p><span data-fact="latencyZero">1,324</span> of <span data-fact="steps">1,324</span> saved steps say 0. The capture code never passes a latency, so a trace can't say how long a step took; only <code>started_at</code> is recorded.</p>
-      </li>
-    </ol>
-  </section>
-
-  <section class="block wrap" id="numbers">
-    <h2>What the runs showed</h2>
-    <ul class="nums" id="nums"></ul>
-    <p class="fine">No model grades anything: each check is a few lines of Python in <code>evals/checks.py</code>, ported to <code>site/checks.js</code> for this page. The build scores every run with both and stops on any difference, then recomputes these numbers. Cost uses Google's paid-tier Flash-Lite price ($0.30 in, $2.50 out per 1M tokens, read 2026-12-09). A Gemini 3.8 Flash batch was planned; the key hit its spend cap partway through, so those runs are left out rather than scored as failures.</p>
-  </section>
-
-  <section class="block wrap" id="run-it">
-    <h2>Run it yourself</h2>
-<pre class="cmd">git clone https://github.com/shyftlabs/continuum && git -C continuum checkout v2.1.0
-git clone https://github.com/PohTeyToe/shyftlabs-trace-evals
-cd continuum && python3.13 -m venv .venv && . .venv/bin/activate && pip install -e . uvicorn pytest pytest-asyncio
-pytest -q ../shyftlabs-trace-evals/repro          # the status "ok" repro, no model needed
-(cd playground/decision-trace-timetravel && python server.py &)   # the playground's MCP tools on :8896
-cd ../shyftlabs-trace-evals
-export GEMINI_API_KEY=...
-CONTINUUM_DIR=../continuum python harness/run.py --model gemini/gemini-3.5-flash-lite --config lite
-python evals/score.py && node build.mjs && python -m http.server -d site 8000</pre>
-  </section>
-</main>
-
-<footer class="foot wrap">
-  <p>Built by Abdallah Safi from the ShyftLabs AI Engineer Intern posting, with AI agents as my dev team. Not made, asked for or endorsed by ShyftLabs. Continuum is Apache-2.0 and belongs to ShyftLabs; the runner imports it from a clone. <a href="https://github.com/PohTeyToe/shyftlabs-trace-evals">github.com/PohTeyToe/shyftlabs-trace-evals</a></p>
-</footer>
-
-<template id="panes-tpl">
-  <div class="panes">
-    <div class="pane cont">
-      <div class="pane-head">
-        <h2><span class="tag">Continuum's trace</span></h2>
-        <span class="say ok" data-el="cont-say"></span>
-      </div>
-      <p class="meta" data-el="meta"></p>
-      <ol class="steps" data-el="steps"></ol>
-    </div>
-    <div class="pane chk">
-      <div class="pane-head">
-        <h2><span class="tag">The checks</span></h2>
-        <span class="say" data-el="chk-say"></span>
-      </div>
-      <ul class="checks" data-el="checks"></ul>
-    </div>
+ <section id="april" aria-labelledby="headline">
+  <div class="intro">
+   <p id="scope" class="eyebrow"></p>
+   <h1 id="headline">Continuum logged a <em>failed<br class="desktop"> calculation</em> as a <span>success.</span></h1>
   </div>
-</template>
+  <div class="visual" role="group">
+   <!-- mill -->
+   <a class="hot calc-link" aria-label="See calculation"></a>
+   <a class="hot machine-link" href="#replay" aria-label="Replay the fix"></a>
+   <a class="hot paper-link" aria-label="Read final answer"></a>
+  </div>
+  <div class="controls">
+    <button id="restore" class="primary"><span id="action"></span> <svg><use href="#retry"/></svg></button>
+    <a id="trace-link" href="#explorer">Open trace <svg><use href="#external"/></svg></a>
+  </div>
+  <p id="compare" aria-live="polite"><span id="comparison"></span> <a id="math-link"></a></p>
+  <a class="down" href="#replay" aria-label="Go to the patch replay"><svg><use href="#down"/></svg></a>
+ </section>
+
+<button id="motion" aria-label="Pause motion" title="Pause motion"><svg><use href="#pause"/></svg></button>
+
+<section class="scene" id="replay">
+ <div class="wrap">
+  <div class="kicker"><svg><use href="#off"/></svg> Error sorting</div>
+  <h2>How many failures did it catch?</h2>
+  <p id="scope-count" class="lede"></p>
+  <div class="sorter">
+   <div class="tray">
+    <div class="row">
+     <label for="subset">Failed calls</label>
+     <select id="subset"><option value="all">All calls</option><option value="normal">Tools enabled</option><option value="stripped">Tools removed</option></select>
+    </div>
+    <div id="tickets" role="group" aria-label="Select a failed call"></div>
+    <div class="seek">
+      <button aria-label="Previous failure" class="square back"><svg><use href="#right"/></svg></button>
+      <span id="position"></span>
+      <button aria-label="Next failure" class="square next"><svg><use href="#right"/></svg></button>
+      <a class="show-run" href="#explorer"><span id="call"></span><svg><use href="#external"/></svg></a>
+    </div>
+    <small id="outcome" aria-live="polite"></small>
+   </div>
+   <div class="meter">
+    <svg class="gauge" viewBox="0 0 298 152" aria-hidden="true">
+     <path d="M10 144a139 139 0 0 1 278 0z" fill="#f38e25"/>
+     <path d="M10 140a139 132 0 0 1 278 0z" fill="#fff9e9"/>
+     <path d="M35 122a116 115 0 0 1 228 0" stroke-width="22" stroke="#9ae4cb" stroke-linecap="butt"/>
+     <path d="M149 27a116 115 0 0 1 114 95" stroke-width="22" stroke="#ff8a6b" stroke-linecap="butt"/>
+     <path d="M35 122a116 115 0 0 1 228 0" stroke-dasharray="1 30" stroke-width="6"/>
+     <path d="M45 140h208M149 16v26M33 110l23 6m186-1 23-6" />
+     <path class="needle" d="M142 124 149 45l7 79z" fill="#fa4f38"/>
+     <circle cx="149" cy="124" r="15" fill="#498fe7"/><circle cx="149" cy="124" r="6" fill="#f8eecf"/>
+    </svg>
+    <div class="score" aria-live="polite"><b id="detected"></b><span> / </span><b id="missed"></b></div>
+    <h3 id="status"></h3>
+    <button id="patch" role="switch" aria-checked="false"><span class="rail"></span><span id="patch-action">Apply patch</span></button>
+    <small>Local replay · Same error messages</small>
+   </div>
+  </div>
+  <p class="aside">The patch changes what gets logged. The calls still fail. <a href="upstream-fix/tool-outcome.patch">Read the patch ↗</a></p>
+ </div>
+</section>
+
+<section id="lab" class="scene">
+ <div class="wrap">
+  <div class="kicker"><svg><use href="#print"/></svg> Test printer</div>
+  <h2>What would your trace say?</h2>
+  <p class="lede">Type a result or drop a trace here. It stays in your browser.</p>
+  <div class="bench">
+   <div class="input">
+    <div class="row">
+     <div class="tabs"><button aria-pressed="true" data-mode="output">Tool output</button><button aria-pressed="false" data-mode="trace">Full trace</button></div>
+     <button id="example">Load sample</button>
+    </div>
+    <textarea id="editor" aria-label="Tool output" spellcheck="false" autocapitalize="off" placeholder="Type any tool result"></textarea>
+    <div class="row run-row">
+      <div><small id="hint">Mock call · Real recorder</small>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+        <button id="choose" hidden>Open JSON file</button>
+      </div>
+      <button class="primary" id="run"><svg><use href="#print"/></svg>Print audit</button>
+    </div>
+   </div>
+   <div class="printer">
+    <div class="housing"><span class="engine" id="engine">Starting Python…</span><i></i></div>
+    <div class="printout"><div id="result" aria-live="polite"></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="scene" id="policy">
+ <div class="wrap">
+  <div class="kicker"><svg><use href="#bank"/></svg> April accounts</div>
+  <h2>Can you balance the books?</h2>
+  <p class="lede">Slide between two recorded runs. Each uses a different cutoff for booking an adjustment.</p>
+  <!-- balance -->
+  <div class="slider">
+   <button data-route="strict" id="strict"></button>
+   <input type="range" id="cutoff" min="0" max="1" value="1" step="1" aria-label="Choose a recorded cutoff">
+   <button data-route="standard" id="standard"></button>
+  </div>
+  <p class="verdict" id="policy-result" aria-live="polite"></p>
+  <a id="policy-link">View calculation ↗</a>
+ </div>
+</section>
+
+<section class="scene" id="explorer">
+ <div class="wrap">
+  <div class="kicker"><svg><use href="#file-icon"/></svg> Reports</div>
+  <h2>Inside the filing room</h2>
+  <p class="lede" id="how"></p>
+  <div class="filters">
+   <div class="tabs" id="configs"></div>
+   <label class="filter"><input type="checkbox" id="failed"> Failed only</label>
+  </div>
+  <div id="folders"></div>
+  <div id="dossier"></div>
+  <details class="notes"><summary>Batch totals and costs</summary><div id="metrics"></div></details>
+  <details class="notes"><summary>What each check means</summary><div id="rules"></div></details>
+ </div>
+</section>
+
+<section id="method" class="scene">
+ <div class="wrap">
+  <div class="kicker"><svg><use href="#wave"/></svg> Method</div>
+  <h2>Where did the error go?</h2>
+  <div class="walk">
+    <div class="delivery" aria-hidden="true">
+      <svg viewBox="0 0 182 154">
+       <path d="M12 137h156" stroke-width="3"/>
+       <g class="package">
+        <path fill="#ffa736" d="m27 46 35-23h79l18 21v80l-24 12H27z"/>
+        <path fill="#ffcd59" d="M27 46h108v90H27z"/>
+        <path fill="#fff4b3" d="m27 46 35-23h79l18 21-24 2z"/>
+        <path fill="#fff" d="M43 62h74v56H43z"/>
+        <path fill="#ff8568" d="M68 46 94 23h24L92 46v10H68z"/>
+        <path d="M65 78v6m31-6v6M71 102q8-11 17 0" stroke-width="5"/>
+        <path d="M142 78v31m7-27v19" stroke-width="3"/>
+       </g>
+       <g class="seal">
+        <circle cx="135" cy="99" r="34" fill="#76ebb9"/>
+        <path d="m119 98 11 11 23-25" stroke-width="8"/>
+       </g>
+       <g class="tagged"><path d="M20 16h49v33H48L33 59l2-10H20z" fill="#ff9069"/><path d="M44 24v10m0 7v1" stroke-width="5"/></g>
+      </svg>
+    </div>
+    <div id="stations"></div>
+    <div id="explain" aria-live="polite"></div>
+    <button id="advance" class="primary">Next stop <svg><use href="#arrow"/></svg></button>
+  </div>
+  <div id="notes"></div>
+ </div>
+</section>
+</main>
+<dialog aria-label="Run inspection" id="inspector">
+  <div class="modal-bar"><h2 id="run-title"></h2><button aria-label="Close trace" class="square close"><svg><use href="#x"/></svg></button></div>
+  <div id="detail"></div>
+</dialog>
+<footer class="wrap">
+  <a href="#top" class="brand"><img src="mark.svg" alt="">The Paper Trail</a>
+  <span>Abdallah Safi · ShyftLabs AI Engineer Intern application</span>
+  <a href="#top">Back to top ↑</a>
+</footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>

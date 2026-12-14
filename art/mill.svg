@@ -1,0 +1,145 @@
+<svg class="mill" viewBox="0 0 1100 380" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke="#132b49" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<defs>
+  <linearGradient id="shell" x2="0" y2="1"><stop stop-color="#5db9ff"/><stop offset=".23" stop-color="#328bff"/><stop offset="1" stop-color="#1b66e1"/></linearGradient>
+  <linearGradient id="coral" x2="0" y2="1"><stop stop-color="#ffab82"/><stop offset=".33" stop-color="#ff815d"/><stop offset="1" stop-color="#ff6749"/></linearGradient>
+  <linearGradient id="case" x2="0" y2="1"><stop stop-color="#ffdf63"/><stop offset="1" stop-color="#ffae26"/></linearGradient>
+  <pattern id="stripe" width="32" height="20" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)"><path fill="#faba32" stroke="none" d="M0 0h32v20H0z"/><path fill="#183856" stroke="none" d="M0 0h15v20H0z"/></pattern>
+  <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" stroke="none" fill="#132b49" opacity=".32"/></pattern>
+  <g id="screw"><circle r="6" fill="#c1ddfa" stroke-width="2.5"/><path d="m-2 2 4-4" stroke-width="2"/></g>
+  <g id="wheel"><circle r="12" fill="#7393bf"/><circle r="5" fill="#e1eeff" stroke-width="2.6"/><path d="M-2 0h4" stroke-width="2"/></g>
+  <g id="key"><rect width="34" height="26" rx="7" fill="#93aecb" y="4"/><rect width="34" height="24" rx="7" fill="#fffbee"/></g>
+  <g id="spark"><path d="M0 -17Q1 -1 13 0Q1 2 0 17Q-1 2 -13 0Q-1 -1 0 -17" fill="#ffcc32" stroke-width="2.5"/></g>
+  <g id="coin"><rect x="-30" y="-2" width="60" height="12" rx="6" fill="#f58c22" stroke-width="2.8"/><path d="M0 3v5m8-5v5m8-5v5m7-6v5" stroke-width="2"/><ellipse rx="30" ry="6" cy="-2" fill="#ffdc58" stroke-width="2.6"/></g>
+  <g id="slip"><path fill="#fffbec" d="m0 -40 9 4 8-4 9 4 10-4V0H0z"/><path d="M8-27h19M8-20h13" stroke="#7596b4" stroke-width="2.4"/><path d="M8-10h20" stroke="var(--slip)" stroke-width="5"/></g>
+  <g id="foot"><rect width="55" height="51" rx="6" fill="#6683ac"/><path d="M12 0v40M30 0v40" stroke="#132b49" stroke-width="6"/><rect x="-9" y="34" width="73" height="17" rx="6" fill="#354d71"/></g>
+</defs>
+<g class="ground">
+ <ellipse cx="550" cy="353" rx="522" ry="20" fill="#95bdcd" opacity=".44" stroke="none"/>
+ <path d="M48 353h1002m-1038 0h18m1044 0h15m-950 13h123m39 0h12m485-3h133m-451 9h92" stroke-width="2.5"/>
+</g>
+<!-- Shared conveyor -->
+<g class="conveyor">
+ <use href="#foot" x="205" y="301"/><use href="#foot" x="830" y="301"/>
+ <rect x="131" y="268" width="841" height="52" rx="26" fill="#1c3a60"/>
+ <rect x="131" y="260" width="841" height="49" rx="24" fill="#44658c"/>
+ <rect x="142" y="268" width="819" height="33" rx="16" fill="#dcecfe"/>
+ <path d="M164 260H940" class="belt" stroke-dasharray="13 13" stroke-width="6"/>
+ <g class="rollers"></g>
+ <g class="infeed"><use href="#slip" x="304" y="258"/><use href="#slip" x="394" y="258"/></g>
+ <g class="outfeed" style="--slip:#15b784"><use href="#slip" x="587" y="258"/><use href="#slip" x="677" y="258"/></g>
+</g>
+<!-- The disconnected calculator -->
+<g id="adding-machine" class="calculator">
+  <path class="wrong" d="M157 255C44 218 28 320 91 320c31 0 31-43-6-43-35 0-41 36-69 10" stroke-width="13"/><path class="wrong" d="M157 255C44 218 28 320 91 320c31 0 31-43-6-43-35 0-41 36-69 10" stroke="#45618d" stroke-width="6"/>
+  <g class="plug">
+   <g transform="translate(24 289) rotate(-116)"><path d="M0 0v-8m0 16V0m25-7h19m-19 14h19" stroke-width="7"/><path fill="#ffc043" d="M0-10q0-5 7-5h18v30H7q-7 0-7-6z"/><path d="M17-14v28" stroke-width="3"/></g>
+   <path d="m26 222-8 13m33 0-14 9m-32-23 1 11" stroke="#ec5136" stroke-width="4"/>
+  </g>
+  <g transform="translate(105 95) rotate(-8 112 117)">
+   <path d="M18 11h191q23 0 23 25v184q0 29-21 29H25Q0 249 0 222V37q0-26 18-26" fill="#ba4737"/>
+   <rect y="-1" width="224" height="236" rx="25" fill="url(#coral)"/>
+   <path d="M6 32Q6 6 28 6h153" stroke="#ffcfaa" stroke-width="6"/>
+   <rect x="18" y="20" width="188" height="81" rx="13" fill="#983f3a"/>
+   <rect x="18" y="16" width="188" height="78" rx="13" fill="#173755"/>
+   <path d="M27 79V31q0-7 9-7h145" stroke="#375475" stroke-width="4"/>
+   <g class="face" stroke="#ffb286" stroke-width="6">
+    <path class="wrong" d="m64 39 14 14m0-14L64 53m82-14 14 14m0-14-14 14M96 73q16-23 32 0"/>
+    <path class="right" d="M70 39v12m84-12v12M96 61q16 21 32 0" stroke="#6af9c0"/>
+   </g>
+   <g transform="translate(19 120)" stroke-width="3">
+    <use href="#key"/><use href="#key" x="49"/><use href="#key" x="98"/>
+    <use href="#key" y="37"/><use href="#key" x="49" y="37"/><use href="#key" x="98" y="37"/>
+    <use href="#key" y="74"/><use href="#key" x="49" y="74"/><use href="#key" x="98" y="74"/>
+    <rect x="147" y="5" width="40" height="95" rx="8" fill="#cc7821"/>
+    <rect x="147" width="40" height="94" rx="8" fill="url(#case)"/>
+    <path d="M158 48h18m-9-9v18" stroke-width="5"/>
+    <path d="M12 12h10m40 0h10m39 0h10M12 49h10m40 0h10m39 0h10M12 86h10m40 0h10m39 0h10" stroke-width="3" stroke="#577994"/>
+   </g>
+  </g>
+  <g class="wrong alarm">
+   <path d="m60 83 16 15m-34 17 23 3m26-54 5 20" stroke-width="5"/>
+   <path d="M332 88q-4 28 4 31c19 8 20-11-4-31" fill="#7fc6ff"/>
+  </g>
+  <g class="right"><use href="#spark" x="70" y="107"/><use href="#spark" x="340" y="68"/></g>
+  <g transform="translate(178 46)" class="tag">
+   <rect x="-127" y="-26" width="254" height="48" rx="24" fill="var(--tag)"/>
+   <path d="m-12 22 16 13 7-13" fill="var(--tag)"/>
+   <text id="computed" y="5">Calculation failed</text>
+  </g>
+</g>
+<!-- Recorder press -->
+<g id="press-machine" class="press">
+ <path d="M433 250V113h245v137" stroke-width="35"/><path d="M433 250V113h245v137" stroke="#4076b9" stroke-width="26"/>
+ <path d="M432 158v90m246-90v90" stroke="#9fc8ea" stroke-width="9"/>
+ <rect x="365" y="104" width="71" height="42" rx="14" fill="#466d9f"/>
+ <path d="M373 114v22m10-22v22m10-22v22" stroke-width="3"/>
+ <g class="plunger">
+  <path fill="#7193bd" d="M520 144h69v76h-69z"/>
+  <path d="M533 168v45m19-42v42" stroke-width="8" stroke="#d6e9ff"/>
+  <rect x="481" y="196" width="147" height="43" rx="8" fill="#183856"/>
+  <rect x="473" y="189" width="163" height="34" rx="7" fill="url(#case)"/>
+  <rect x="482" y="197" width="145" height="17" rx="3" fill="url(#stripe)" stroke-width="2"/>
+ </g>
+ <path class="impact" d="m-19-13 7 11m-22-2 13 7m212-16-7 11m22-2-13 7" transform="translate(468 244)" stroke-width="4"/>
+ <g class="beacon">
+  <path d="M521 65V38a33 33 0 0 1 66 0v27" fill="#ffb429"/>
+  <path d="M530 42q-2-25 22-27" stroke="#fff0b6" stroke-width="7"/>
+  <rect x="507" y="49" width="94" height="18" rx="6" fill="#385d90"/>
+  <path class="rays" d="M492 35l-18-5m31-15L495 3m120 32 18-5m-31-15 10-12" stroke-width="5" stroke="#ef8b1c"/>
+ </g>
+ <rect x="400" y="61" width="307" height="128" rx="25" fill="#1a50a4"/>
+ <rect x="393" y="59" width="308" height="118" rx="23" fill="url(#shell)"/>
+ <path d="M402 98V86q0-19 20-19h245" stroke="#8fd7ff" stroke-width="6"/>
+ <rect x="421" y="80" width="251" height="77" rx="15" fill="#144ea0"/>
+ <rect x="427" y="85" width="239" height="66" rx="12" fill="#122e49" stroke="#0e223e" stroke-width="3"/>
+ <use href="#screw" x="410" y="159"/><use href="#screw" x="684" y="159"/>
+ <use href="#screw" x="410" y="82"/><use href="#screw" x="684" y="82"/>
+ <g class="sign">
+  <path d="M450 120l10 10 18-22" stroke="#69efb8" stroke-width="6"/>
+  <text id="logged" x="565" y="126" fill="#7cffcd">Success</text>
+ </g>
+ <g class="plate" transform="translate(548 309)">
+  <path d="M-114-32h228l16 63H-130z" fill="#114cab"/>
+  <rect x="-133" y="-38" width="266" height="63" rx="14" fill="url(#shell)"/>
+  <use href="#screw" x="-117" y="-7"/><use href="#screw" x="117" y="-7"/>
+  <text y="1" class="maker">Continuum</text>
+  <path d="M-103 29v13h-40v-13m246 0v13h40v-13" fill="#1d3960"/>
+ </g>
+ <g transform="translate(718 120)">
+  <path d="M-10-18H8q7 0 7 8v21q0 7-7 7h-18z" fill="#4c70a0"/>
+  <g class="lever"><path d="m12 0 30-59" stroke-width="14"/><path d="m12 0 30-59" stroke="#a7c5e9" stroke-width="7"/><circle cx="42" cy="-59" r="18" fill="url(#coral)"/><path d="M33-63q2-6 8-6" stroke="#ffc5a1" stroke-width="5"/></g>
+ </g>
+</g>
+<!-- Signed report -->
+<g class="output">
+ <g transform="translate(802 66) rotate(7 112 127)">
+  <rect x="-4" y="6" width="231" height="269" rx="21" fill="#cd8229"/>
+  <rect x="-10" y="-1" width="231" height="269" rx="19" fill="url(#case)"/>
+  <path d="M3 27h212v229H3z" fill="#d9bd8e"/>
+  <g class="sheet">
+   <path d="M1 20h210v196l-37 34H1z" fill="#fffdf3"/>
+   <path d="M174 250v-34h37z" fill="#bfd6e5"/>
+   <path fill="url(#dots)" stroke="none" d="M174 250h-25l25-34z"/>
+   <text x="107" y="70" class="title">April books</text>
+   <g stroke="#aec3d2" stroke-width="5">
+    <path d="M27 93h83m38 0h35M27 109h58m63 0h35M27 125h72m49 0h35M27 211h69"/>
+   </g>
+   <g transform="translate(108 163) rotate(-14)">
+    <g class="stamp" stroke="var(--stamp)" fill="#fffdf3">
+     <rect x="-96" y="-35" width="192" height="70" rx="8" stroke-width="5"/>
+     <rect x="-88" y="-27" width="176" height="54" rx="4" stroke-width="2"/>
+     <text id="verdict" y="13">CLEAN</text>
+    </g>
+   </g>
+   <path d="M28 229q26-51 17-9t24 0q0 13 15 2t26 1" stroke="#386ac0" stroke-width="3"/>
+  </g>
+  <path d="M49 34V16q0-15 15-15h13q0-25 27-25t27 25h14q15 0 15 15v18z" fill="#7196c0"/>
+  <path d="M57 22q0-12 10-12h76q9 0 9 12" stroke="#bcdefa" stroke-width="5"/>
+  <circle r="7" cx="104" cy="-8" fill="#dbecf3"/>
+ </g>
+ <use href="#coin" x="785" y="342"/><use href="#coin" x="785" y="331"/><use href="#coin" x="781" y="320"/>
+ <use href="#coin" x="782" y="309"/><use href="#coin" x="778" y="298"/>
+ <use href="#coin" x="833" y="347"/><use href="#coin" x="833" y="336"/>
+ <g class="shine"><use href="#spark" x="1042" y="75"/><use href="#spark" x="1070" y="114"/><use href="#spark" x="758" y="215"/></g>
+</g>
+</svg>

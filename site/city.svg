@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="510" viewBox="0 0 1600 510" preserveAspectRatio="none">
+<defs>
+ <pattern id="windows" width="19" height="25" patternUnits="userSpaceOnUse"><rect width="9" height="14" rx="2" fill="#fbffff"/></pattern>
+ <g id="cloud" fill="#fff"><path d="M0 61q7-22 38-23Q43-2 91 2q38 3 44 40 44-14 55 19z"/><rect y="72" x="62" width="52" height="5" rx="3"/></g>
+ <g id="factory">
+  <path d="M0 255h47v68h33v-64h26v-56h31v56h24v71h39v-37h89v56h61v-36h42v101h124v66H0Z" fill="#cce5ee"/>
+  <path d="M0 344h135v45l75-38v38l75-38v69h79v-45h48v52h130v53H0Z" fill="#b3d9ec"/>
+  <path d="M0 350h126v75H0zm92-78h58v48H92zm121 30h66v40h-66z" fill="url(#windows)" opacity=".6"/>
+  <path d="M0 441q16-41 75-13 6-37 60-28 37 3 42 42 55-21 70 12 27-23 59 0 1-26 39-29 47-2 50 36 37-14 48 17h64v2H0Z" fill="#88bfdb"/>
+ </g>
+</defs>
+<use href="#cloud" x="145" y="81"/><use href="#cloud" x="1230" y="40"/>
+<use href="#cloud" transform="translate(45 165) scale(.68)"/><use href="#cloud" transform="translate(1430 160) scale(.64)"/>
+<g opacity=".68">
+ <use href="#factory"/><use href="#factory" transform="translate(1600 0) scale(-1 1)"/>
+ <path d="M1274 392v-60h58v-52h25v-38h35v40h26v109z" fill="#bcdeed"/>
+ <path d="M1374 245v-34" stroke="#bcdeed" stroke-width="5" stroke-linecap="round"/>
+</g>
+<g fill="none" stroke="#9abbcf" stroke-width="3" stroke-linecap="round"><path d="M355 107q11 0 14 8 3-8 14-8m8-14q7 0 11 6 2-6 11-6m744 41q8 0 11 6 3-6 11-6"/></g>
+<path d="M0 480h1600" stroke="#91c2d9" stroke-width="2"/>
+</svg>

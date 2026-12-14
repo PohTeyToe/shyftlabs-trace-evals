@@ -1,0 +1,5 @@
+=========================== short test summary info ============================
+FAILED tests/unit/agent/test_registry_miss.py::test_missing_tool_counts_as_failure[True]
+FAILED tests/unit/agent/test_registry_miss.py::test_missing_tool_counts_as_failure[False]
+FAILED tests/unit/agent/test_registry_miss.py::test_pair_by_id_and_ignore_error_looking_content
+3 failed in 2.91s

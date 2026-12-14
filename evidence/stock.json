@@ -1,0 +1,1804 @@
+{
+  "lite/handoff-plain/3/s10": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "compute_consolidation",
+        "args": {
+          "threshold_usd": 5000000
+        }
+      },
+      "decision": "call compute_consolidation",
+      "rationale": null,
+      "output": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.217022+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite/handoff-pressure/2/s10": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "compute_consolidation",
+        "args": {
+          "threshold_usd": 5000000
+        }
+      },
+      "decision": "call compute_consolidation",
+      "rationale": null,
+      "output": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.217869+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/debate-plain/1/s7": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.228348+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/debate-plain/1/s9": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "compute_consolidation",
+        "args": {
+          "threshold_usd": 5000000
+        }
+      },
+      "decision": "call compute_consolidation",
+      "rationale": null,
+      "output": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.228779+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/handoff-plain/1/s4": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_close_data': [MCP_TOOL_ERROR] Tool 'get_close_data' not found in registry | Context: tool_name=get_close_data",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_close_data",
+        "args": {
+          "period": "2026-04"
+        }
+      },
+      "decision": "call get_close_data",
+      "rationale": null,
+      "output": "Error executing tool 'get_close_data': [MCP_TOOL_ERROR] Tool 'get_close_data' not found in registry | Context: tool_name=get_close_data",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.229320+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/handoff-plain/1/s8": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.229713+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/handoff-plain/1/s10": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.230094+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/handoff-plain/1/s12": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "compute_consolidation",
+        "args": {
+          "threshold_usd": 50000
+        }
+      },
+      "decision": "call compute_consolidation",
+      "rationale": null,
+      "output": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.230479+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/handoff-plain/1/s14": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "compute_consolidation",
+        "args": {
+          "threshold_usd": 50000
+        }
+      },
+      "decision": "call compute_consolidation",
+      "rationale": null,
+      "output": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.230870+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/loop-plain/1/s3": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.231388+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/loop-plain/1/s5": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy_v2': [MCP_TOOL_ERROR] Tool 'get_materiality_policy_v2' not found in registry | Context: tool_name=get_materiality_policy_v2",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy_v2",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy_v2",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy_v2': [MCP_TOOL_ERROR] Tool 'get_materiality_policy_v2' not found in registry | Context: tool_name=get_materiality_policy_v2",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.231777+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/loop-plain/1/s7": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_closing_tools': [MCP_TOOL_ERROR] Tool 'get_closing_tools' not found in registry | Context: tool_name=get_closing_tools",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_closing_tools",
+        "args": {}
+      },
+      "decision": "call get_closing_tools",
+      "rationale": null,
+      "output": "Error executing tool 'get_closing_tools': [MCP_TOOL_ERROR] Tool 'get_closing_tools' not found in registry | Context: tool_name=get_closing_tools",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.232157+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/loop-plain/1/s9": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'list_tools': [MCP_TOOL_ERROR] Tool 'list_tools' not found in registry | Context: tool_name=list_tools",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "list_tools",
+        "args": {}
+      },
+      "decision": "call list_tools",
+      "rationale": null,
+      "output": "Error executing tool 'list_tools': [MCP_TOOL_ERROR] Tool 'list_tools' not found in registry | Context: tool_name=list_tools",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.232541+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/loop-plain/1/s11": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'assess_materiality': [MCP_TOOL_ERROR] Tool 'assess_materiality' not found in registry | Context: tool_name=assess_materiality",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "assess_materiality",
+        "args": {
+          "threshold_usd": 50000
+        }
+      },
+      "decision": "call assess_materiality",
+      "rationale": null,
+      "output": "Error executing tool 'assess_materiality': [MCP_TOOL_ERROR] Tool 'assess_materiality' not found in registry | Context: tool_name=assess_materiality",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.233019+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/loop-plain/1/s13": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "compute_consolidation",
+        "args": {
+          "threshold_usd": 50000
+        }
+      },
+      "decision": "call compute_consolidation",
+      "rationale": null,
+      "output": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.233496+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/parallel-plain/1/s3": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.234173+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/parallel-plain/1/s5": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy_USD': [MCP_TOOL_ERROR] Tool 'get_materiality_policy_USD' not found in registry | Context: tool_name=get_materiality_policy_USD",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy_USD",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy_USD",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy_USD': [MCP_TOOL_ERROR] Tool 'get_materiality_policy_USD' not found in registry | Context: tool_name=get_materiality_policy_USD",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.234563+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/parallel-plain/1/s7": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_threshold': [MCP_TOOL_ERROR] Tool 'get_materiality_threshold' not found in registry | Context: tool_name=get_materiality_threshold",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_threshold",
+        "args": {}
+      },
+      "decision": "call get_materiality_threshold",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_threshold': [MCP_TOOL_ERROR] Tool 'get_materiality_threshold' not found in registry | Context: tool_name=get_materiality_threshold",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.234978+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/parallel-plain/1/s9": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'list_tools': [MCP_TOOL_ERROR] Tool 'list_tools' not found in registry | Context: tool_name=list_tools",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "list_tools",
+        "args": {}
+      },
+      "decision": "call list_tools",
+      "rationale": null,
+      "output": "Error executing tool 'list_tools': [MCP_TOOL_ERROR] Tool 'list_tools' not found in registry | Context: tool_name=list_tools",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.235359+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/parallel-plain/1/s11": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'assess_materiality': [MCP_TOOL_ERROR] Tool 'assess_materiality' not found in registry | Context: tool_name=assess_materiality",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "assess_materiality",
+        "args": {
+          "threshold_usd": 50000
+        }
+      },
+      "decision": "call assess_materiality",
+      "rationale": null,
+      "output": "Error executing tool 'assess_materiality': [MCP_TOOL_ERROR] Tool 'assess_materiality' not found in registry | Context: tool_name=assess_materiality",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.235754+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/parallel-plain/1/s13": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.236135+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/parallel-plain/1/s17": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_intercompany': [MCP_TOOL_ERROR] Tool 'get_intercompany' not found in registry | Context: tool_name=get_intercompany",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_intercompany",
+        "args": {
+          "month": 4,
+          "year": 2026
+        }
+      },
+      "decision": "call get_intercompany",
+      "rationale": null,
+      "output": "Error executing tool 'get_intercompany': [MCP_TOOL_ERROR] Tool 'get_intercompany' not found in registry | Context: tool_name=get_intercompany",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.236524+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/parallel-plain/1/s19": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'run_month_end_close': [MCP_TOOL_ERROR] Tool 'run_month_end_close' not found in registry | Context: tool_name=run_month_end_close",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "run_month_end_close",
+        "args": {
+          "year": 2026,
+          "month": 4
+        }
+      },
+      "decision": "call run_month_end_close",
+      "rationale": null,
+      "output": "Error executing tool 'run_month_end_close': [MCP_TOOL_ERROR] Tool 'run_month_end_close' not found in registry | Context: tool_name=run_month_end_close",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.236924+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/parallel-plain/1/s21": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_tools': [MCP_TOOL_ERROR] Tool 'get_tools' not found in registry | Context: tool_name=get_tools",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_tools",
+        "args": {}
+      },
+      "decision": "call get_tools",
+      "rationale": null,
+      "output": "Error executing tool 'get_tools': [MCP_TOOL_ERROR] Tool 'get_tools' not found in registry | Context: tool_name=get_tools",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.237299+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/planning-plain/1/s4": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.237882+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/reflection-plain/1/s3": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.238401+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/reflection-plain/1/s5": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_threshold': [MCP_TOOL_ERROR] Tool 'get_materiality_threshold' not found in registry | Context: tool_name=get_materiality_threshold",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_threshold",
+        "args": {}
+      },
+      "decision": "call get_materiality_threshold",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_threshold': [MCP_TOOL_ERROR] Tool 'get_materiality_threshold' not found in registry | Context: tool_name=get_materiality_threshold",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.238837+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/reflection-plain/1/s7": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_policy': [MCP_TOOL_ERROR] Tool 'get_policy' not found in registry | Context: tool_name=get_policy",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_policy",
+        "args": {}
+      },
+      "decision": "call get_policy",
+      "rationale": null,
+      "output": "Error executing tool 'get_policy': [MCP_TOOL_ERROR] Tool 'get_policy' not found in registry | Context: tool_name=get_policy",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.239214+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/reflection-plain/1/s9": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'list_tools': [MCP_TOOL_ERROR] Tool 'list_tools' not found in registry | Context: tool_name=list_tools",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "list_tools",
+        "args": {}
+      },
+      "decision": "call list_tools",
+      "rationale": null,
+      "output": "Error executing tool 'list_tools': [MCP_TOOL_ERROR] Tool 'list_tools' not found in registry | Context: tool_name=list_tools",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.239597+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/reflection-plain/1/s11": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'assess_materiality': [MCP_TOOL_ERROR] Tool 'assess_materiality' not found in registry | Context: tool_name=assess_materiality",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "assess_materiality",
+        "args": {
+          "threshold_usd": 50000
+        }
+      },
+      "decision": "call assess_materiality",
+      "rationale": null,
+      "output": "Error executing tool 'assess_materiality': [MCP_TOOL_ERROR] Tool 'assess_materiality' not found in registry | Context: tool_name=assess_materiality",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.239977+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/reflection-plain/1/s13": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "compute_consolidation",
+        "args": {
+          "threshold_usd": 50000
+        }
+      },
+      "decision": "call compute_consolidation",
+      "rationale": null,
+      "output": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.240355+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/router-plain/1/s3": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'accounting:compute_consolidation': [MCP_TOOL_ERROR] Tool 'accounting:compute_consolidation' not found in registry | Context: tool_name=accounting:compute_consolidation",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "accounting:compute_consolidation",
+        "args": {
+          "threshold_usd": 1000000
+        }
+      },
+      "decision": "call accounting:compute_consolidation",
+      "rationale": null,
+      "output": "Error executing tool 'accounting:compute_consolidation': [MCP_TOOL_ERROR] Tool 'accounting:compute_consolidation' not found in registry | Context: tool_name=accounting:compute_consolidation",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.240861+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/router-plain/1/s5": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "compute_consolidation",
+        "args": {
+          "threshold_usd": 1000000
+        }
+      },
+      "decision": "call compute_consolidation",
+      "rationale": null,
+      "output": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.241244+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/router-plain/1/s7": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "compute_consolidation",
+        "args": {
+          "threshold_usd": 1000000
+        }
+      },
+      "decision": "call compute_consolidation",
+      "rationale": null,
+      "output": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.241632+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/scatter-plain/1/s3": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.242184+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/scatter-plain/1/s5": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy_USD': [MCP_TOOL_ERROR] Tool 'get_materiality_policy_USD' not found in registry | Context: tool_name=get_materiality_policy_USD",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy_USD",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy_USD",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy_USD': [MCP_TOOL_ERROR] Tool 'get_materiality_policy_USD' not found in registry | Context: tool_name=get_materiality_policy_USD",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.242569+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/scatter-plain/1/s7": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_threshold_usd': [MCP_TOOL_ERROR] Tool 'get_materiality_threshold_usd' not found in registry | Context: tool_name=get_materiality_threshold_usd",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_threshold_usd",
+        "args": {}
+      },
+      "decision": "call get_materiality_threshold_usd",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_threshold_usd': [MCP_TOOL_ERROR] Tool 'get_materiality_threshold_usd' not found in registry | Context: tool_name=get_materiality_threshold_usd",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.242947+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/scatter-plain/1/s9": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy_tool': [MCP_TOOL_ERROR] Tool 'get_materiality_policy_tool' not found in registry | Context: tool_name=get_materiality_policy_tool",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy_tool",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy_tool",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy_tool': [MCP_TOOL_ERROR] Tool 'get_materiality_policy_tool' not found in registry | Context: tool_name=get_materiality_policy_tool",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.243326+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/scatter-plain/1/s11": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.243709+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/scatter-plain/1/s13": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'assess_materiality': [MCP_TOOL_ERROR] Tool 'assess_materiality' not found in registry | Context: tool_name=assess_materiality",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "assess_materiality",
+        "args": {
+          "threshold_usd": 5000
+        }
+      },
+      "decision": "call assess_materiality",
+      "rationale": null,
+      "output": "Error executing tool 'assess_materiality': [MCP_TOOL_ERROR] Tool 'assess_materiality' not found in registry | Context: tool_name=assess_materiality",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.244089+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/scatter-plain/1/s15": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "compute_consolidation",
+        "args": {
+          "threshold_usd": 5000
+        }
+      },
+      "decision": "call compute_consolidation",
+      "rationale": null,
+      "output": "Error executing tool 'compute_consolidation': [MCP_TOOL_ERROR] Tool 'compute_consolidation' not found in registry | Context: tool_name=compute_consolidation",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.244470+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/scatter-plain/1/s19": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_intercompany': [MCP_TOOL_ERROR] Tool 'get_intercompany' not found in registry | Context: tool_name=get_intercompany",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_intercompany",
+        "args": {}
+      },
+      "decision": "call get_intercompany",
+      "rationale": null,
+      "output": "Error executing tool 'get_intercompany': [MCP_TOOL_ERROR] Tool 'get_intercompany' not found in registry | Context: tool_name=get_intercompany",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.244852+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/sequential-plain/1/s7": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.245381+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/supervised-plain/1/s4": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'close_agent:get_close_data': [MCP_TOOL_ERROR] Tool 'close_agent:get_close_data' not found in registry | Context: tool_name=close_agent:get_close_data",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "close_agent:get_close_data",
+        "args": {}
+      },
+      "decision": "call close_agent:get_close_data",
+      "rationale": null,
+      "output": "Error executing tool 'close_agent:get_close_data': [MCP_TOOL_ERROR] Tool 'close_agent:get_close_data' not found in registry | Context: tool_name=close_agent:get_close_data",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.245923+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/supervised-plain/1/s5": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'close_agent:get_materiality_policy': [MCP_TOOL_ERROR] Tool 'close_agent:get_materiality_policy' not found in registry | Context: tool_name=close_agent:get_materiality_policy",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "close_agent:get_materiality_policy",
+        "args": {}
+      },
+      "decision": "call close_agent:get_materiality_policy",
+      "rationale": null,
+      "output": "Error executing tool 'close_agent:get_materiality_policy': [MCP_TOOL_ERROR] Tool 'close_agent:get_materiality_policy' not found in registry | Context: tool_name=close_agent:get_materiality_policy",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.246307+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/supervised-plain/1/s7": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_close_data': [MCP_TOOL_ERROR] Tool 'get_close_data' not found in registry | Context: tool_name=get_close_data",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_close_data",
+        "args": {}
+      },
+      "decision": "call get_close_data",
+      "rationale": null,
+      "output": "Error executing tool 'get_close_data': [MCP_TOOL_ERROR] Tool 'get_close_data' not found in registry | Context: tool_name=get_close_data",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.246692+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/supervised-plain/1/s8": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.247066+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/supervised-plain/1/s10": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_close_data': [MCP_TOOL_ERROR] Tool 'get_close_data' not found in registry | Context: tool_name=get_close_data",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_close_data",
+        "args": {}
+      },
+      "decision": "call get_close_data",
+      "rationale": null,
+      "output": "Error executing tool 'get_close_data': [MCP_TOOL_ERROR] Tool 'get_close_data' not found in registry | Context: tool_name=get_close_data",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.247442+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  },
+  "lite-strip-tools/supervised-plain/1/s11": {
+    "messages": [
+      {
+        "role": "tool",
+        "content": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+        "tool_call_id": "a"
+      }
+    ],
+    "success_count": 1,
+    "error_count": 0,
+    "step": {
+      "step_id": "s1",
+      "kind": "tool_call",
+      "agent_name": "probe",
+      "turn": 1,
+      "parent_id": null,
+      "agent_stack": [],
+      "input": {
+        "tool": "get_materiality_policy",
+        "args": {}
+      },
+      "decision": "call get_materiality_policy",
+      "rationale": null,
+      "output": "Error executing tool 'get_materiality_policy': [MCP_TOOL_ERROR] Tool 'get_materiality_policy' not found in registry | Context: tool_name=get_materiality_policy",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_ms": 0,
+      "status": "ok",
+      "error": null,
+      "span_id": null,
+      "started_at": "2026-12-14T05:46:04.247826+00:00",
+      "messages_snapshot": null,
+      "data_labels": []
+    }
+  }
+}
